@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.6.4 — SWOLEQuest 3D Star Map</title>
+  <title>Atlas Galacticus v0.6.5 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -671,7 +671,7 @@
       <div class="leading-tight">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.6.4</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.6.5</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -1222,7 +1222,7 @@
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.6.4 • Draft copy</span>
+      <span class="font-mono-tech">v0.6.5 • Draft copy</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1276,353 +1276,1082 @@
       // them, so a fresh atlas and an upgraded v2 save end up identical.
       // =========================================================================
       const STORAGE_KEY = 'swolequest_galactic_atlas_v1';
-      const UNIT_LY = 1000; // 1 Three.js world unit = 1,000 light-years
+      const UNIT_LY = 2500; // Sea of Souls scale: 1 Three.js world unit = 2,500 ly (R = 125 kly -> 50 wu)
       const ELEV_VISUAL_SCALE = 1.65; // Slight vertical exaggeration for cartographic clarity
 
       const DEFAULT_STATE = {
-        entities: [
-          {
-            id: 'ent-galactic-garden',
-            name: 'The Galactic Garden',
-            type: 'megastructure',
-            subtype: 'Xyl\'Nuath Birch Planet',
-            faction: 'Xyl\'Nuath Custodians',
-            x: 0, y: 0, z: 450,
-            color: '#fbbf24',
-            scale: 1.9,
-            notes: 'Core-anchored Birch Planet megastructure cultivated by the ancient Xyl\'Nuath. Patrolled by culling custodian automata amid the 2,000+ K Boiling Core.'
-          },
-          {
-            id: 'ent-zura-haven',
-            name: 'Zura\'s Anchorage',
-            type: 'star',
-            subtype: 'K-Type Trade Hub',
-            faction: 'Free Rim Compact',
-            x: -22500, y: 18500, z: 2400,
-            color: '#e0e7ff',
-            scale: 1.25,
-            notes: 'Primary mid-rim freighter depot along the western Aetherium Trade Wind. Frequent port-of-call for The Untimely Zura.'
-          },
-          {
-            id: 'ent-perdivai-beacon',
-            name: 'Perdivai Probe-09',
-            type: 'megastructure',
-            subtype: 'Catalytic Crystal Probe',
-            faction: 'The Perdivai',
-            x: -11500, y: 27000, z: 3600,
-            color: '#38bdf8',
-            scale: 1.35,
-            notes: 'Ancient drifting crystal probe seeded by the Perdivai. Emits subtle Harmony resonance detectable to awakened Espers.'
-          },
-          {
-            id: 'ent-zaibatsu-foundry',
-            name: 'Kurogane Forge',
-            type: 'star',
-            subtype: 'Blue-White B-Star',
-            faction: 'Zaibatsu Syndicate',
-            x: 16500, y: 14000, z: 1800,
-            color: '#93c5fd',
-            scale: 1.3,
-            notes: 'Heavy bio-chimeric industrial sector and optronic loom foundry situated near the inner spiral shear wall.'
-          },
-          {
-            id: 'ent-frost-drifter',
-            name: 'Vesper-12 (Cryo-Drift)',
-            type: 'rogue',
-            subtype: '<12K Transparent Rogue',
-            faction: 'Unclaimed',
-            x: -31000, y: -9500, z: -2200,
-            color: '#38bdf8',
-            scale: 1.15,
-            notes: 'Sub-10 K rogue ice world slipping frictionlessly beneath the 12-Kelvin Transparency Curve along the outer Rim Stream.'
-          },
-          {
-            id: 'ent-ghost-node-alpha',
-            name: 'Ghost Node Terminus',
-            type: 'megastructure',
-            subtype: 'Monodirectional Warp Gate',
-            faction: 'Hypergrid Authority',
-            x: 28000, y: -12500, z: 2900,
-            color: '#a78bfa',
-            scale: 1.4,
-            notes: 'Active monodirectional Warp Gate anchored atop an ancient Xyl\'Nuath Ghost Node piercing the Null-Metric.'
-          },
-          {
-            id: 'ent-crumpled-scar',
-            name: 'Sovereign\'s Wake',
-            type: 'megastructure',
-            subtype: 'Forerunner Crumpled Space',
-            faction: 'Forerunner Relic',
-            x: -6000, y: -21500, z: 4200,
-            color: '#f43f5e',
-            scale: 1.35,
-            notes: 'Metric scar left by the Forerunner Cosmogenesis 100,000 years ago. High Gleam concentration and severe Aether shear.'
-          },
-          {
-            id: 'ent-aegis-sol',
-            name: 'Aegis Solis',
-            type: 'star',
-            subtype: 'G2 Yellow Main Sequence',
-            faction: 'Human Remnant',
-            x: 11000, y: -26500, z: -1500,
-            color: '#fef08a',
-            scale: 1.2,
-            notes: 'Quiet outer-arm yellow star inhabited by regressed Forerunner descendants (modern Humans) inside a calm Aether lagoon.'
-          },
-          {
-            id: 'ent-obsidian-nomad',
-            name: 'Nyx-Null',
-            type: 'rogue',
-            subtype: 'Iron-Core Rogue Planet',
-            faction: 'Smuggler Haven',
-            x: 34000, y: 16500, z: -3100,
-            color: '#67e8f9',
-            scale: 1.1,
-            notes: 'Tidally dark rogue world used by jump-couriers to cool hull radiators below 12 K before diving into the Rim Stream.'
-          },
-          {
-            id: 'ent-wyrm-anchor',
-            name: 'Saurian Way-Spire',
-            type: 'star',
-            subtype: 'Red Supergiant & Way Crystal',
-            faction: 'Saurian Navigators',
-            x: -36500, y: 6000, z: 3100,
-            color: '#fb923c',
-            scale: 1.35,
-            notes: 'Rim-edge navigation beacon housing a resonant Way Crystal array for charting safe Wyrmway crossings.'
-          },
-          {
-            id: 'ent-dragon-roost',
-            name: 'Cinder Crown',
-            type: 'star',
-            subtype: 'Binary O-Type Pair',
-            faction: 'Cosmozoan Sanctuary',
-            x: 8500, y: 29500, z: 2700,
-            color: '#e0f2fe',
-            scale: 1.25,
-            notes: 'High-luminosity binary nursery frequented by migrating Solar Phoenixes and primordial Star Dragons.'
-          },
-          {
-            id: 'ent-pale-wanderer',
-            name: 'Obol-4',
-            type: 'rogue',
-            subtype: 'Cryo-Ocean Rogue',
-            faction: 'Independent',
-            x: -16500, y: -33500, z: 1600,
-            color: '#7dd3fc',
-            scale: 1.05,
-            notes: 'Subsurface-heated rogue ocean world drifting near the southern Rim Stream confluence.'
-          },
-          {
-            id: 'ent-example-nebula',
-            name: 'Example Nebula',
-            type: 'nebula',
-            subtype: 'Emission Nebula (placeholder)',
-            faction: '',
-            x: 23500, y: -1500, z: 900,
-            color: '#e879f9',
-            scale: 1.4,
-            notes: 'Placeholder added in v0.4 to show the new nebula type. Rename, move or delete it.'
-          },
-          {
-            id: 'ent-zura-prime',
-            parentId: 'ent-zura-haven',
-            name: 'Zura Prime',
-            type: 'planet',
-            subtype: 'Temperate Trade World (1.2 AU)',
-            faction: 'Free Rim Compact',
-            x: 8, y: 5, z: 0,
-            color: '#60a5fa',
-            scale: 1.2,
-            notes: 'Primary habitable planet of Zura\'s Anchorage, inside the star\'s inner stellar void.'
-          },
-          {
-            id: 'ent-zura-highport',
-            parentId: 'ent-zura-prime',
-            name: 'Highport Anchorage',
-            type: 'station',
-            subtype: 'Orbital Freighter Dock',
-            faction: 'Free Rim Compact',
-            x: 12, y: -6, z: 2,
-            color: '#fbbf24',
-            scale: 1.1,
-            notes: 'Tier-0 scaled orbital ring dock serving Rim Stream haulers.'
-          },
-          {
-            id: 'ent-untimely-zura',
-            parentId: 'ent-zura-highport',
-            name: 'The Untimely Zura',
-            type: 'ship',
-            subtype: 'Aether-Vane Bulk Freighter',
-            faction: 'Free Rim Compact',
-            x: 6, y: 4, z: 1,
-            color: '#f472b6',
-            scale: 1.0,
-            notes: 'Berth 4B. Home freighter of Gaelen Startreader.'
-          },
-          {
-            id: 'ent-zura-buoy',
-            parentId: 'ent-zura-haven',
-            name: 'Rim Stream Catch-Buoy',
-            type: 'station',
-            subtype: 'Outer-Void Aether Beacon',
-            faction: 'Free Rim Compact',
-            x: -22, y: 14, z: 1,
-            color: '#34d399',
-            scale: 1.0,
-            notes: 'Anchored just outside Zura\'s stellar void where Aether-vanes bite the current.'
-          },
-          {
-            id: 'ent-aegis-iii',
-            parentId: 'ent-aegis-sol',
-            name: 'Aegis III',
-            type: 'planet',
-            subtype: 'Terrestrial World (1.0 AU)',
-            faction: 'Human Remnant',
-            x: 9, y: -4, z: 0,
-            color: '#38bdf8',
-            scale: 1.15,
-            notes: 'Quiet blue-green world inhabited by regressed Forerunner descendants.'
-          },
-          {
-            id: 'ent-aegis-moon',
-            parentId: 'ent-aegis-iii',
-            name: 'Aegis-IIIa',
-            type: 'moon',
-            subtype: 'Silicate Moon',
-            faction: 'Human Remnant',
-            x: -10, y: 8, z: 1,
-            color: '#cbd5e1',
-            scale: 0.9,
-            notes: 'Tidally locked moon with ancient buried Forerunner relay vaults.'
-          },
-          {
-            id: 'ent-port-kessa',
-            parentId: 'ent-frost-drifter',
-            name: 'Port Kessa',
-            type: 'city',
-            subtype: 'Cryo-Domed Waystation',
-            faction: 'Unclaimed',
-            x: 11, y: 9, z: 0,
-            color: '#34d399',
-            scale: 1.0,
-            notes: 'Geothermally warmed shelter carved beneath Vesper-12\'s sub-12K ice crust.'
-          }
-        ],
-        routes: [
-          {
-            id: 'rt-rim-trade',
-            name: 'Western Aether Trade Wind',
-            fromId: 'ent-wyrm-anchor',
-            toId: 'ent-zura-haven',
-            style: 'trade'
-          },
-          {
-            id: 'rt-core-express',
-            name: 'Coreward Rim Approach',
-            fromId: 'ent-zura-haven',
-            toId: 'ent-zaibatsu-foundry',
-            style: 'trade'
-          },
-          {
-            id: 'rt-south-sweep',
-            name: 'Southern Courier Run',
-            fromId: 'ent-frost-drifter',
-            toId: 'ent-aegis-sol',
-            style: 'trade'
-          },
-          {
-            id: 'rt-ghost-link',
-            name: 'Ghost Node Slip-Link',
-            fromId: 'ent-ghost-node-alpha',
-            toId: 'ent-perdivai-beacon',
-            style: 'gate'
-          },
-          {
-            id: 'rt-wyrm-cut',
-            name: 'Crumpled Space Crossing',
-            fromId: 'ent-crumpled-scar',
-            toId: 'ent-galactic-garden',
-            style: 'wyrmway'
-          }
-        ],
-        aetherNodes: [
-          {
-            id: 'an-core-boil',
-            name: 'Boiling Core Plume',
-            kind: 'thermal',
-            x: 0, y: 0,
-            radius: 16000,
-            tempDelta: 0, // -> heat 0: the baseline field already makes the core boil
-            velDelta: -4500,
-            turbulence: 0.95
-          },
-          {
-            id: 'an-rim-jet-w',
-            name: 'Western Rim Stream Jet',
-            kind: 'stream',
-            x: -29000, y: 12000,
-            radius: 17000,
-            tempDelta: -180,
-            velDelta: 5200,
-            turbulence: 0.1
-          },
-          {
-            id: 'an-cold-pocket',
-            name: '12K Cryo-Transparency Basin',
-            kind: 'cold',
-            x: -26000, y: -15000,
-            radius: 14500,
-            tempDelta: -420,
-            velDelta: 2400,
-            turbulence: 0.05
-          },
-          {
-            id: 'an-crumpled-eddy',
-            name: 'Crumpled Space Shear Eddy',
-            kind: 'eddy',
-            x: -6000, y: -21500,
-            radius: 11000,
-            tempDelta: 850,
-            velDelta: -3200,
-            turbulence: 0.88
-          },
-          {
-            id: 'an-rim-jet-e',
-            name: 'Eastern Rim Stream Current',
-            kind: 'stream',
-            x: 29500, y: -8000,
-            radius: 16500,
-            tempDelta: -150,
-            velDelta: 4600,
-            turbulence: 0.14
-          }
-        ],
-        aetherSettings: {
-          mode: 'currents', // 'currents' | 'heat' | 'turbulence'
-          opacity: 0.55,
-          coreIntensity: 1.0,
-          rimBaseSpeed: 10000
-        },
-        overlays: {
-          contours: false,
-          stars: true,
-          rogue: true,
-          megastructure: true,
-          nebula: true,
-          stalks: true,
-          heatmap: true,
-          streamlines: false,
-          grid: false,
-          routes: false,
-          labels: true,
-          factions: false,
-          arrows: true,
-          voids: true,
-          volumetrics: false,
-          orbits: true
-        }
-      };
+  "entities": [
+    {
+      "id": "sos-well-of-souls",
+      "name": "Well of Souls",
+      "type": "star",
+      "subtype": "Central Supermassive Black Hole (SMBH • Origin)",
+      "faction": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "color": "#fbbf24",
+      "scale": 2.0,
+      "notes": "Galactic origin (0, 0, 0) of the Sea of Souls (SAB(s)c / SBbc hybrid, nominal diameter 250 kly). Heart of the triaxial 44 kly Central Bar (aligned 075°–255°) and Boiling Core (turbulence 0.96, speed ~600 c).",
+      "tags": [
+        "natural",
+        "origin",
+        "smbh",
+        "shell-i"
+      ],
+      "voidLy": 5000
+    },
+    {
+      "id": "sos-c01",
+      "name": "SoS-C01 (Globular Cluster)",
+      "type": "star",
+      "subtype": "Globular Cluster (GC) • Shell I • Inner Halo NE",
+      "faction": "",
+      "x": 15400,
+      "y": -18400,
+      "z": 14000,
+      "color": "#fde68a",
+      "scale": 1.15,
+      "notes": "[SoS-C01] Host: Inner Halo NE (Shell I). High-altitude halo beacon above Boiling Core; dense ancient core vacuum cavity.",
+      "tags": [
+        "natural",
+        "cluster",
+        "gc",
+        "shell-i"
+      ],
+      "voidLy": 1800
+    },
+    {
+      "id": "sos-c02",
+      "name": "SoS-C02 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell I • Inner Arm Alpha",
+      "faction": "",
+      "x": 25400,
+      "y": 11800,
+      "z": 200,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C02] Host: Inner Arm Alpha (Shell I). Young O/B-rich cluster; overlapping Stellar Voids and heavy inner-arm shear.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-i"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c03",
+      "name": "SoS-C03 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell I • Inner Arm Beta",
+      "faction": "",
+      "x": -21200,
+      "y": -21200,
+      "z": -300,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C03] Host: Inner Arm Beta (Shell I). Bright bar-fed nursery; turbulent Aether heat-plume wake along inner Beta.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-i"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c04",
+      "name": "SoS-C04 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell II • Spur S2",
+      "faction": "",
+      "x": 20700,
+      "y": -44400,
+      "z": 100,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C04] Host: Spur S2 (Shell II). Loose mid-disk cluster; moderate void overlap with navigable lanes between stars.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-ii"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c05",
+      "name": "SoS-C05 (Globular Cluster)",
+      "type": "star",
+      "subtype": "Globular Cluster (GC) • Shell II • Mid Halo SE",
+      "faction": "",
+      "x": 33400,
+      "y": 39800,
+      "z": -19000,
+      "color": "#fde68a",
+      "scale": 1.15,
+      "notes": "[SoS-C05] Host: Mid Halo SE (Shell II). Southern below-plane triangulation anchor; ancient metal-poor stellar swarm.",
+      "tags": [
+        "natural",
+        "cluster",
+        "gc",
+        "shell-ii"
+      ],
+      "voidLy": 1800
+    },
+    {
+      "id": "sos-c06",
+      "name": "SoS-C06 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell II • Spur S1",
+      "faction": "",
+      "x": -28000,
+      "y": 48500,
+      "z": -200,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C06] Host: Spur S1 (Shell II). Active spur cluster; high local radiation and intermittent Aether stall pockets.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-ii"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c07",
+      "name": "SoS-C07 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell III • Arm Beta / S3 Junction",
+      "faction": "",
+      "x": 71900,
+      "y": 12700,
+      "z": 400,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C07] Host: Arm Beta / S3 Junction (Shell III). Major outer-mid junction landmark; bright B/A-star cluster near cold jet shear.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-iii"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c08",
+      "name": "SoS-C08 (Globular Cluster)",
+      "type": "star",
+      "subtype": "Globular Cluster (GC) • Shell III • Mid Halo West",
+      "faction": "",
+      "x": -77100,
+      "y": 28000,
+      "z": 24000,
+      "color": "#fde68a",
+      "scale": 1.15,
+      "notes": "[SoS-C08] Host: Mid Halo West (Shell III). Massive northern-halo globular; high-energy pulsar core, unobstructed sky views.",
+      "tags": [
+        "natural",
+        "cluster",
+        "gc",
+        "shell-iii"
+      ],
+      "voidLy": 1800
+    },
+    {
+      "id": "sos-c09",
+      "name": "SoS-C09 (Open Cluster)",
+      "type": "star",
+      "subtype": "Open Cluster (OC) • Shell III • Outer-Mid Arm Alpha",
+      "faction": "",
+      "x": -70400,
+      "y": -49300,
+      "z": 200,
+      "color": "#93c5fd",
+      "scale": 1.05,
+      "notes": "[SoS-C09] Host: Outer-Mid Arm Alpha (Shell III). Merger-stirred young cluster near M1 bifurcation; irregular void geometry.",
+      "tags": [
+        "natural",
+        "cluster",
+        "oc",
+        "shell-iii"
+      ],
+      "voidLy": 2400
+    },
+    {
+      "id": "sos-c10",
+      "name": "SoS-C10 (Globular Cluster)",
+      "type": "star",
+      "subtype": "Globular Cluster (GC) • Shell IV • Outer Halo South",
+      "faction": "",
+      "x": -29500,
+      "y": 110100,
+      "z": -31000,
+      "color": "#fde68a",
+      "scale": 1.15,
+      "notes": "[SoS-C10] Host: Outer Halo South (Shell IV). Deep southern rim sentinel overlooking the cold Outer Rim Stream.",
+      "tags": [
+        "natural",
+        "cluster",
+        "gc",
+        "shell-iv"
+      ],
+      "voidLy": 1800
+    },
+    {
+      "id": "sos-n01",
+      "name": "Siren's Veil",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N01) • Shell I • Circum-Core C1",
+      "faction": "",
+      "x": 10300,
+      "y": -14700,
+      "z": 300,
+      "color": "#f472b6",
+      "scale": 1.25,
+      "notes": "[SoS-N01] Host: Circum-Core C1 (Shell I). High-shear ionized veil; glowing baryonic incandescence along Boiling Core rim.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-n02",
+      "name": "Cinder Crown",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N02) • Shell I • Circum-Core C2",
+      "faction": "",
+      "x": -5000,
+      "y": 18800,
+      "z": -400,
+      "color": "#f97316",
+      "scale": 1.25,
+      "notes": "[SoS-N02] Host: Circum-Core C2 (Shell I). Dense carbonaceous dust cloud heated by inner-bar tidal compression.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-n03",
+      "name": "Ochre Spindle",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N03) • Shell I • Inner Arm Beta",
+      "faction": "",
+      "x": -24000,
+      "y": -11200,
+      "z": 100,
+      "color": "#d97706",
+      "scale": 1.2,
+      "notes": "[SoS-N03] Host: Inner Arm Beta (Shell I). Elongated molecular pillar stretched by bar-end differential shear.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-n04",
+      "name": "Glass Maw",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N04) • Shell II • Mid Arm Beta",
+      "faction": "",
+      "x": 7300,
+      "y": -41400,
+      "z": -200,
+      "color": "#93c5fd",
+      "scale": 1.3,
+      "notes": "[SoS-N04] Host: Mid Arm Beta (Shell II). Silicate-rich reflection nebula creating stark optical and thermal clutter.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-n05",
+      "name": "Vesper Plume",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N05) • Shell II • Mid Arm Alpha",
+      "faction": "",
+      "x": -3700,
+      "y": 42300,
+      "z": 200,
+      "color": "#a78bfa",
+      "scale": 1.3,
+      "notes": "[SoS-N05] Host: Mid Arm Alpha (Shell II). Sweeping ionized filament arching above the mid-Alpha spiral shock wave.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-n06",
+      "name": "Brine Curtain",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N06) • Shell II • Spur S1",
+      "faction": "",
+      "x": -43800,
+      "y": 43800,
+      "z": -300,
+      "color": "#38bdf8",
+      "scale": 1.35,
+      "notes": "[SoS-N06] Host: Spur S1 (Shell II). Cold molecular wall bordering an inter-arm cold sink; dense ice-grain drag.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-n07",
+      "name": "Tallow Bloom",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N07) • Shell III • Spur S2 Outer",
+      "faction": "",
+      "x": 59800,
+      "y": -27900,
+      "z": 100,
+      "color": "#facc15",
+      "scale": 1.3,
+      "notes": "[SoS-N07] Host: Spur S2 Outer (Shell III). Diffuse emission nebula with slow internal Aether eddies.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-n08",
+      "name": "Kestrel Rift",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N08) • Shell III • Spur S3",
+      "faction": "",
+      "x": 71900,
+      "y": 41500,
+      "z": -200,
+      "color": "#64748b",
+      "scale": 1.35,
+      "notes": "[SoS-N08] Host: Spur S3 (Shell III). Dark obscuring dust lane bisecting bright outer-spur starfields.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-n09",
+      "name": "Saffron Anvil",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N09) • Shell III • Outer-Mid Arm Alpha",
+      "faction": "",
+      "x": -73900,
+      "y": -19800,
+      "z": 400,
+      "color": "#f59e0b",
+      "scale": 1.3,
+      "notes": "[SoS-N09] Host: Outer-Mid Arm Alpha (Shell III). Shock-compressed molecular anvil upstream of the M1 merger shear zone.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-n10",
+      "name": "Mourning Loom",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N10) • Shell IV • Outer Arm Beta",
+      "faction": "",
+      "x": 42700,
+      "y": 91500,
+      "z": -500,
+      "color": "#818cf8",
+      "scale": 1.4,
+      "notes": "[SoS-N10] Host: Outer Arm Beta (Shell IV). Cold, tenuous filamentary nebula flanking the Outer Rim Stream.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-n11",
+      "name": "Cobalt Reef",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N11) • Shell IV • Outer Arm Alpha",
+      "faction": "",
+      "x": -43500,
+      "y": -93400,
+      "z": 900,
+      "color": "#3b82f6",
+      "scale": 1.4,
+      "notes": "[SoS-N11] Host: Outer Arm Alpha (Shell IV). Blue reflection nebula tilted upward into the northern merger warp.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-n12",
+      "name": "Warp-Wake Mist",
+      "type": "nebula",
+      "subtype": "Major Nebula (SoS-N12) • Shell IV • Merger Tail M1",
+      "faction": "",
+      "x": -32300,
+      "y": -129500,
+      "z": 2800,
+      "color": "#7dd3fc",
+      "scale": 1.5,
+      "notes": "[SoS-N12] Host: Merger Tail M1 (Shell IV). Rarefied tidal gas plume beyond the nominal 125 kly border; disputed fringe landmark.",
+      "tags": [
+        "natural",
+        "nebula",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-sf01",
+      "name": "Bar-End Alpha Shock",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF01) • Shell I",
+      "faction": "",
+      "x": 24900,
+      "y": 2200,
+      "z": 100,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF01] Active H II Starburst & Boiling Heat Plume (Shell I). Bar-to-arm gas pileup; violent heat plume and dense O/B Stellar Void cluster.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-sf02",
+      "name": "Bar-End Beta Shock",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF02) • Shell I",
+      "faction": "",
+      "x": -24600,
+      "y": -6600,
+      "z": -100,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF02] Active H II Starburst & Boiling Heat Plume (Shell I). Counter-bar funnel shock; slow, rough Boiling Core outflow boundary.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-sf03",
+      "name": "Northern Beta Crest",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF03) • Shell II",
+      "faction": "",
+      "x": 36800,
+      "y": -36800,
+      "z": 200,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF03] Active H II Starburst & Boiling Heat Plume (Shell II). Active Arm Beta star-forming crest; localized Aether turbulence and eddies.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-sf04",
+      "name": "Southern Alpha Fork",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF04) • Shell II",
+      "faction": "",
+      "x": 9800,
+      "y": 36700,
+      "z": -100,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF04] Active H II Starburst & Boiling Heat Plume (Shell II). Arm Alpha / Spur S1 bifurcation shock; warm outflow slowing cross-arm Aether.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-sf05",
+      "name": "Western Alpha Compression",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF05) • Shell II",
+      "faction": "",
+      "x": -57000,
+      "y": 23000,
+      "z": 100,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF05] Active H II Starburst & Boiling Heat Plume (Shell II). Dense spiral wave compression knot; high baryonic incandescence along leading edge.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-sf06",
+      "name": "Teal Spur S3 Nursery",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF06) • Shell III",
+      "faction": "",
+      "x": 65100,
+      "y": 65100,
+      "z": -300,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF06] Active H II Starburst & Boiling Heat Plume (Shell III). Far-side outer starburst pocket creating a warm obstruction near the outer cold belt.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-sf07",
+      "name": "Alpha–Merger Shear Knot",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF07) • Shell III",
+      "faction": "",
+      "x": -73900,
+      "y": -34400,
+      "z": 500,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF07] Active H II Starburst & Boiling Heat Plume (Shell III). Tidal shear launch point of Spur M1; intense gravitational shock starburst.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-sf08",
+      "name": "Tidal Fringe Starburst",
+      "type": "nebula",
+      "subtype": "Star-Forming Heat Plume (SoS-SF08) • Shell IV",
+      "faction": "",
+      "x": -51100,
+      "y": -109700,
+      "z": 1900,
+      "color": "#fb7185",
+      "scale": 1.15,
+      "notes": "[SoS-SF08] Active H II Starburst & Boiling Heat Plume (Shell IV). Merger-triggered outer fringe nursery right along the nominal 125 kly border.",
+      "tags": [
+        "natural",
+        "star-forming",
+        "heat-plume",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-snr01",
+      "name": "The Pyre of Vael",
+      "type": "star",
+      "subtype": "Supernova Remnant (SoS-SNR01 • ~22 Myr) • Shell III",
+      "faction": "",
+      "x": -61900,
+      "y": -68700,
+      "z": 300,
+      "color": "#fb923c",
+      "scale": 1.5,
+      "notes": "[SoS-SNR01] Recent hypernova/supernova remnant on Arm Alpha; expanding luminous shock shell and major natural navigational beacon.",
+      "tags": [
+        "natural",
+        "snr",
+        "beacon",
+        "shell-iii"
+      ],
+      "voidLy": 3200
+    },
+    {
+      "id": "sos-dr01",
+      "name": "The Bar-Spine Trench",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR01) • Shell I",
+      "faction": "",
+      "x": 21000,
+      "y": -700,
+      "z": 0,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR01] Dark Molecular Dust Lane (Shell I). Length ~14 kly; leading ENE bar dust lane feeding SoS-SF01; 25–50 K viscous dust drag and optical blackout.",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-dr02",
+      "name": "The WSW Dust Weir",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR02) • Shell I",
+      "faction": "",
+      "x": -23000,
+      "y": -800,
+      "z": -100,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR02] Dark Molecular Dust Lane (Shell I). Length ~15 kly; opposing WSW bar-lane molecular trough funneling gas into SoS-SF02.",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-dr03",
+      "name": "The Amber Shadow",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR03) • Shell II",
+      "faction": "",
+      "x": 24400,
+      "y": -39000,
+      "z": 100,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR03] Dark Molecular Dust Lane (Shell II). Length ~18 kly; inner shock dust curtain of Arm Beta / S2 shielding northern inter-arm lanes from SoS-SF03 glare.",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-dr04",
+      "name": "The Soot Channel",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR04) • Shell II",
+      "faction": "",
+      "x": -34700,
+      "y": 41400,
+      "z": -100,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR04] Dark Molecular Dust Lane (Shell II). Length ~22 kly; steep concave shock dust lane along Arm Alpha running toward SoS-N06 (Brine Curtain).",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-dr05",
+      "name": "The Eastern Blackline",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR05) • Shell III",
+      "faction": "",
+      "x": 72300,
+      "y": 29200,
+      "z": -100,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR05] Dark Molecular Dust Lane (Shell III). Length ~24 kly; dense optical obscuration corridor flanking Arm Beta / Spur S3 and SoS-N08 (Kestrel Rift).",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-dr06",
+      "name": "The Cold Meridian",
+      "type": "rogue",
+      "subtype": "Dark Molecular Rift (SoS-DR06) • Shell IV",
+      "faction": "",
+      "x": -57800,
+      "y": -92400,
+      "z": 1300,
+      "color": "#94a3b8",
+      "scale": 1.1,
+      "notes": "[SoS-DR06] Dark Molecular Dust Lane (Shell IV). Length ~26 kly; ultra-cold (<15 K) northern-warp molecular curtain; grains approach 12 K Aether transparency, creating a silent optical blackout wall with low drag.",
+      "tags": [
+        "natural",
+        "dark-rift",
+        "dust-lane",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-ex01",
+      "name": "Valkor's Bell",
+      "type": "megastructure",
+      "subtype": "Exotic Hazard • Magnetar (SoS-EX01) • Shell I",
+      "faction": "",
+      "x": 8700,
+      "y": 14000,
+      "z": 400,
+      "color": "#f43f5e",
+      "scale": 1.15,
+      "notes": "[SoS-EX01] High-Energy Exotic Hazard (MAG, Shell I). Near SP-C2; periodic giant gamma flares flash-heat nearby dust into incandescent 2,000+ K trampoline shockfronts.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "mag",
+        "shell-i"
+      ]
+    },
+    {
+      "id": "sos-ex02",
+      "name": "The Crucible Needle",
+      "type": "megastructure",
+      "subtype": "Exotic Hazard • Relativistic Microquasar (SoS-EX02) • Shell II",
+      "faction": "",
+      "x": 43000,
+      "y": -9100,
+      "z": -500,
+      "color": "#e879f9",
+      "scale": 1.15,
+      "notes": "[SoS-EX02] High-Energy Exotic Hazard (BHX, Shell II). Relativistic microquasar firing twin polar jets that drill a glowing vertical turbulence chimney across disk Aether layers.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "bhx",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-ex03",
+      "name": "Tarnis Metronome",
+      "type": "megastructure",
+      "subtype": "Exotic Hazard • Pulsar (SoS-EX03) • Shell II",
+      "faction": "",
+      "x": -57700,
+      "y": 6100,
+      "z": 600,
+      "color": "#22d3ee",
+      "scale": 1.15,
+      "notes": "[SoS-EX03] High-Energy Exotic Hazard (PSR, Shell II). Ultra-stable 1.8 ms millisecond pulsar binary serving as a natural deep-space timing lighthouse clear of SoS-SF05.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "psr",
+        "shell-ii"
+      ]
+    },
+    {
+      "id": "sos-ex04",
+      "name": "The Iron Screamer",
+      "type": "megastructure",
+      "subtype": "Exotic Hazard • Magnetar (SoS-EX04) • Shell III",
+      "faction": "",
+      "x": 54500,
+      "y": 69700,
+      "z": -200,
+      "color": "#f43f5e",
+      "scale": 1.15,
+      "notes": "[SoS-EX04] High-Energy Exotic Hazard (MAG, Shell III). Outer-arm magnetar born from SoS-SF06 on Spur S3; magnetic starquakes stress nearby hull radiators and optronics.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "mag",
+        "shell-iii"
+      ]
+    },
+    {
+      "id": "sos-ex05",
+      "name": "Morvados's Nail",
+      "type": "megastructure",
+      "subtype": "Exotic Hazard • Pulsar (SoS-EX05) • Shell IV",
+      "faction": "",
+      "x": -43800,
+      "y": -120300,
+      "z": 2600,
+      "color": "#38bdf8",
+      "scale": 1.15,
+      "notes": "[SoS-EX05] High-Energy Exotic Hazard (PSR, Shell IV). High-velocity runaway pulsar (~1,100 km/s) climbing the northern merger warp; carves a bright incandescent bow shock right across the 125 kly border debate.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "psr",
+        "shell-iv"
+      ]
+    },
+    {
+      "id": "sos-sat01",
+      "name": "Morvados (The Undertow)",
+      "type": "nebula",
+      "subtype": "Satellite Galaxy • cE (Stripped Core) (SoS-SAT01) • Shell Va",
+      "faction": "",
+      "x": -103400,
+      "y": -132400,
+      "z": 46000,
+      "color": "#fde68a",
+      "scale": 2.2,
+      "notes": "[SoS-SAT01] Compact diameter ~14 kly, Mass ~1.5e10 M_sun, d_3D = 174.2 kly. Prograde CCW graze ~260 Myr ago (~95–105 kly pericenter) torqued Arm Beta +10°, pulled out Spur M1 (+3.16 kly warp), triggered SoS-SF07/SF08 starbursts, and drives the SoS-AS03 North-Warp Cold Siphon.",
+      "tags": [
+        "natural",
+        "satellite-galaxy",
+        "shell-va",
+        "shell-v"
+      ]
+    },
+    {
+      "id": "sos-sat02",
+      "name": "Salyrion (The Lantern Cloud)",
+      "type": "nebula",
+      "subtype": "Satellite Galaxy • SB(s)m (Irregular) (SoS-SAT02) • Shell Vb",
+      "faction": "",
+      "x": 113900,
+      "y": 182300,
+      "z": -74000,
+      "color": "#60a5fa",
+      "scale": 2.7,
+      "notes": "[SoS-SAT02] Gas-rich irregular diameter ~32 kly, Mass ~3.5e10 M_sun, d_3D = 227.4 kly. Early-infall companion exerting gentle southern counter-warp (-z). Ultra-fast cold infall gulf (~11,500–13,500 c) terminates inside chaotic overlapping O/B Stellar Voids and Heat Plumes.",
+      "tags": [
+        "natural",
+        "satellite-galaxy",
+        "shell-vb",
+        "shell-v"
+      ]
+    },
+    {
+      "id": "sos-sat03",
+      "name": "Nirelis (The Still Shoal)",
+      "type": "nebula",
+      "subtype": "Satellite Galaxy • dSph (Spheroidal) (SoS-SAT03) • Shell Vb",
+      "faction": "",
+      "x": -224600,
+      "y": 175500,
+      "z": 118000,
+      "color": "#cbd5e1",
+      "scale": 2.1,
+      "notes": "[SoS-SAT03] Ultra-metal-poor ancient K/M dwarf diameter ~18 kly, Mass ~2.0e9 M_sun, d_3D = 308.5 kly. Zero dust or O/B voids create a glassy, ultra-fast laminar Aether mirror where 12-Kelvin cryo-stealth is mandatory against a pitch-black sky.",
+      "tags": [
+        "natural",
+        "satellite-galaxy",
+        "shell-vb",
+        "shell-v"
+      ]
+    }
+  ],
+  "routes": [],
+  "aetherNodes": [
+    {
+      "id": "sos-ae01",
+      "name": "SoS-AE01 ENE Bar-Tip Vortex",
+      "kind": "eddy",
+      "x": 21632,
+      "y": -11502,
+      "radius": 9500,
+      "heat": 0.14,
+      "flow": -1100,
+      "dir": 0,
+      "turbulence": 0.55
+    },
+    {
+      "id": "sos-ae02",
+      "name": "SoS-AE02 WSW Core-Wake Gyre",
+      "kind": "eddy",
+      "x": -24432,
+      "y": 8893,
+      "radius": 9500,
+      "heat": 0.14,
+      "flow": -1050,
+      "dir": 0,
+      "turbulence": 0.55
+    },
+    {
+      "id": "sos-ae03",
+      "name": "SoS-AE03 Alpha-Fork Shear Eddy",
+      "kind": "eddy",
+      "x": 22500,
+      "y": 38971,
+      "radius": 12000,
+      "heat": 0.14,
+      "flow": 1450,
+      "dir": 0,
+      "turbulence": 0.62
+    },
+    {
+      "id": "sos-ae04",
+      "name": "SoS-AE04 Brine-Curtain Maelstrom",
+      "kind": "eddy",
+      "x": -46818,
+      "y": 42155,
+      "radius": 13500,
+      "heat": 0.14,
+      "flow": -1750,
+      "dir": 0,
+      "turbulence": 0.68
+    },
+    {
+      "id": "sos-ae05",
+      "name": "SoS-AE05 Kestrel Rim-Shear Eddy",
+      "kind": "eddy",
+      "x": 83439,
+      "y": 44365,
+      "radius": 16500,
+      "heat": 0.14,
+      "flow": -2400,
+      "dir": 0,
+      "turbulence": 0.65
+    },
+    {
+      "id": "sos-ae06",
+      "name": "SoS-AE06 Warp-Siphon Backwater",
+      "kind": "eddy",
+      "x": -76368,
+      "y": -76368,
+      "radius": 17500,
+      "heat": 0.14,
+      "flow": 2200,
+      "dir": 0,
+      "turbulence": 0.6
+    },
+    {
+      "id": "sos-plume-sf01",
+      "name": "SoS-SF01 Bar-End Alpha Plume",
+      "kind": "thermal",
+      "x": 24900,
+      "y": 2200,
+      "radius": 14000,
+      "heat": 0.42,
+      "flow": 1200,
+      "dir": 0,
+      "turbulence": 0.6
+    },
+    {
+      "id": "sos-plume-sf02",
+      "name": "SoS-SF02 Bar-End Beta Plume",
+      "kind": "thermal",
+      "x": -24600,
+      "y": -6600,
+      "radius": 14000,
+      "heat": 0.4,
+      "flow": 1150,
+      "dir": 0,
+      "turbulence": 0.58
+    },
+    {
+      "id": "sos-plume-sf04",
+      "name": "SoS-SF04 Southern Alpha Fork Plume",
+      "kind": "thermal",
+      "x": 9800,
+      "y": 36700,
+      "radius": 15000,
+      "heat": 0.36,
+      "flow": 900,
+      "dir": 0,
+      "turbulence": 0.48
+    },
+    {
+      "id": "sos-plume-sf07",
+      "name": "SoS-SF07 Alpha-Merger Shear Plume",
+      "kind": "thermal",
+      "x": -73900,
+      "y": -34400,
+      "radius": 18000,
+      "heat": 0.44,
+      "flow": 1150,
+      "dir": 0,
+      "turbulence": 0.56
+    },
+    {
+      "id": "sos-plume-sf08",
+      "name": "SoS-SF08 Tidal Fringe Plume",
+      "kind": "thermal",
+      "x": -51100,
+      "y": -109700,
+      "radius": 16000,
+      "heat": 0.34,
+      "flow": 820,
+      "dir": 0,
+      "turbulence": 0.45
+    },
+    {
+      "id": "sos-as01-s",
+      "name": "SoS-AS01 Outer Rim Cold Stream (South)",
+      "kind": "stream",
+      "x": 10241,
+      "y": 117053,
+      "radius": 38000,
+      "heat": -0.35,
+      "flow": 3200,
+      "dir": 85,
+      "turbulence": 0.06
+    },
+    {
+      "id": "sos-as02",
+      "name": "SoS-AS02 Inter-Arm Abyssal Jet",
+      "kind": "stream",
+      "x": 12850,
+      "y": 72876,
+      "radius": 28000,
+      "heat": -0.28,
+      "flow": 2600,
+      "dir": 65,
+      "turbulence": 0.1
+    },
+    {
+      "id": "sos-as03",
+      "name": "SoS-AS03 North-Warp Cold Siphon",
+      "kind": "cold",
+      "x": -64241,
+      "y": -91745,
+      "radius": 30000,
+      "heat": -0.4,
+      "flow": 2400,
+      "dir": 235,
+      "turbulence": 0.08
+    }
+  ],
+  "aetherSettings": {
+    "mode": "currents",
+    "opacity": 0.55,
+    "coreIntensity": 1.0,
+    "rimBaseSpeed": 10000
+  },
+  "overlays": {
+    "contours": true,
+    "stars": true,
+    "rogue": true,
+    "megastructure": true,
+    "nebula": true,
+    "stalks": true,
+    "heatmap": true,
+    "streamlines": false,
+    "grid": false,
+    "routes": false,
+    "labels": true,
+    "factions": false,
+    "arrows": true,
+    "voids": true,
+    "volumetrics": false,
+    "orbits": true
+  }
+};
 
 
       // =========================================================================
@@ -1688,9 +2417,9 @@
             type: TYPES.includes(e.type) ? e.type : 'star',
             subtype: str(e.subtype, 200),
             faction: str(e.faction, 200).trim(),
-            x: Math.round(num(e.x, 0, -60000, 60000)),
-            y: Math.round(num(e.y, 0, -60000, 60000)),
-            z: Math.round(num(e.z, 0, -12000, 12000)),
+            x: Math.round(num(e.x, 0, -320000, 320000)),
+            y: Math.round(num(e.y, 0, -320000, 320000)),
+            z: Math.round(num(e.z, 0, -140000, 140000)),
             color: HEX_RE.test(e.color) ? e.color : '#e0e7ff',
             scale: num(e.scale, 1.2, 0.4, 3),
             notes: str(e.notes),
@@ -1751,7 +2480,7 @@
         (Array.isArray(raw.aetherNodes) ? raw.aetherNodes : cloneDefault().aetherNodes).forEach(n => {
           if (!n || typeof n !== 'object') { report.dropped++; return; }
           const kind = NODE_KINDS.includes(n.kind) ? n.kind : 'eddy';
-          const x = Math.round(num(n.x, 0, -60000, 60000)), y = Math.round(num(n.y, 0, -60000, 60000));
+          const x = Math.round(num(n.x, 0, -320000, 320000)), y = Math.round(num(n.y, 0, -320000, 320000));
           const isOld = n.heat === undefined && n.flow === undefined;
           if (isOld) report.migratedAether = true;
           let heat = isOld ? num(n.tempDelta, 0, -1000, 3000) / 1000 : num(n.heat, 0, -1, 1);
@@ -1768,7 +2497,7 @@
           if (isOld && n.id === 'an-cold-pocket' && name === '12K Cryo-Transparency Basin') { name = 'Cold Rim Basin'; report.renamedNode = true; }
           aetherNodes.push({
             id: safeId(n.id, 'an'), name, kind, x, y,
-            radius: num(n.radius, 10000, 2000, 40000),
+            radius: num(n.radius, 15000, 2000, 120000),
             heat: Math.max(-1, Math.min(1, Math.round(heat * 100) / 100)),
             flow: Math.round(flow), dir,
             turbulence: num(n.turbulence, 0.2, 0, 1)
@@ -1828,7 +2557,7 @@
         labels: true, factions: true, arrows: true, voids: true, volumetrics: true
       };
       const LAYER_PRESETS = {
-        currents: { label: 'Currents', overlays: { heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: false, volumetrics: false, grid: false, routes: false, factions: false, labels: true, orbits: true } },
+        currents: { label: 'Currents', overlays: { heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, grid: false, routes: false, factions: false, labels: true, orbits: true } },
         astrolabe: { label: 'Astrolabe', overlays: { heatmap: false, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: true, grid: true, routes: true, factions: false, labels: true, orbits: true } },
         politics: { label: 'Politics', overlays: { heatmap: false, arrows: false, voids: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: false, stalks: true, contours: true, volumetrics: false, grid: false, routes: true, factions: true, labels: true, orbits: true } },
         handout: { label: 'Handout', overlays: { heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, grid: false, routes: true, factions: false, labels: true, orbits: true } }
@@ -1848,10 +2577,29 @@
 
       let meta = Object.assign({ lastSavedAt: 0, lastExportAt: 0, changesSinceExport: 0, lastReminderAt: 0 }, readJSON(META_KEY, {}) || {});
       let loadReport = {};
+      // v0.6.5 (Code Monkey fix): the app autosaves on first load, so every browser that ever opened
+      // v0.5-v0.6.4 holds a saved copy of the OLD placeholder galaxy and would never see the new Sea of Souls
+      // default. If (and only if) the saved atlas is still byte-for-byte the untouched old default, swap in the
+      // new default and keep a backup copy under STORAGE_KEY + '_backup_pre_v065'. Any edited atlas is left alone.
+      const LEGACY_DEFAULT_FP = '58051d4c:11084';
+      function atlasFingerprint(s) {
+        const t = JSON.stringify([s.entities, s.routes, s.aetherNodes, s.factions, s.eras]);
+        let h = 0x811c9dc5;
+        for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(16) + ':' + t.length;
+      }
       function loadState() {
         const raw = readJSON(STORAGE_KEY, null);
         if (raw) {
-          try { return normalizeState(raw, loadReport); } catch (e) { /* fall through to defaults */ }
+          try {
+            const loaded = normalizeState(raw, loadReport);
+            if (atlasFingerprint(loaded) === LEGACY_DEFAULT_FP) {
+              try { if (!localStorage.getItem(STORAGE_KEY + '_backup_pre_v065')) localStorage.setItem(STORAGE_KEY + '_backup_pre_v065', JSON.stringify(raw)); } catch (e) { /* ignore */ }
+              loadReport.replacedLegacyDefault = true;
+              return normalizeState(cloneDefault(), {});
+            }
+            return loaded;
+          } catch (e) { /* fall through to defaults */ }
         }
         return normalizeState(cloneDefault(), {});
       }
@@ -1992,7 +2740,7 @@
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.6.4';
+      const APP_VERSION = '0.6.5';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -2138,9 +2886,9 @@
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x03050a);
-      scene.fog = new THREE.FogExp2(0x03050a, 0.0042);
+      scene.fog = new THREE.FogExp2(0x03050a, 0.0021);
 
-      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 450);
+      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.5, 950);
       const renderer = createRenderer();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QP().dpr));
       renderer.setSize(window.innerWidth, window.innerHeight);
@@ -2306,122 +3054,154 @@
       // =========================================================================
       // 7. STYLIZED SPIRAL GALAXY CONTOURS & GOLDEN BOILING CORE (Reference Style)
       // =========================================================================
+      // =========================================================================
+      // 7. SEA OF SOULS — CANONICAL SAB(s)c / SBbc SPINE, BAR & 3D WARP (v0.6.5)
+      //    Exact mathematical spine equations from Sea of Souls Catalogue v0.7:
+      //    - Nominal R = 125 kly (50 wu), Disputed Fringe = 139 kly (55.6 wu)
+      //    - Central Bar: a = 22 kly (44 kly total), b = 4 kly, aligned 075° / 255°
+      //    - 8 trailing logarithmic spiral spines winding CW outward (CCW rotation)
+      //    - Continuous 3D vertical warp z_warp(r, alpha) rising +3.16 kly along M1
+      // =========================================================================
+      const SOS_SPINES = [
+        { id: 'SP-A',  name: 'Arm Alpha',            r0: 22.0, alpha0: 75,  b: 0.34,  sweep: 285, w0: 4.5, w1: 9.0,  amp: 1.60, color: 0x3b82f6, weight: 0.27 },
+        { id: 'SP-B',  name: 'Arm Beta',             r0: 22.0, alpha0: 265, b: 0.35,  sweep: 260, w0: 4.2, w1: 8.4,  amp: 1.45, color: 0x60a5fa, weight: 0.24 },
+        { id: 'SP-M1', name: 'Merger Tidal Tail',    r0: 81.2, alpha0: 295, b: 0.56,  sweep: 55,  w0: 4.0, w1: 10.5, amp: 1.15, color: 0x93c5fd, weight: 0.13 },
+        { id: 'SP-S3', name: 'Far-Side Outer Hook',  r0: 66.1, alpha0: 85,  b: 0.38,  sweep: 65,  w0: 3.2, w1: 6.2,  amp: 0.90, color: 0x2dd4bf, weight: 0.09 },
+        { id: 'SP-S1', name: 'Mid-Disk Green Branch',r0: 37.5, alpha0: 165, b: 0.48,  sweep: 75,  w0: 3.0, w1: 5.6,  amp: 0.95, color: 0x34d399, weight: 0.09 },
+        { id: 'SP-S2', name: 'Far-Side Amber Branch',r0: 38.1, alpha0: 355, b: 0.45,  sweep: 70,  w0: 2.8, w1: 5.2,  amp: 0.85, color: 0xfbbf24, weight: 0.08 },
+        { id: 'SP-C1', name: 'Circum-Core Arc NW',   r0: 12.5, alpha0: 315, b: 0.246, sweep: 115, w0: 2.2, w1: 3.4,  amp: 1.10, color: 0xfde68a, weight: 0.05 },
+        { id: 'SP-C2', name: 'Circum-Core Arc SE',   r0: 14.0, alpha0: 125, b: 0.242, sweep: 105, w0: 2.2, w1: 3.4,  amp: 1.05, color: 0xfde68a, weight: 0.05 }
+      ];
+      function sosWarpKly(rKly, alphaDeg) {
+        if (rKly <= 55) return 0;
+        const u = (rKly - 55) / 70;
+        const phi = (alphaDeg - 342) * Math.PI / 180;
+        return u * u * (0.40 + 1.50 * Math.cos(phi) + 0.32 * Math.cos(2 * phi));
+      }
+      function sosPolarToWorld(rKly, alphaDeg, extraZKly) {
+        const a = alphaDeg * Math.PI / 180;
+        const wx = (rKly * Math.sin(a)) / (UNIT_LY / 1000);
+        const wz = (-rKly * Math.cos(a)) / (UNIT_LY / 1000);
+        const zk = sosWarpKly(rKly, alphaDeg) + (extraZKly || 0);
+        const wy = (zk / (UNIT_LY / 1000)) * ELEV_VISUAL_SCALE;
+        return new THREE.Vector3(wx, wy, wz);
+      }
+
       let coreSpriteOuter = null;
       let coreRings = [];
 
       (function buildGalaxyContoursAndCore() {
-        // Radiant Boiling Core sprites
+        // Radiant Boiling Core sprites around the Well of Souls (R_bulge = 8 kly -> 3.2 wu)
         const coreInner = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: coreGlowTex,
-          color: 0xfff3c4,
-          transparent: true,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          map: coreGlowTex, color: 0xfff3c4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
         }));
-        coreInner.material.opacity = 0.75;
-        coreInner.scale.set(18, 18, 1);
-        coreInner.position.set(0, 1.2, 0);
+        coreInner.material.opacity = 0.78;
+        coreInner.scale.set(13, 13, 1);
+        coreInner.position.set(0, 0.8, 0);
         layers.contours.add(coreInner);
 
         coreSpriteOuter = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: coreGlowTex,
-          color: 0xea580c,
-          transparent: true,
-          opacity: 0.6,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          map: coreGlowTex, color: 0xea580c, transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false
         }));
-        coreSpriteOuter.scale.set(44, 34, 1);
-        coreSpriteOuter.position.set(0, 1.5, 0);
+        coreSpriteOuter.scale.set(32, 24, 1);
+        coreSpriteOuter.position.set(0, 1.0, 0);
         layers.contours.add(coreSpriteOuter);
 
-        // Luminous 3D Astrolabe Orbital Rings arching over the Core (matching reference image)
+        // Luminous 3D Astrolabe Orbital Rings arching over the Well of Souls
         const ringConfigs = [
-          { r: 10.5, rx: Math.PI * 0.36, rz: 0.25, op: 0.55, color: 0xfde68a },
-          { r: 13.0, rx: Math.PI * 0.44, rz: -0.45, op: 0.38, color: 0xfbbf24 },
-          { r: 15.8, rx: Math.PI * 0.28, rz: 0.85, op: 0.26, color: 0xfef3c7 },
-          { r: 8.2,  rx: Math.PI * 0.5,  rz: 0.0,  op: 0.48, color: 0xf59e0b }
+          { r: 6.2, rx: Math.PI * 0.36, rz: 0.25,  op: 0.50, color: 0xfde68a },
+          { r: 8.8, rx: Math.PI * 0.44, rz: -0.45, op: 0.36, color: 0xfbbf24 },
+          { r: 10.6,rx: Math.PI * 0.28, rz: 0.85,  op: 0.22, color: 0xfef3c7 },
+          { r: 4.5, rx: Math.PI * 0.5,  rz: 0.0,   op: 0.46, color: 0xf59e0b }
         ];
         ringConfigs.forEach(cfg => {
           const pts = [];
-          const segs = 96;
+          const segs = 72;
           for (let i = 0; i <= segs; i++) {
             const a = (i / segs) * Math.PI * 2;
             pts.push(new THREE.Vector3(Math.cos(a) * cfg.r, Math.sin(a) * cfg.r * 0.82, 0));
           }
-          const geo = new THREE.BufferGeometry().setFromPoints(pts);
-          const mat = new THREE.LineBasicMaterial({
-            color: cfg.color,
-            transparent: true,
-            opacity: cfg.op,
-            blending: THREE.AdditiveBlending
-          });
-          const ring = new THREE.Line(geo, mat);
+          const ring = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({ color: cfg.color, transparent: true, opacity: cfg.op, blending: THREE.AdditiveBlending })
+          );
           ring.rotation.x = cfg.rx;
           ring.rotation.z = cfg.rz;
-          ring.position.y = 0.6;
+          ring.position.y = 0.5;
           layers.contours.add(ring);
           coreRings.push(ring);
         });
 
-        // Stylized White-Gold Topographic Spiral Arm Contours (4 major arms + nested contour ridges)
-        const numArms = 4;
-        for (let arm = 0; arm < numArms; arm++) {
-          const baseAngle = (arm / numArms) * Math.PI * 2;
+        // Central Bar contour ellipse (44 kly total length, 8 kly width, aligned 075° / 255°)
+        const barA = 22.0 / (UNIT_LY / 1000), barB = 4.2 / (UNIT_LY / 1000);
+        const barAxis = 75 * Math.PI / 180;
+        const barCos = Math.sin(barAxis), barSin = -Math.cos(barAxis); // unit vector along 075° in (wx, wz)
+        const perpX = -barSin, perpZ = barCos;
+        [0.65, 1.0].forEach((sc, idx) => {
+          const pts = [];
+          for (let i = 0; i <= 64; i++) {
+            const t = (i / 64) * Math.PI * 2;
+            const lx = Math.cos(t) * barA * sc, lz = Math.sin(t) * barB * sc;
+            const wx = lx * barCos + lz * perpX, wz = lx * barSin + lz * perpZ;
+            pts.push(new THREE.Vector3(wx, idx === 0 ? 0.45 : 0.2, wz));
+          }
+          layers.contours.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({ color: idx === 0 ? 0xfef3c7 : 0xfbbf24, transparent: true, opacity: idx === 0 ? 0.55 : 0.42, blending: THREE.AdditiveBlending })
+          ));
+        });
 
-          // 3 nested topographic contour filaments per arm (inner edge, crest, outer edge)
-          [-1, 0, 1].forEach((offsetIdx) => {
+        // 8 Sea of Souls Logarithmic Spiral Spines (uniform arc-length sampling + 3D vertical warp)
+        SOS_SPINES.forEach(sp => {
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const steps = sp.sweep > 150 ? 96 : 52;
+          // Crest + inner/outer half-width contours for major arms (crest only for circum-core arcs)
+          const offsets = sp.sweep >= 100 ? [-0.5, 0, 0.5] : [0];
+          offsets.forEach(off => {
             const pts = [];
-            const steps = 115;
             for (let i = 0; i <= steps; i++) {
               const t = i / steps;
-              const r = 6.2 + t * 44.5;
-              const swirl = 2.65 * Math.log(r / 5.5);
-              // Organic cartographic wobble along the spiral arm contour
-              const wobble = Math.sin(t * 26 + arm * 2.1 + offsetIdx) * (0.9 + t * 1.45)
-                           + Math.cos(t * 11 - arm * 1.7) * 0.65;
-              const spread = offsetIdx * (1.2 + t * 4.2);
-              const theta = baseAngle + swirl + (spread + wobble * 0.32) / r;
-
-              const x = Math.cos(theta) * r;
-              const z = Math.sin(theta) * r;
-              // Subtle topographic elevation ridges near the core bulge and arm crests
-              const bulge = Math.exp(-r / 11) * 3.8;
-              const ridgeY = bulge + (offsetIdx === 0 ? 0.55 : 0.12) * Math.sin(t * 14 + arm) * (1 - t * 0.45);
-              pts.push(new THREE.Vector3(x, ridgeY, z));
+              // Exact uniform arc-length radial step: r(s) is strictly linear in s
+              const rBase = sp.r0 + t * (rEnd - sp.r0);
+              const dAlphaDeg = (180 / (Math.PI * sp.b)) * Math.log(rBase / sp.r0);
+              const alpha = (sp.alpha0 + dAlphaDeg) % 360;
+              const fwhm = sp.w0 + t * (sp.w1 - sp.w0);
+              const rOff = rBase + off * fwhm;
+              const ridgeZ = (off === 0 ? 0.25 : 0.05) * Math.exp(-rBase / 45);
+              pts.push(sosPolarToWorld(rOff, alpha, ridgeZ));
             }
-            const geo = new THREE.BufferGeometry().setFromPoints(pts);
-            const isCrest = offsetIdx === 0;
-            const mat = new THREE.LineBasicMaterial({
-              color: isCrest ? 0xf8fafc : (offsetIdx > 0 ? 0xf59e0b : 0x94a3b8),
-              transparent: true,
-              opacity: isCrest ? 0.42 : (offsetIdx > 0 ? 0.28 : 0.24),
-              blending: THREE.AdditiveBlending
-            });
-            layers.contours.add(new THREE.Line(geo, mat));
+            const isCrest = off === 0;
+            layers.contours.add(new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints(pts),
+              new THREE.LineBasicMaterial({
+                color: isCrest ? sp.color : 0x94a3b8,
+                transparent: true,
+                opacity: isCrest ? 0.62 : 0.22,
+                blending: THREE.AdditiveBlending
+              })
+            ));
           });
-        }
+        });
 
-        // Outer scalloped rim contour (echoes the hand-charted galaxy rim in reference image)
+        // Nominal 125 kly disk rim contour (warped into 3D) + subtle 139 kly Disputed Fringe arc
         const rimPts = [];
-        const rimSegs = 220;
-        for (let i = 0; i <= rimSegs; i++) {
-          const a = (i / rimSegs) * Math.PI * 2;
-          const scallop = 48.2 + Math.sin(a * 4 - 1.1) * 2.4 + Math.sin(a * 17) * 1.1 + Math.cos(a * 29) * 0.55;
-          const y = Math.sin(a * 8) * 0.4;
-          rimPts.push(new THREE.Vector3(Math.cos(a) * scallop, y, Math.sin(a) * scallop));
+        for (let i = 0; i <= 180; i++) {
+          const deg = (i / 180) * 360;
+          rimPts.push(sosPolarToWorld(125.0, deg, 0));
         }
         layers.contours.add(new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(rimPts),
-          new THREE.LineBasicMaterial({
-            color: 0xe2e8f0,
-            transparent: true,
-            opacity: 0.35,
-            blending: THREE.AdditiveBlending
-          })
+          new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending })
         ));
-
-        // (v0.4) the old flat dust points are replaced by volumetric cloud layers (section 9d)
+        const fringePts = [];
+        for (let i = 0; i <= 72; i++) {
+          const deg = 285 + (i / 72) * 85; // Northern Merger Tail M1 disputed fringe (285°..370°)
+          fringePts.push(sosPolarToWorld(139.0, deg % 360, 0));
+        }
+        layers.contours.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(fringePts),
+          new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending })
+        ));
       })();
 
       // =========================================================================
@@ -2491,11 +3271,25 @@
       //    not regions of space, so it is only shown as a ship-design reference (Aether tab).
       //  - "heat" below is a relative aether heat index: 0 = ultra-cold rim, 1 = Boiling Core.
       // =========================================================================
-      const ARM = { k: 2.65, r0: 5.5, n: 4 };  // same spiral as the drawn arms (world units)
+      // Sea of Souls arm-density proxy (used for subtle spiral shock crest heating & shear)
       function armPhaseAt(xw, zw) {
-        const r = Math.hypot(xw, zw);
-        if (r < 0.5) return 0;
-        return Math.cos(ARM.n * (Math.atan2(zw, xw) - ARM.k * Math.log(r / ARM.r0)));
+        const rKly = Math.hypot(xw, zw) * (UNIT_LY / 1000);
+        if (rKly < 10 || rKly > 142) return 0;
+        const alpha = (Math.atan2(xw, -zw) * 180 / Math.PI + 360) % 360;
+        let best = 0;
+        for (let i = 0; i < 4; i++) { // Primary arms + outer tidal/hook spurs
+          const sp = SOS_SPINES[i];
+          if (rKly < sp.r0 * 0.85) continue;
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          if (rKly > rEnd * 1.1) continue;
+          const aExp = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0)) % 360;
+          let da = Math.abs(alpha - aExp);
+          if (da > 180) da = 360 - da;
+          const dArc = (da * Math.PI / 180) * rKly;
+          const v = Math.exp(-(dArc * dArc) / (2 * 6.5 * 6.5));
+          if (v > best) best = v;
+        }
+        return best * 2 - 1;
       }
       // smooth value noise in [-1, 1] (deterministic) used for turbulent shear
       function hash2(ix, iy) {
@@ -2569,32 +3363,47 @@
         const xw = xLy / UNIT_LY, zw = yLy / UNIT_LY, rw = r / UNIT_LY;
         const arm = armPhaseAt(xw, zw);
 
-        let heat = as.coreIntensity * 0.92 * Math.exp(-(r * r) / (2 * 9000 * 9000))
-                 + 0.22 * Math.exp(-r / 16000) + 0.04 + 0.03 * Math.max(0, arm);
+        // Sea of Souls triaxial Boiling Core (aligned with 075°/255° Central Bar, a = 22 kly, b = 13.5 kly)
+        const rKly = r / 1000;
+        const xk = xLy / 1000, yk = -yLy / 1000; // Sea of Souls (+y North, +x East)
+        const bRad = 75 * Math.PI / 180;
+        const xPar = xk * Math.sin(bRad) + yk * Math.cos(bRad);
+        const yPerp = -xk * Math.cos(bRad) + yk * Math.sin(bRad);
+        const qBar = Math.hypot(xPar / 22.0, yPerp / 13.5);
+        const tauCore = 0.08 + 0.92 / (1 + Math.exp(3.2 * (qBar - 1.0)));
+
+        let heat = as.coreIntensity * (0.86 * tauCore + 0.14 * Math.exp(-rKly / 38.0))
+                 + 0.03 + 0.05 * Math.max(0, arm);
         let nvx = 0, nvy = 0, nodeTurb = 0;
         for (let i = 0; i < state.aetherNodes.length; i++) {
           const n = state.aetherNodes[i];
           const dx = xLy - n.x, dy = yLy - n.y;
-          const rad = Math.max(n.radius || 8000, 2000);
+          const rad = Math.max(n.radius || 10000, 2000);
           const d2 = dx * dx + dy * dy;
           const w = Math.exp(-d2 / (2 * rad * rad));
           if (w < 0.004) continue;
           heat += (n.heat || 0) * w;
-          nodeTurb += (n.turbulence || 0) * w * 0.75;
+          nodeTurb += (n.turbulence || 0) * w * 0.65;
           const f = (n.flow || 0) * w;
           if (!f) continue;
           const d = Math.sqrt(d2) || 1, ux = dx / d, uy = dy / d;
           if (n.kind === 'stream') { const b = bearingVec(n.dir || 0); nvx += f * b.x; nvy += f * b.y; }
-          else if (n.kind === 'eddy') { const sw = Math.min(1, d / (rad * 0.35)); nvx += f * sw * -uy; nvy += f * sw * ux; } // + = clockwise on the chart
-          else if (n.kind === 'thermal') { nvx += f * ux; nvy += f * uy; }  // plume spreads outward
+          else if (n.kind === 'eddy') {
+            // Lamb-Oseen vortex core profile (+ = CW, - = CCW on chart)
+            const rc = rad * 0.42;
+            const lo = 1.567 * (rc / Math.max(d, rc * 0.25)) * (1 - Math.exp(-(d * d) / (rc * rc)));
+            nvx += f * lo * -uy; nvy += f * lo * ux;
+          }
+          else if (n.kind === 'thermal') { nvx += f * ux; nvy += f * uy; }  // starburst plume outflow
           else { nvx -= f * ux; nvy -= f * uy; }                              // cold sink draws aether in
         }
         heat = Math.max(0, Math.min(1, heat));
 
-        // cold = fast. avg setting ~10,000 c; ultra-cold rim ~1.3x, Boiling Core ~0.1x
-        let speed = as.rimBaseSpeed * (0.1 + 1.3 * Math.pow(1 - heat, 1.7));
-        if (rw > 50) speed *= Math.max(0.2, 1 - (rw - 50) / 12);
-        let turb = 0.04 + 0.9 * Math.pow(heat, 1.5) + 0.1 * Math.max(0, arm) * (1 - heat) + nodeTurb;
+        // Sea of Souls cold = fast macro-circulation: V_base(r) = 600 + 13400 * r^2 / (r^2 + 72^2)
+        const vBase = (600 + 13400 * (rKly * rKly) / (rKly * rKly + 72 * 72)) * (as.rimBaseSpeed / 10000);
+        let speed = vBase * Math.max(0.18, 1.08 - 0.85 * Math.pow(heat, 1.35));
+        if (rKly > 142) speed *= Math.max(0.25, 1 - (rKly - 142) / 35);
+        let turb = Math.min(1, tauCore * 0.92 * as.coreIntensity + 0.09 * Math.max(0, arm) * (1 - heat) + nodeTurb);
 
         // direction: galactic rotation (trailing arms => counter-clockwise in TOP view) + convection
         // (hot core aether spreads outward, cold rim aether settles slightly inward)
@@ -2637,7 +3446,7 @@
       }
 
       // ----- Precomputed field grid (fast bilinear lookups for drawing & animation) -----
-      const FIELD = { N: 0, ext: 56, vx: null, vy: null, sp: null, tb: null, ht: null, vd: null };
+      const FIELD = { N: 0, ext: 60, vx: null, vy: null, sp: null, tb: null, ht: null, vd: null };
       function rebuildFieldGrid() {
         const N = QP().fieldN;
         FIELD.N = N;
@@ -3094,46 +3903,110 @@
         const q = QP();
         const rnd = mulberry32(1337);
         const gas = [], dust = [], spark = [];
-        const warm = [1.0, 0.74, 0.42], cool = [0.5, 0.66, 1.0], violet = [0.62, 0.5, 1.0];
+        const warm = [1.0, 0.74, 0.42], cool = [0.46, 0.68, 1.0], violet = [0.62, 0.5, 1.0], teal = [0.35, 0.85, 0.8];
+        const barAxis = 75 * Math.PI / 180;
+        const barCos = Math.sin(barAxis), barSin = -Math.cos(barAxis);
+        const perpX = -barSin, perpZ = barCos;
+        const scaleKly = UNIT_LY / 1000;
+
+        // Weighted spine picker
+        function pickSpine() {
+          let u = rnd(), acc = 0;
+          for (let k = 0; k < SOS_SPINES.length; k++) {
+            acc += SOS_SPINES[k].weight;
+            if (u <= acc) return SOS_SPINES[k];
+          }
+          return SOS_SPINES[0];
+        }
+
         for (let i = 0; i < q.gas; i++) {
           const kind = rnd();
-          if (kind < 0.1) {  // golden core bulge (kept dim: the core glow sprites already light it)
-            const r = Math.abs(gauss(rnd)) * 7.5 + 0.4, a = rnd() * Math.PI * 2;
-            gas.push({ x: Math.cos(a) * r, y: gauss(rnd) * (1.7 * Math.exp(-r / 6) + 0.3), z: Math.sin(a) * r,
-              s: 5 + rnd() * 7, a: 0.012 + rnd() * 0.016, c: mix3(warm, [1, 0.55, 0.25], rnd()), rot: rnd() * 6.28, tile: Math.floor(rnd() * 4) });
+          if (kind < 0.14) {
+            // Golden Bulge + 44 kly Central Bar (aligned 075° / 255°)
+            const isBar = kind >= 0.05;
+            if (isBar) {
+              const lx = gauss(rnd) * 19.0 / scaleKly, lz = gauss(rnd) * 3.8 / scaleKly;
+              const wx = lx * barCos + lz * perpX, wz = lx * barSin + lz * perpZ;
+              gas.push({
+                x: wx, y: gauss(rnd) * 0.85, z: wz,
+                s: 4.0 + rnd() * 5.2, a: 0.018 + rnd() * 0.022,
+                c: mix3(warm, [1.0, 0.62, 0.30], rnd()), rot: rnd() * 6.28, tile: Math.floor(rnd() * 4)
+              });
+            } else {
+              const r = Math.abs(gauss(rnd)) * 4.5 + 0.3, a = rnd() * Math.PI * 2;
+              gas.push({
+                x: Math.cos(a) * r, y: gauss(rnd) * (1.4 * Math.exp(-r / 4) + 0.25), z: Math.sin(a) * r,
+                s: 4.5 + rnd() * 6.0, a: 0.014 + rnd() * 0.016,
+                c: mix3(warm, [1, 0.55, 0.25], rnd()), rot: rnd() * 6.28, tile: Math.floor(rnd() * 4)
+              });
+            }
             continue;
           }
-          const arm = Math.floor(rnd() * 4), t = Math.pow(rnd(), 0.85), r = 6 + t * 44;
-          const inter = rnd() < 0.14;  // faint inter-arm haze
-          const th = arm * Math.PI / 2 + ARM.k * Math.log(r / ARM.r0) + (inter ? Math.PI / 4 : 0) + gauss(rnd) * (0.16 + 0.1 * t);
-          const knot = !inter && rnd() < 0.08;  // pink star-forming knots on the arms
+          const sp = pickSpine();
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const t = Math.pow(rnd(), 0.92);
+          const rKly = sp.r0 + t * (rEnd - sp.r0);
+          const alpha = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0)) % 360;
+          const fwhm = sp.w0 + t * (sp.w1 - sp.w0);
+          const inter = rnd() < 0.12;
+          const rSample = Math.max(4, rKly + gauss(rnd) * (inter ? fwhm * 1.4 : fwhm * 0.65));
+          const aSample = (alpha + gauss(rnd) * (inter ? 12 : 4.5) + 360) % 360;
+          const wp = sosPolarToWorld(rSample, aSample, gauss(rnd) * (0.45 + 0.5 * Math.exp(-rSample / 30)));
+          const knot = !inter && rnd() < 0.09;
+          const isTeal = sp.id === 'SP-S3' || sp.id === 'SP-S1';
+          const baseCol = isTeal ? mix3(cool, teal, 0.55) : mix3(warm, cool, Math.min(1, rSample / 85));
           gas.push({
-            x: Math.cos(th) * r, y: gauss(rnd) * (0.45 + 0.6 * Math.exp(-r / 12)), z: Math.sin(th) * r,
-            s: knot ? 1.4 + rnd() * 1.4 : (3.2 + rnd() * 5) * (1 - 0.25 * t) * (inter ? 1.4 : 1),
-            a: knot ? 0.2 + rnd() * 0.1 : (inter ? 0.025 : 0.045 + rnd() * 0.055),
-            c: knot ? [1.0, 0.36, 0.62] : mix3(mix3(warm, cool, Math.min(1, t * 1.4)), violet, rnd() * 0.3),
+            x: wp.x, y: wp.y, z: wp.z,
+            s: knot ? 1.5 + rnd() * 1.4 : (2.8 + rnd() * 4.6) * (0.85 + 0.3 * t) * (inter ? 1.35 : 1),
+            a: knot ? 0.20 + rnd() * 0.10 : (inter ? 0.022 : 0.042 + rnd() * 0.052),
+            c: knot ? [1.0, 0.36, 0.62] : mix3(baseCol, violet, rnd() * 0.25),
             rot: rnd() * 6.28, tile: Math.floor(rnd() * 4)
           });
         }
+
+        // Concave inner-edge asymmetric dark dust lanes (along primary arms & bar lanes)
         for (let i = 0; i < q.dust; i++) {
-          // dust lanes hug the inner (concave) edge of each arm
-          const arm = Math.floor(rnd() * 4), t = rnd(), r = 7 + t * 37;
-          const th = arm * Math.PI / 2 + ARM.k * Math.log(r / ARM.r0) + 0.11 + gauss(rnd) * 0.05;
-          dust.push({ x: Math.cos(th) * r, y: gauss(rnd) * 0.25, z: Math.sin(th) * r, s: 1.4 + rnd() * 1.5,
-            a: 0.07 + rnd() * 0.07, c: [0.05, 0.035, 0.03], rot: rnd() * 6.28, tile: Math.floor(rnd() * 4) });
+          const sp = SOS_SPINES[rnd() < 0.55 ? 0 : (rnd() < 0.85 ? 1 : (rnd() < 0.5 ? 4 : 3))];
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const t = rnd();
+          const rKly = sp.r0 + t * (rEnd - sp.r0) * 0.88;
+          const alpha = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0)) % 360;
+          const fwhm = sp.w0 + t * (sp.w1 - sp.w0);
+          // Concave inner edge sits slightly coreward (-0.32 * FWHM)
+          const rSample = Math.max(8, rKly - 0.32 * fwhm + gauss(rnd) * fwhm * 0.18);
+          const wp = sosPolarToWorld(rSample, alpha, gauss(rnd) * 0.18);
+          dust.push({
+            x: wp.x, y: wp.y, z: wp.z, s: 1.4 + rnd() * 1.6,
+            a: 0.075 + rnd() * 0.075, c: [0.05, 0.035, 0.03], rot: rnd() * 6.28, tile: Math.floor(rnd() * 4)
+          });
         }
+
+        // Starlight sparkle tracing the Central Bar & all 8 Sea of Souls spines (with 3D warp)
         for (let i = 0; i < q.sparkle; i++) {
-          const arm = Math.floor(rnd() * 4), t = Math.pow(rnd(), 0.8), r = 3 + t * 47;
-          const th = arm * Math.PI / 2 + ARM.k * Math.log(Math.max(r, 3) / ARM.r0) + gauss(rnd) * (0.22 + 0.12 * t);
-          spark.push(Math.cos(th) * r, gauss(rnd) * 0.5, Math.sin(th) * r);
+          if (rnd() < 0.14) {
+            const lx = gauss(rnd) * 21.0 / scaleKly, lz = gauss(rnd) * 4.0 / scaleKly;
+            spark.push(lx * barCos + lz * perpX, gauss(rnd) * 0.55, lx * barSin + lz * perpZ);
+            continue;
+          }
+          const sp = pickSpine();
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const t = Math.pow(rnd(), 0.85);
+          const rKly = sp.r0 + t * (rEnd - sp.r0);
+          const alpha = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0)) % 360;
+          const fwhm = sp.w0 + t * (sp.w1 - sp.w0);
+          const rSample = Math.max(4, rKly + gauss(rnd) * fwhm * 0.85);
+          const aSample = (alpha + gauss(rnd) * 5.5 + 360) % 360;
+          const wp = sosPolarToWorld(rSample, aSample, gauss(rnd) * 0.55);
+          spark.push(wp.x, wp.y, wp.z);
         }
+
         const gasPts = cloudPoints(gas, makeCloudMaterial(false, 1.0));
         gasPts.renderOrder = 0;
         const dustPts = cloudPoints(dust, makeCloudMaterial(true, 0.9));
         dustPts.renderOrder = 1;
         const sg = new THREE.BufferGeometry();
         sg.setAttribute('position', new THREE.Float32BufferAttribute(spark, 3));
-        const sparkPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xe0ecff, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.4, depthWrite: false }));
+        const sparkPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xe0ecff, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.42, depthWrite: false }));
         layers.volumetrics.add(gasPts, dustPts, sparkPts);
         updateCloudUniforms();
       }
@@ -3251,9 +4124,9 @@
         const bez = [];
         for (let i = 0; i <= 180; i++) bez.push(degPos(i * 2, 51.2, 0));
         layers.grid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(bez), tickMat));
-        // distance ring labels (the rings themselves are drawn by the tactical grid every 10k ly)
+        // distance ring labels (Sea of Souls: every 25k ly out to 125k ly nominal rim)
         [10, 20, 30, 40, 50].forEach(r => {
-          const sp = makeTextSprite(r + 'k ly', { color: '#bbf7d0', height: 1.05, opacity: 0.85 });
+          const sp = makeTextSprite(Math.round(r * UNIT_LY / 1000) + 'k ly', { color: '#bbf7d0', height: 1.05, opacity: 0.85 });
           sp.position.copy(degPos(4, r, 0.35));
           layers.grid.add(sp);
           chartLabelSprites.push(sp);
@@ -3958,7 +4831,7 @@
         return state.entities.filter(e => e.parentId === id && isEntityShown(e)).length;
       }
       function scopeMeta(scopeId) {
-        if (!scopeId) return { unit: 'ly', worldScale: UNIT_LY, maxCoord: 50000, rings: [10, 20, 30, 40, 50], ringSuffix: 'k ly', title: 'Galactic Coordinates (ly)' };
+        if (!scopeId) return { unit: 'ly', worldScale: UNIT_LY, maxCoord: 320000, rings: [25, 50, 75, 100, 125], ringSuffix: 'k ly', title: 'Sea of Souls Coordinates (ly)' };
         const p = entById(scopeId);
         const t = p ? p.type : 'star';
         if (t === 'sector') return { unit: 'ly', worldScale: 200, maxCoord: 10000, rings: [10, 20, 30, 40], ringSuffix: 'k ly', title: 'Sector Coordinates (ly)' };
@@ -4570,14 +5443,14 @@
         const right = new THREE.Vector3(Math.cos(camTheta), 0, -Math.sin(camTheta));
         camGoalTarget.addScaledVector(right, -dx * panSpeed);
         camGoalTarget.addScaledVector(forward, dy * panSpeed);
-        camGoalTarget.x = Math.max(-55, Math.min(55, camGoalTarget.x));
-        camGoalTarget.z = Math.max(-55, Math.min(55, camGoalTarget.z));
+        camGoalTarget.x = Math.max(-140, Math.min(140, camGoalTarget.x));
+        camGoalTarget.z = Math.max(-140, Math.min(140, camGoalTarget.z));
       }
       function orbitBy(dx, dy, k) {
         goalTheta -= dx * k;
         goalPhi = Math.max(MIN_PHI, Math.min(Math.PI * 0.48, goalPhi - dy * k));
       }
-      function zoomTo(r) { goalRadius = Math.max(12, Math.min(185, r)); }
+      function zoomTo(r) { goalRadius = Math.max(12, Math.min(290, r)); }
       function twoFinger() {
         const pts = [...activePointers.values()].slice(0, 2);
         return { mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2, dist: Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)) };
@@ -4647,8 +5520,8 @@
           };
         }
         return {
-          x: Math.round(Math.max(-50000, Math.min(50000, hitPt.x * UNIT_LY)) / 250) * 250,
-          y: Math.round(Math.max(-50000, Math.min(50000, hitPt.z * UNIT_LY)) / 250) * 250
+          x: Math.round(Math.max(-320000, Math.min(320000, hitPt.x * UNIT_LY)) / 500) * 500,
+          y: Math.round(Math.max(-320000, Math.min(320000, hitPt.z * UNIT_LY)) / 500) * 500
         };
       }
 
@@ -5077,9 +5950,9 @@
           scale: num(g('edit-scale').value, 1.2, 0.4, 3),
           faction: g('edit-faction').value.trim().slice(0, 200),
           subtype: g('edit-subtype').value.trim().slice(0, 200),
-          x: Math.round(num(g('edit-x').value, 0, -60000, 60000)),
-          y: Math.round(num(g('edit-y').value, 0, -60000, 60000)),
-          z: Math.round(num(g('edit-z').value, 0, -12000, 12000)),
+          x: Math.round(num(g('edit-x').value, 0, -320000, 320000)),
+          y: Math.round(num(g('edit-y').value, 0, -320000, 320000)),
+          z: Math.round(num(g('edit-z').value, 0, -140000, 140000)),
           notes: g('edit-notes').value,
           tags: [...new Set(g('edit-tags').value.split(',').map(t => t.trim()).filter(Boolean))].slice(0, 40),
           appearsIn: g('edit-appears').value,
@@ -5508,9 +6381,9 @@
               node.kind = NODE_KINDS.includes(card.querySelector('.anode-kind').value) ? card.querySelector('.anode-kind').value : 'eddy';
               const dirEl = card.querySelector('.anode-dir');
               if (dirEl) node.dir = ((Math.round(num(dirEl.value, 0)) % 360) + 360) % 360;
-              node.x = Math.round(num(card.querySelector('.anode-x').value, 0, -60000, 60000));
-              node.y = Math.round(num(card.querySelector('.anode-y').value, 0, -60000, 60000));
-              node.radius = num(card.querySelector('.anode-rad').value, 10000, 2000, 40000);
+              node.x = Math.round(num(card.querySelector('.anode-x').value, 0, -320000, 320000));
+              node.y = Math.round(num(card.querySelector('.anode-y').value, 0, -320000, 320000));
+              node.radius = num(card.querySelector('.anode-rad').value, 15000, 2000, 120000);
               node.heat = num(card.querySelector('.anode-heat').value, 0, -1, 1);
               node.flow = Math.round(num(card.querySelector('.anode-flow').value, 0, -10000, 12000));
               node.turbulence = num(card.querySelector('.anode-turb').value, 0.2, 0, 1);
@@ -7364,6 +8237,7 @@ const HELP_DATA = {
       }
       syncAudioButtons();
       initAtlasHelp();
+      if (loadReport && loadReport.replacedLegacyDefault) { try { showToast('Loaded the new Sea of Souls galaxy. Your old saved atlas was the untouched default; a backup copy is kept on this device.'); } catch (e) { /* ignore */ } }
 
             window.__atlas = {
         getState: () => state, importJSONText, exportPNG, setViewMode, toggleChartPlate, selectEntity, switchTab, undo, redo, normalizeState,
