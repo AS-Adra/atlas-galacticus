@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.6.7 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.7 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -804,7 +804,7 @@ body.quality-low .ag-btn-focus {
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.6.7</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.7</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -836,6 +836,13 @@ body.quality-low .ag-btn-focus {
       <div class="ag-popover relative">
         <button id="btn-tools" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-amber-200 hover:bg-slate-800/70 transition" type="button" title="More tools" aria-haspopup="true" aria-expanded="false" aria-controls="tools-popover">Tools ▾</button>
         <div id="tools-popover" class="ag-popover-menu glass-panel hidden">
+          <button id="btn-galaxy-chooser" type="button" class="w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-amber-200 hover:text-amber-100 hover:bg-slate-800/70 flex items-center gap-1.5" title="Open Sea of Souls, generate a seeded spiral galaxy, or load JSON">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>New / Switch Galaxy…</span>
+          </button>
+          <button id="btn-fill-detail" type="button" class="w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5" title="Generate seeded placeholder landmarks in uncharted sectors">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i><span>Fill Random Detail</span>
+          </button>
+          <div class="border-t border-slate-700/80 my-1"></div>
           <button id="btn-chart-plate" class="mode-pill w-full justify-start px-2.5 py-1.5 rounded-lg border border-transparent text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5" title="Handout / Chart plate">
             <i data-lucide="map" class="w-3.5 h-3.5"></i><span>Handout / Chart Plate</span>
           </button>
@@ -950,6 +957,7 @@ body.quality-low .ag-btn-focus {
         <div id="overlays-advanced" class="hidden space-y-1.5">
         <button data-overlay="contours" data-galaxy-only class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Spiral Contours &amp; Core</span><span class="toggle-pill"></span></button>
         <button data-overlay="volumetrics" data-galaxy-only class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Volumetric Gas &amp; Dust</span><span class="toggle-pill"></span></button>
+        <button data-overlay="ismHaze" data-galaxy-only class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white" title="Baryonic dust and scattered starlight between the spiral arms (not Aether)"><span>Diffuse ISM / Galactic Cirrus</span><span class="toggle-pill"></span></button>
         <button data-overlay="stars" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-200"></span>Stars</span><span class="toggle-pill"></span></button>
         <button data-overlay="rogue" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Rogue Planets</span><span class="toggle-pill"></span></button>
         <button data-overlay="megastructure" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm rotate-45 bg-amber-400"></span>Megastructures</span><span class="toggle-pill"></span></button>
@@ -1380,7 +1388,7 @@ body.quality-low .ag-btn-focus {
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.6.7 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.7 • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1413,13 +1421,67 @@ body.quality-low .ag-btn-focus {
 
 
 
+  <!-- v0.7 First-Visit Startup Chooser & Seeded Spiral Galaxy Generator Modal -->
+  <div id="startup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4" role="dialog" aria-modal="true" aria-labelledby="startup-modal-title">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-amber-500/35 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.7</div>
+          <h2 id="startup-modal-title" class="text-lg font-semibold text-amber-100 mt-0.5">Choose Your Galaxy</h2>
+          <p class="text-xs text-slate-400 mt-1">Open the canonical SWOLEQuest Sea of Souls atlas, generate a deterministic seeded spiral galaxy, or load a saved JSON backup.</p>
+        </div>
+        <button id="btn-startup-close" type="button" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 text-xs" title="Close">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <button id="btn-start-sos" type="button" class="w-full text-left p-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 transition">
+          <div class="text-sm font-semibold text-amber-100">Open Sea of Souls (SWOLEQuest Default)</div>
+          <div class="text-xs text-slate-300 mt-0.5">48 canonical natural landmarks, 8 spiral spines, 3D warp, and 16 hydrothermic flow nodes.</div>
+        </button>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 space-y-2.5">
+          <div>
+            <div class="text-sm font-semibold text-emerald-200">Generate a New Spiral Galaxy</div>
+            <div class="text-xs text-slate-400 mt-0.5">Same seed always rebuilds the exact same spiral arms, bar, haze, and placeholder landmarks.</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="gen-seed-input" type="text" value="SWOLE-707" maxlength="48" placeholder="Enter seed (e.g. VELA-42)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono-tech text-slate-100 focus:outline-none focus:border-emerald-400">
+            <button id="btn-gen-rand-seed" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200" title="Randomize seed">🎲 Random</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-300">
+            <label class="flex items-center gap-1.5">
+              <span>Arms:</span>
+              <select id="gen-arms-select" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-slate-100">
+                <option value="auto">Seeded (2–4)</option>
+                <option value="2">2-Arm Barred</option>
+                <option value="3">3-Arm Spiral</option>
+                <option value="4">4-Arm Grand</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5">
+              <span>Detail:</span>
+              <select id="gen-density-select" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-slate-100">
+                <option value="standard" selected>Standard (~36)</option>
+                <option value="sparse">Sparse (~22)</option>
+                <option value="rich">Rich (~50)</option>
+              </select>
+            </label>
+          </div>
+          <button id="btn-start-generate" type="button" class="w-full py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-100 text-xs font-semibold transition">Generate Seeded Spiral Galaxy</button>
+        </div>
+        <button id="btn-start-load" type="button" class="w-full text-left p-3 rounded-xl bg-slate-900/70 hover:bg-slate-800/80 border border-slate-700/70 transition">
+          <div class="text-sm font-semibold text-sky-200">Load Existing Galaxy (Import JSON)</div>
+          <div class="text-xs text-slate-400 mt-0.5">Open any Atlas Galacticus v1–v5 JSON backup file from your device.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-  /* v0.6.4 AGAudio (inlined agaudio.min.js, hardened build) */
-(function(p){"use strict";var me="swolequest_galactic_atlas_v1_device_prefs",Xe=6,pe="1.1.0",ie=["touchstart","touchend","pointerdown","pointerup","mousedown","mouseup","click","keydown"],Ye="data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAASAAAEYwA1NTU1NUFBQUFBQU1NTU1NWVlZWVlZZGRkZGRxcXFxcXF8fHx8fIiIiIiIiJSUlJSUoKCgoKCgrKysrKysuLi4uLjExMTExMTQ0NDQ0Nzc3Nzc3Ojo6Ojo8/Pz8/Pz//////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAPMAAAAAAAABGPsRvh1AAAAAAAAAAAAAAAAAP/zIMQAAAADSAAAAABMQU1FMy4xMDBVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLEJwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMRPAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxJ0AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTEAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",Je=["ui_click","ui_toggle_layer","ui_open_panel","ui_close_panel","ui_confirm","ui_notify","ui_error","sfx_warp_in","sfx_warp_out","sfx_whoosh","amb_deep_space","mus_pad","mus_stinger_discovery","mus_stinger_victory"],Ke={ui_notify:200,sfx_whoosh:200,sfx_warp_in:400,sfx_warp_out:400,mus_stinger_discovery:500,mus_stinger_victory:500},o=null,_=null,k=!1,y=!0,F=!1,R={master:1,sfx:.85,music:.4},C=[],ue={},L=null,ge=!1,Te=!1,O=!1,q=null,W=null,I=0,B=null,z=null,oe=null,he=0,ye="",xe=0,_e=null,Me=0,J=0,be=0,we=0,K=null,Z=[],Ze=Date.now(),D=null,ne=0;function H(e,t,n){return e<t?t:e>n?n:e}function j(){return Date.now()}function P(e){Z.push(((Date.now()-Ze)/1e3).toFixed(1)+"s "+e),Z.length>14&&Z.shift()}function U(e,t){K=e+": "+(t&&t.message?t.message:String(t)),P("ERR "+K)}function He(){var e=p.AudioContext||p.webkitAudioContext;if(!e)return U("AudioContext","not supported"),null;try{return new e}catch(t){return U("new AudioContext",t),null}}function Ee(e){return{get:function(){try{var t=p.localStorage&&p.localStorage.getItem(e),n=t?JSON.parse(t):{};return n&&typeof n=="object"?n:{}}catch(a){return{}}},set:function(t){try{p.localStorage&&p.localStorage.setItem(e,JSON.stringify(t))}catch(n){}}}}function $e(){if(!L)return{audioMuted:!0,musicOn:!1};var e=L.get()||{};return{audioMuted:e.audioMuted!==!1,musicOn:!!e.musicOn}}function Re(){if(L){var e=L.get()||{};e.audioMuted=y,e.musicOn=F,L.set(e)}}function te(e){if(!(e._agW&&e._agP)){var t=e.sampleRate||44100,n=t*2,a,i,r,V,u=e.createBuffer(1,n,t);for(V=u.getChannelData(0),a=0;a<n;a++)V[a]=Math.random()*2-1;var A=e.createBuffer(2,n,t);for(r=0;r<2;r++){V=A.getChannelData(r);var s=0,f=0,c=0,l=0,d=0,m=0,T=0;for(a=0;a<n;a++)i=Math.random()*2-1,s=.99886*s+i*.0555179,f=.99332*f+i*.0750759,c=.969*c+i*.153852,l=.8665*l+i*.3104856,d=.55*d+i*.5329522,m=-.7616*m-i*.016898,V[a]=(s+f+c+l+d+m+T+i*.5362)*.11,T=i*.115926}e._agW=u,e._agP=A}}function Se(e,t){var n=e.createGain();n.gain.value=t?0:1;var a=e.createGain();a.gain.value=R.master;var i=e.createGain();i.gain.value=R.sfx;var r=e.createGain();r.gain.value=R.music;var V=e.createGain();V.gain.value=.42;var u=e.createDynamicsCompressor();return u.threshold.value=-10,u.knee.value=10,u.ratio.value=2.5,u.attack.value=.004,u.release.value=.12,i.connect(a),r.connect(a),V.connect(a),a.connect(u),u.connect(n),n.connect(e.destination),{mute:n,master:a,sfx:i,music:r,amb:V,comp:u}}function se(){if(o)return o;if(o=He(),!o)return null;P("ctx created, state="+o.state+", sr="+o.sampleRate);try{o.onstatechange=en}catch(e){}try{te(o),_=Se(o,y)}catch(e){U("build graph",e)}return o}function en(){o&&(P("state -> "+o.state),o.state==="running"?(k=!0,K=null,J=0,!y&&!O&&X()):k=!1)}function ke(e,t,n){if(!(!e||!o)){var a=o.currentTime,i=e.value;try{e.cancelScheduledValues(a),e.setValueAtTime(i,a),e.linearRampToValueAtTime(t,a+Math.max(.01,n||.06))}catch(r){e.value=t}}}function nn(){if(B||!p.document)return B;try{var e=document.createElement("audio");e.setAttribute("x-webkit-airplay","deny"),e.setAttribute("playsinline",""),e.setAttribute("webkit-playsinline",""),e.setAttribute("aria-hidden","true"),e.preload="auto",e.loop=!0,e.disableRemotePlayback=!0,e.style.display="none",e.src=Ye,e.addEventListener("error",function(){z="media error "+(e.error?e.error.code:"?"),P("silent <audio> "+z)}),(document.body||document.documentElement).appendChild(e),B=e}catch(t){U("create <audio>",t)}return B}function tn(){var e=p.navigator;try{e&&e.audioSession&&(e.audioSession.type!=="playback"&&(e.audioSession.type="playback"),oe=e.audioSession.type)}catch(a){U("audioSession",a)}var t=nn();if(t&&t.paused)try{var n=t.play();n&&n.then&&n.then(function(){z=null,P("silent <audio> playing")},function(a){z=a&&a.name?a.name:"play rejected",U("audio.play",a)})}catch(a){z="play threw",U("audio.play",a)}}function an(){try{B&&!B.paused&&B.pause()}catch(t){}try{var e=p.navigator;e&&e.audioSession&&(e.audioSession.type="auto",oe=e.audioSession.type)}catch(t){}}function rn(){return y||B&&!B.paused}function Fe(e){o&&(o.state==="running"?(k||P("unlocked via "+e),k=!0,K=null,J=0,!y&&!O&&X()):(k=!1,P("resume("+e+") -> "+o.state+"; will retry on next gesture")))}function ce(e){if(!(!o||!o.resume)){try{var t=o.resume();t&&t.then&&t.then(function(){Fe(e)},function(n){U("resume("+e+")",n)})}catch(n){U("resume("+e+")",n)}p.setTimeout(function(){o&&o.state!=="running"&&Fe(e+"+300ms")},300)}}function Vn(e){P("rebuilding AudioContext ("+e+")");var t=o;re();var n;for(n=0;n<C.length;n++)fe(C[n].nodes);C=[],o=null,_=null,k=!1,J=0,we=j();try{t&&t.close&&t.close()}catch(a){}}function $(e){if(typeof e!="string"&&(e="api"),o&&!k&&o.state!=="running"&&J>=3&&j()-we>2e3&&Vn(e),se(),!o)return"none";Me++;var t=o.state==="running";if(!t||!k){try{var n=o.createBuffer(1,1,o.sampleRate||44100),a=o.createBufferSource(),i=o.createGain();i.gain.value=0,a.buffer=n,a.connect(i),i.connect(o.destination),a.start(0)}catch(r){U("silent buffer",r)}!t&&j()-be>800&&(be=j(),J++),ce(e)}return y||tn(),t&&(k=!0,!y&&!O&&X()),o.state}function Oe(e){if(e){if(e===_e)return;_e=e,he++,ye=e.type,xe=j()}o&&o.state==="running"&&k&&rn()||$("gesture:"+(e?e.type:"?"))}function Be(e){var t;if(!(!e||!e.addEventListener))for(t=0;t<ie.length;t++)try{e.addEventListener(ie[t],Oe,{capture:!0,passive:!0})}catch(n){e.addEventListener(ie[t],Oe,!0)}}function Ue(){ge||!p.addEventListener||(ge=!0,Be(p),Be(p.document),!Te&&p.document&&document.addEventListener&&(Te=!0,document.addEventListener("visibilitychange",le),p.addEventListener("pageshow",le),p.addEventListener("focus",le)))}function le(){var e=!!(p.document&&document.hidden),t=e!==O;if(O=e,!!o)if(O){if(!t)return;if(re(),o.suspend)try{o.suspend()}catch(n){}}else o.state!=="running"&&ce("visible"),y||X()}function fe(e){var t;if(e)for(t=0;t<e.length;t++)try{e[t].disconnect()}catch(n){}}function un(e){var t=[],n,a;for(n=0;n<C.length;n++)a=C[n],a.end>e?t.push(a):fe(a.nodes);C=t}function on(e,t){var n,a,i;if(e){if(e.gains)for(n=0;n<e.gains.length;n++){i=e.gains[n];try{i.gain.cancelScheduledValues(t),i.gain.setValueAtTime(i.gain.value,t),i.gain.linearRampToValueAtTime(0,t+.012)}catch(r){}}if(e.nodes)for(n=0;n<e.nodes.length;n++){a=e.nodes[n];try{a.stop&&a.stop(t+.02)}catch(r){}}fe(e.nodes)}}function Ce(e,t){var n=e.currentTime;if(e===o){for(un(n);C.length>=Xe;)on(C.shift(),n);C.push(t)}}function x(e,t,n,a){var i=e.createOscillator();return i.type=t||"sine",n!=null&&i.frequency.setValueAtTime(n,a),i}function g(e,t){var n=e.createGain();return n.gain.value=t==null?0:t,n}function S(e,t,n,a){var i=e.createBiquadFilter();return i.type=t,n!=null&&(i.frequency.value=n),a!=null&&(i.Q.value=a),i}function G(e,t,n,a,i){var r=e.createBufferSource();if(r.buffer=t?e._agP:e._agW,r.loop=!!i,r.start(n),!i&&a!=null)try{r.stop(n+a)}catch(V){}return r}function w(e,t,n,a,i,r){e.gain.setValueAtTime(0,t),e.gain.linearRampToValueAtTime(r,t+Math.max(.001,n)),a>0&&e.gain.setValueAtTime(r,t+n+a),e.gain.linearRampToValueAtTime(0,t+n+a+i)}function Q(e,t,n,a,i,r,V,u,A){var s=x(e,"sine",a,n),f=x(e,"sine",a*r,n),c=g(e,a*V),l=g(e,0);c.gain.setValueAtTime(Math.max(.001,a*V),n),c.gain.exponentialRampToValueAtTime(.001,n+Math.max(.02,u*.55)),f.connect(c),c.connect(s.frequency),l.gain.setValueAtTime(0,n),l.gain.linearRampToValueAtTime(A,n+.004),l.gain.exponentialRampToValueAtTime(.001,n+i),s.connect(l),l.connect(t),f.start(n),s.start(n);var d=n+i+.04;try{f.stop(d),s.stop(d)}catch(m){}return{nodes:[s,f,c,l],gains:[l],end:d}}function ee(e,t,n,a,i){var r=e.createDelay();r.delayTime.value=a;var V=S(e,"lowpass",4200,.7),u=g(e,i);return t.connect(r),r.connect(V),V.connect(u),u.connect(n),[r,V,u]}function b(e,t){var n,a=e.slice();for(n=0;n<t.length;n++)a.push(t[n]);return a}function sn(e,t,n,a){var i=x(e,"sine",2700,n);i.frequency.setValueAtTime(2700,n),i.frequency.exponentialRampToValueAtTime(900,n+.065);var r=g(e,0);w(r,n,8e-4,.008,.07,.34*a),i.connect(r),r.connect(t),i.start(n);try{i.stop(n+.12)}catch(f){}var V=G(e,!1,n,.035,!1),u=S(e,"bandpass",5200,1.15),A=g(e,0);w(A,n,4e-4,.0015,.016,.2*a),V.connect(u),u.connect(A),A.connect(t);var s=[i,r,V,u,A];return s=b(s,ee(e,r,t,.028,.12)),{nodes:s,gains:[r,A],end:n+.18}}function cn(e,t,n,a){var i=x(e,"sine",2100,n),r=x(e,"sine",3150,n),V=g(e,0);w(V,n,.001,.008,.055,.22*a),i.connect(V),r.connect(V),V.connect(t),i.start(n),r.start(n);try{i.stop(n+.09),r.stop(n+.09)}catch(u){}return{nodes:[i,r,V],gains:[V],end:n+.1}}function De(e,t,n,a,i,r,V,u,A,s){var f=G(e,!1,n,V+.05,!1),c=S(e,"bandpass",i,.9);c.Q.value=.9,c.frequency.setValueAtTime(i,n),c.frequency.exponentialRampToValueAtTime(Math.max(80,r),n+V);var l=g(e,0);s?w(l,n,.02,.08,V*.7,.28*a):w(l,n,V*.45,.04,V*.35,.28*a),f.connect(c),c.connect(l),l.connect(t);var d=[f,c,l],m=[l],T=n+V+.15,v,h;for(v=0;v<u.length;v++)h=Q(e,t,n+A+v*.05,u[v],s?.35:.45,3,1,s?.1:.16,(s?.16:.2)*a),d=b(d,h.nodes),m=b(m,h.gains),h.end>T&&(T=h.end);return d=b(d,ee(e,l,t,.05,.16)),{nodes:d,gains:m,end:T}}function Ne(e,t,n,a,i,r,V,u,A,s,f){var c,l,d=[],m=[],T=n,v=g(e,1);for(v.connect(t),d.push(v),c=0;c<i.length;c++)l=Q(e,v,n+c*r,i[c],V,A,s,u,f*a),d=b(d,l.nodes),m=b(m,l.gains),l.end>T&&(T=l.end),l=Q(e,v,n+c*r,i[c]*2,V*.7,2,.5,u*.6,f*.32*a),d=b(d,l.nodes),m=b(m,l.gains);return d=b(d,ee(e,v,t,.055,.18)),{nodes:d,gains:m,end:T+.08}}function ln(e,t,n,a){return Ne(e,t,n,a,[659.25,987.77],.07,.55,.2,3.01,1.35,.28)}function fn(e,t,n,a){return Ne(e,t,n,a,[1174.66,1479.98,1760,2637],.07,.55,.22,3.5,1.15,.14)}function An(e,t,n,a){var i=[],r=[],V,u,A,s,f,c;for(V=0;V<2;V++){u=n+V*.13,A=x(e,"square",196,u),s=x(e,"square",207.65,u),f=S(e,"lowpass",1600,.7),c=g(e,0),w(c,u,.003,.04,.05,.14*a),A.connect(f),s.connect(f),f.connect(c),c.connect(t),A.start(u),s.start(u);try{A.stop(u+.12),s.stop(u+.12)}catch(l){}i=b(i,[A,s,f,c]),r.push(c)}return{nodes:i,gains:r,end:n+.32}}function dn(e,t,n,a){var i=G(e,!0,n,.45,!1),r=S(e,"bandpass",400,.85);r.frequency.setValueAtTime(400,n),r.frequency.exponentialRampToValueAtTime(4200,n+.18),r.frequency.exponentialRampToValueAtTime(500,n+.4);var V=g(e,0);return w(V,n,.04,.08,.26,1.55*a),i.connect(r),r.connect(V),V.connect(t),{nodes:[i,r,V],gains:[V],end:n+.45}}function vn(e,t,n,a){var i=1.35,r=e.createPeriodicWave(new Float32Array([0,1,.5,.33,0,.2]),new Float32Array(6)),V=x(e,"sine",80,n);try{V.setPeriodicWave(r)}catch(M){}V.frequency.setValueAtTime(80,n),V.frequency.exponentialRampToValueAtTime(1600,n+1.05);var u=g(e,0);u.gain.setValueAtTime(0,n),u.gain.linearRampToValueAtTime(.22*a,n+.9),u.gain.setValueAtTime(.24*a,n+1.05),u.gain.exponentialRampToValueAtTime(.001,n+1.18),V.connect(u),u.connect(t),V.start(n);try{V.stop(n+1.22)}catch(M){}var A=G(e,!1,n,i,!1),s=S(e,"bandpass",220,.8);s.frequency.setValueAtTime(220,n),s.frequency.exponentialRampToValueAtTime(6500,n+1.05);var f=g(e,0);f.gain.setValueAtTime(0,n),f.gain.linearRampToValueAtTime(.25*a,n+1),f.gain.exponentialRampToValueAtTime(.001,n+1.25),A.connect(s),s.connect(f),f.connect(t);var c=n+1.08,l=x(e,"sine",2e3,c);l.frequency.setValueAtTime(2e3,c),l.frequency.exponentialRampToValueAtTime(80,c+.08);var d=g(e,0);w(d,c,.001,.01,.1,.3*a),l.connect(d),d.connect(t),l.start(c);try{l.stop(c+.16)}catch(M){}var m=G(e,!1,c,.1,!1),T=S(e,"highpass",3500,.7),v=g(e,0);w(v,c,8e-4,.008,.05,.2*a),m.connect(T),T.connect(v),v.connect(t);var h=[V,u,A,s,f,l,d,m,T,v];return h=b(h,ee(e,u,t,.06,.18)),{nodes:h,gains:[u,f,d,v],end:n+1.5}}function mn(e,t,n,a){var i=G(e,!1,n,1.15,!1),r=S(e,"bandpass",7e3,.8);r.frequency.setValueAtTime(7e3,n),r.frequency.exponentialRampToValueAtTime(180,n+.95);var V=g(e,0);V.gain.setValueAtTime(0,n),V.gain.linearRampToValueAtTime(.08*a,n+.15),V.gain.linearRampToValueAtTime(.28*a,n+.95),V.gain.exponentialRampToValueAtTime(.001,n+1.15),i.connect(r),r.connect(V),V.connect(t);var u=x(e,"sine",1400,n),A=e.createPeriodicWave(new Float32Array([0,1,.5,.33]),new Float32Array(4));try{u.setPeriodicWave(A)}catch(Y){}u.frequency.setValueAtTime(1400,n),u.frequency.exponentialRampToValueAtTime(70,n+.95);var s=g(e,0);s.gain.setValueAtTime(0,n),s.gain.linearRampToValueAtTime(.22*a,n+.9),s.gain.exponentialRampToValueAtTime(.001,n+1.1),u.connect(s),s.connect(t),u.start(n);try{u.stop(n+1.12)}catch(Y){}var f=n+.98,c=x(e,"sine",70,f);c.frequency.setValueAtTime(110,f),c.frequency.exponentialRampToValueAtTime(45,f+.25);var l=g(e,0);w(l,f,.004,.04,.35,.32*a),c.connect(l),l.connect(t),c.start(f);try{c.stop(f+.5)}catch(Y){}var d=G(e,!0,f,.35,!1),m=S(e,"lowpass",280,.7),T=g(e,0);w(T,f,.008,.05,.28,.22*a),d.connect(m),m.connect(T),T.connect(t);var v=[i,r,V,u,s,c,l,d,m,T],h=[V,s,l,T],M,E,N=[587.33,880,1318.5];for(M=0;M<N.length;M++)E=Q(e,t,f+.04+M*.05,N[M],.9,2,1,.45,.12*a),v=b(v,E.nodes),h=b(h,E.gains);return v=b(v,ee(e,l,t,.07,.2)),{nodes:v,gains:h,end:n+2.1}}function pn(e,t,n,a){var i=[587.33,659.25,739.99,830.61,880,1174.66],r,V,u=[],A=[],s=n,f=x(e,"sine",146.83,n),c=x(e,"sine",220,n),l=g(e,0);l.gain.setValueAtTime(0,n),l.gain.linearRampToValueAtTime(.14*a,n+.6),l.gain.setValueAtTime(.14*a,n+1.6),l.gain.linearRampToValueAtTime(0,n+2.8),f.connect(l),c.connect(l),l.connect(t),f.start(n),c.start(n);try{f.stop(n+2.85),c.stop(n+2.85)}catch(d){}for(u=[f,c,l],A=[l],r=0;r<i.length;r++)V=Q(e,t,n+.08+r*.13,i[r],1.3,3.5,1.1,.5,.32*a),u=b(u,V.nodes),A=b(A,V.gains),V.end>s&&(s=V.end);return{nodes:u,gains:A,end:Math.max(s,n+2.9)}}function gn(e,t,n,a){var i=[[146.83,174.61,220],[116.54,174.61,233.08],[130.81,164.81,196],[146.83,185,220,293.66]],r=[.22,.22,.22,1.35],V,u,A=n,s,f,c,l=[],d=[],m,T=[220,233.08,261.63,293.66];for(V=0;V<i.length;V++){for(f=g(e,0),w(f,A,.02,r[V]*.45,r[V]*.5,(V===3?.16:.13)*a),c=S(e,"lowpass",V===3?2200:1600,.8),c.connect(f),f.connect(t),u=0;u<i[V].length;u++){s=x(e,"sawtooth",i[V][u],A),s.connect(c),s.start(A);try{s.stop(A+r[V]+.05)}catch(N){}l.push(s)}l.push(c,f),d.push(f),s=x(e,"triangle",T[V],A);var v=g(e,0);w(v,A,.015,r[V]*.4,r[V]*.5,.2*a),s.connect(v),v.connect(t),s.start(A);try{s.stop(A+r[V]+.05)}catch(N){}l.push(s,v),d.push(v),A+=r[V]}var h=n+.66,M=x(e,"sine",73.42,h);M.frequency.setValueAtTime(110,h),M.frequency.exponentialRampToValueAtTime(55,h+.2);var E=g(e,0);w(E,h,.003,.03,.35,.3*a),M.connect(E),E.connect(t),M.start(h);try{M.stop(h+.45)}catch(N){}return l.push(M,E),d.push(E),m=A+.05,{nodes:l,gains:d,end:m}}var ae={ui_click:sn,ui_toggle_layer:cn,ui_open_panel:function(e,t,n,a){return De(e,t,n,a,500,6e3,.32,[880,1318.5],.16,!1)},ui_close_panel:function(e,t,n,a){return De(e,t,n,a,5e3,400,.28,[1318.5,880],0,!0)},ui_confirm:ln,ui_notify:fn,ui_error:An,sfx_whoosh:dn,sfx_warp_out:vn,sfx_warp_in:mn,mus_stinger_discovery:pn,mus_stinger_victory:gn};function Le(e,t,n){te(e);var a=[],i,r,V,u,A=[{f:36.71,a:.22,det:.08},{f:55,a:.14,det:.07},{f:73.42,a:.1,det:.06}],s=g(e,0);for(s.gain.setValueAtTime(0,n),s.gain.linearRampToValueAtTime(1,n+1.2),i=0;i<A.length;i++){r=x(e,"sine",A[i].f,n),V=x(e,"sine",A[i].f+A[i].det,n),u=g(e,A[i].a);var f=x(e,"sine",.05+i*.02,n),c=g(e,A[i].a*.18);f.connect(c),c.connect(u.gain),r.connect(u),V.connect(u),u.connect(s),r.start(n),V.start(n),f.start(n),a.push(r,V,u,f,c)}var l=G(e,!0,n,null,!0),d=S(e,"lowpass",380,.7),m=S(e,"bandpass",1100,.8),T=g(e,.18),v=g(e,.07),h=x(e,"sine",.07,n),M=g(e,.04);return h.connect(M),M.connect(v.gain),l.connect(d),d.connect(T),T.connect(s),l.connect(m),m.connect(v),v.connect(s),h.start(n),a.push(l,d,m,T,v,h,M),s.connect(t),a.push(s),{nodes:a,mix:s,stop:function(E){var N,Y;try{s.gain.cancelScheduledValues(E),s.gain.setValueAtTime(s.gain.value,E),s.gain.linearRampToValueAtTime(0,E+.2)}catch(wn){}for(N=0;N<a.length;N++){Y=a[N];try{Y.stop&&Y.stop(E+.22)}catch(wn){}}}}}function Pe(e,t,n){var a=[73.42,110,146.83,174.61,220],i=[.16,.12,.1,.08,.06],r=g(e,0);r.gain.setValueAtTime(0,n),r.gain.linearRampToValueAtTime(1,n+1.6);var V=S(e,"lowpass",1200,.7),u=x(e,"sine",.04,n),A=g(e,400);u.connect(A),A.connect(V.frequency),u.start(n);var s=[r,V,u,A],f,c,l,d;for(f=0;f<a.length;f++)c=x(e,f<2?"sine":"triangle",a[f],n),l=x(e,"sine",a[f]*1.002,n),d=g(e,i[f]),c.connect(d),l.connect(d),d.connect(V),c.start(n),l.start(n),s.push(c,l,d);return c=x(e,"sine",880,n),d=g(e,.025),c.connect(d),d.connect(V),c.start(n),s.push(c,d),V.connect(r),r.connect(t),{nodes:s,mix:r,stop:function(m){var T,v;try{r.gain.cancelScheduledValues(m),r.gain.setValueAtTime(r.gain.value,m),r.gain.linearRampToValueAtTime(0,m+.4)}catch(h){}for(T=0;T<s.length;T++){v=s[T];try{v.stop&&v.stop(m+.45)}catch(h){}}}}}var Ie=[440,587.33,659.25,880,987.77,1174.66];function Ge(){if(I=0,!(y||O||!o||!_||!q)){var e=o.currentTime+.05,t=Ie[Math.random()*Ie.length|0],n=Q(o,_.amb,e,t,3.2,Math.random()>.5?3.5:2,.8,1.4,.045);Ce(o,n),I=p.setTimeout(Ge,5e3+Math.random()*5e3)}}function X(){if(!(!o||!_||y||O)){var e=o.currentTime;q||(q=Le(o,_.amb,e),I&&p.clearTimeout(I),I=p.setTimeout(Ge,3e3+Math.random()*3e3)),F&&qe()}}function qe(){!o||!_||y||O||!F||W||(W=Pe(o,_.music,o.currentTime))}function ze(){if(!W||!o){W=null;return}W.stop(o.currentTime),W=null}function re(){I&&(p.clearTimeout(I),I=0),q&&o&&q.stop(o.currentTime),q=null,ze()}function Tn(e,t){if(t=t||{},!ae[e]||y||e.indexOf("mus_")===0&&!F)return!1;var n=Ke[e]||40,a=j();if(ue[e]&&a-ue[e]<n||(ue[e]=a,!se())||o.state!=="running"&&(ce("play"),j()-xe>1500))return!1;te(o);var i=e.indexOf("mus_")===0?_.music:_.sfx,r=t.gain!=null?H(t.gain,0,4):1,V=o.currentTime+.01,u=ae[e](o,i,V,r);return Ce(o,u),!0}function je(e){y=!!e,Re(),o&&_&&ke(_.mute.gain,y?0:1,.09),y?p.setTimeout(function(){y&&(re(),an())},120):($("setMuted(false)"),X())}function We(e){F=!!e,Re(),!y&&F?(se(),qe()):ze()}function hn(e,t){e!=="master"&&e!=="sfx"&&e!=="music"||(R[e]=H(Number(t),0,1),_&&_[e]&&ke(_[e].gain,R[e],.05))}function yn(e){return R[e]!=null?R[e]:null}function xn(e){e=e||{};var t=e.prefs;t===!1||t===null?L=null:t&&typeof t.get=="function"?L=t:t&&t.key?L=Ee(t.key):L=Ee(me);var n=$e();return y=n.audioMuted,F=n.musicOn,e.volume&&(e.volume.master!=null&&(R.master=H(e.volume.master,0,1)),e.volume.sfx!=null&&(R.sfx=H(e.volume.sfx,0,1)),e.volume.music!=null&&(R.music=H(e.volume.music,0,1))),Ue(),o&&_&&(_.mute.gain.value=y?0:1,_.master.gain.value=R.master,_.sfx.gain.value=R.sfx,_.music.gain.value=R.music,!y&&!O?X():re()),ve}function _n(e){return e==="amb_deep_space"?6:e==="mus_pad"?8:e.indexOf("stinger")!==-1?3.5:e.indexOf("warp")!==-1?2.4:1.4}function Mn(e,t){var n=p.OfflineAudioContext||p.webkitOfflineAudioContext;if(!n)return Promise.reject(new Error("OfflineAudioContext is not available"));var a=44100,i=t||_n(e),r=new n(2,Math.ceil(i*a),a);te(r);var V=Se(r,!1);V.mute.gain.value=1;var u=.02;if(e==="amb_deep_space")Le(r,V.amb,u);else if(e==="mus_pad")Pe(r,V.music,u);else if(ae[e]){var A=e.indexOf("mus_")===0?V.music:V.sfx;ae[e](r,A,u,1)}else return Promise.reject(new Error("Unknown sound: "+e));return r.startRendering()}function Ae(e){var t=p.navigator,n={version:pe,ctxState:o?o.state:"none",sampleRate:o?o.sampleRate:null,muted:y,musicOn:F,unlocked:!!(k&&o&&o.state==="running"),hidden:O,gestures:he,lastGesture:ye,unlockTries:Me,silentAudio:B?z?"error:"+z:B.paused?"paused":"playing":"none",audioSession:t&&t.audioSession?oe||t.audioSession.type:"n/a",voices:C.length,beds:!!q,lastError:K};return e&&(n.log=Z.slice()),n}function de(e){if($("testTone"),!o)return!1;try{var t=o.currentTime+.02,n=o.createOscillator(),a=o.createGain();return n.type="sine",n.frequency.value=660,a.gain.setValueAtTime(1e-4,t),a.gain.exponentialRampToValueAtTime(.25,t+.03),a.gain.exponentialRampToValueAtTime(1e-4,t+.5),n.connect(a),a.connect(e&&_?_.sfx:o.destination),n.start(t),n.stop(t+.55),P("testTone "+(e?"via buses":"raw")),!0}catch(i){return U("testTone",i),!1}}function Qe(){if(D){var e=Ae(),t,n=[];for(t in e)Object.prototype.hasOwnProperty.call(e,t)&&n.push(t+": "+e[t]);var a=D.firstChild;a.textContent=n.join(`
+  /* v0.7 AGAudio 1.2.0 (inlined agaudio-1.2.0.min.js verbatim) */
+(function(y){"use strict";var Re="swolequest_galactic_atlas_v1_device_prefs",sn=6,Be="1.2.0",pe=["touchstart","touchend","pointerdown","pointerup","mousedown","mouseup","click","keydown"],un="data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAASAAAEYwA1NTU1NUFBQUFBQU1NTU1NWVlZWVlZZGRkZGRxcXFxcXF8fHx8fIiIiIiIiJSUlJSUoKCgoKCgrKysrKysuLi4uLjExMTExMTQ0NDQ0Nzc3Nzc3Ojo6Ojo8/Pz8/Pz//////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAPMAAAAAAAABGPsRvh1AAAAAAAAAAAAAAAAAP/zIMQAAAADSAAAAABMQU1FMy4xMDBVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLEJwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMRPAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxJ0AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTEAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",on=["ui_click","ui_toggle_layer","ui_open_panel","ui_close_panel","ui_confirm","ui_notify","ui_error","sfx_warp_in","sfx_warp_out","sfx_whoosh","amb_deep_space","mus_pad","mus_stinger_discovery","mus_stinger_victory"],Vn=["galaxy","system","surface"],cn={ui_notify:200,sfx_whoosh:200,sfx_warp_in:400,sfx_warp_out:400,mus_stinger_discovery:500,mus_stinger_victory:500},d=null,k=null,D=!1,x=!0,N=!1,B={master:1,sfx:.85,music:.4},U=[],me={},I=null,we=!1,Ce=!1,O=!1,b=null,se="galaxy",Q=0,q=null,K=null,Ae=null,De=0,Oe="",Fe=0,Ne=null,qe=0,Z=0,Ue=0,Le=0,ee=null,ne=[],ln=Date.now(),L=null,ue=0;function te(e,t,n){return e<t?t:e>n?n:e}function X(){return Date.now()}function P(e){ne.push(((Date.now()-ln)/1e3).toFixed(1)+"s "+e),ne.length>14&&ne.shift()}function w(e,t){ee=e+": "+(t&&t.message?t.message:String(t)),P("ERR "+ee)}function fn(){var e=y.AudioContext||y.webkitAudioContext;if(!e)return w("AudioContext","not supported"),null;try{return new e}catch(t){return w("new AudioContext",t),null}}function Ge(e){return{get:function(){try{var t=y.localStorage&&y.localStorage.getItem(e),n=t?JSON.parse(t):{};return n&&typeof n=="object"?n:{}}catch(a){return{}}},set:function(t){try{y.localStorage&&y.localStorage.setItem(e,JSON.stringify(t))}catch(n){}}}}function dn(){if(!I)return{audioMuted:!0,musicOn:!1};var e=I.get()||{};return{audioMuted:e.audioMuted!==!1,musicOn:!!e.musicOn}}function Ie(){if(I){var e=I.get()||{};e.audioMuted=x,e.musicOn=N,I.set(e)}}function oe(e){if(!(e._agW&&e._agP)){var t=e.sampleRate||44100,n=t*2,a,i,r,u,s=e.createBuffer(1,n,t);for(u=s.getChannelData(0),a=0;a<n;a++)u[a]=Math.random()*2-1;var c=e.createBuffer(2,n,t);for(r=0;r<2;r++){u=c.getChannelData(r);var o=0,V=0,l=0,f=0,p=0,A=0,v=0;for(a=0;a<n;a++)i=Math.random()*2-1,o=.99886*o+i*.0555179,V=.99332*V+i*.0750759,l=.969*l+i*.153852,f=.8665*f+i*.3104856,p=.55*p+i*.5329522,A=-.7616*A-i*.016898,u[a]=(o+V+l+f+p+A+v+i*.5362)*.11,v=i*.115926}e._agW=s,e._agP=c}}function Pe(e,t){var n=e.createGain();n.gain.value=t?0:1;var a=e.createGain();a.gain.value=B.master;var i=e.createGain();i.gain.value=B.sfx;var r=e.createGain();r.gain.value=B.music;var u=e.createGain();u.gain.value=.42;var s=e.createDynamicsCompressor();return s.threshold.value=-10,s.knee.value=10,s.ratio.value=2.5,s.attack.value=.004,s.release.value=.12,i.connect(a),r.connect(a),u.connect(a),a.connect(s),s.connect(n),n.connect(e.destination),{mute:n,master:a,sfx:i,music:r,amb:u,comp:s}}function ve(){if(d)return d;if(d=fn(),!d)return null;P("ctx created, state="+d.state+", sr="+d.sampleRate);try{d.onstatechange=pn}catch(e){}try{oe(d),k=Pe(d,x)}catch(e){w("build graph",e)}return d}function pn(){d&&(P("state -> "+d.state),d.state==="running"?(D=!0,ee=null,Z=0,!x&&!O&&Y()):D=!1)}function je(e,t,n){if(!(!e||!d)){var a=d.currentTime,i=e.value;try{e.cancelScheduledValues(a),e.setValueAtTime(i,a),e.linearRampToValueAtTime(t,a+Math.max(.01,n||.06))}catch(r){e.value=t}}}function mn(){if(q||!y.document)return q;try{var e=document.createElement("audio");e.setAttribute("x-webkit-airplay","deny"),e.setAttribute("playsinline",""),e.setAttribute("webkit-playsinline",""),e.setAttribute("aria-hidden","true"),e.preload="auto",e.loop=!0,e.disableRemotePlayback=!0,e.style.display="none",e.src=un,e.addEventListener("error",function(){K="media error "+(e.error?e.error.code:"?"),P("silent <audio> "+K)}),(document.body||document.documentElement).appendChild(e),q=e}catch(t){w("create <audio>",t)}return q}function An(){var e=y.navigator;try{e&&e.audioSession&&(e.audioSession.type!=="playback"&&(e.audioSession.type="playback"),Ae=e.audioSession.type)}catch(a){w("audioSession",a)}var t=mn();if(t&&t.paused)try{var n=t.play();n&&n.then&&n.then(function(){K=null,P("silent <audio> playing")},function(a){K=a&&a.name?a.name:"play rejected",w("audio.play",a)})}catch(a){K="play threw",w("audio.play",a)}}function vn(){try{q&&!q.paused&&q.pause()}catch(t){}try{var e=y.navigator;e&&e.audioSession&&(e.audioSession.type="auto",Ae=e.audioSession.type)}catch(t){}}function hn(){return x||q&&!q.paused}function ze(e){d&&(d.state==="running"?(D||P("unlocked via "+e),D=!0,ee=null,Z=0,!x&&!O&&Y()):(D=!1,P("resume("+e+") -> "+d.state+"; will retry on next gesture")))}function he(e){if(!(!d||!d.resume)){try{var t=d.resume();t&&t.then&&t.then(function(){ze(e)},function(n){w("resume("+e+")",n)})}catch(n){w("resume("+e+")",n)}y.setTimeout(function(){d&&d.state!=="running"&&ze(e+"+300ms")},300)}}function gn(e){P("rebuilding AudioContext ("+e+")");var t=d;fe(),b=null;var n;for(n=0;n<U.length;n++)ye(U[n].nodes);U=[],d=null,k=null,D=!1,Z=0,Le=X();try{t&&t.close&&t.close()}catch(a){}}function ae(e){if(typeof e!="string"&&(e="api"),d&&!D&&d.state!=="running"&&Z>=3&&X()-Le>2e3&&gn(e),ve(),!d)return"none";qe++;var t=d.state==="running";if(!t||!D){try{var n=d.createBuffer(1,1,d.sampleRate||44100),a=d.createBufferSource(),i=d.createGain();i.gain.value=0,a.buffer=n,a.connect(i),i.connect(d.destination),a.start(0)}catch(r){w("silent buffer",r)}!t&&X()-Ue>800&&(Ue=X(),Z++),he(e)}return x||An(),t&&(D=!0,!x&&!O&&Y()),d.state}function We(e){if(e){if(e===Ne)return;Ne=e,De++,Oe=e.type,Fe=X()}d&&d.state==="running"&&D&&hn()||ae("gesture:"+(e?e.type:"?"))}function Qe(e){var t;if(!(!e||!e.addEventListener))for(t=0;t<pe.length;t++)try{e.addEventListener(pe[t],We,{capture:!0,passive:!0})}catch(n){e.addEventListener(pe[t],We,!0)}}function Ke(){we||!y.addEventListener||(we=!0,Qe(y),Qe(y.document),!Ce&&y.document&&document.addEventListener&&(Ce=!0,document.addEventListener("visibilitychange",ge),y.addEventListener("pageshow",ge),y.addEventListener("focus",ge)))}function ge(){var e=!!(y.document&&document.hidden),t=e!==O;if(O=e,!!d)if(O){if(!t)return;if(fe(),d.suspend)try{d.suspend()}catch(n){}}else d.state!=="running"&&he("visible"),x||Y()}function ye(e){var t;if(e)for(t=0;t<e.length;t++)try{e[t].disconnect()}catch(n){}}function yn(e){var t=[],n,a;for(n=0;n<U.length;n++)a=U[n],a.end>e?t.push(a):ye(a.nodes);U=t}function Tn(e,t){var n,a,i;if(e){if(e.gains)for(n=0;n<e.gains.length;n++){i=e.gains[n];try{i.gain.cancelScheduledValues(t),i.gain.setValueAtTime(i.gain.value,t),i.gain.linearRampToValueAtTime(0,t+.012)}catch(r){}}if(e.nodes)for(n=0;n<e.nodes.length;n++){a=e.nodes[n];try{a.stop&&a.stop(t+.02)}catch(r){}}ye(e.nodes)}}function bn(e,t){var n=e.currentTime;if(e===d){for(yn(n);U.length>=sn;)Tn(U.shift(),n);U.push(t)}}function g(e,t,n,a){var i=e.createOscillator();return i.type=t||"sine",n!=null&&i.frequency.setValueAtTime(n,a),i}function m(e,t){var n=e.createGain();return n.gain.value=t==null?0:t,n}function S(e,t,n,a){var i=e.createBiquadFilter();return i.type=t,n!=null&&(i.frequency.value=n),a!=null&&(i.Q.value=a),i}function j(e,t,n,a,i){var r=e.createBufferSource();if(r.buffer=t?e._agP:e._agW,r.loop=!!i,r.start(n),!i&&a!=null)try{r.stop(n+a)}catch(u){}return r}function R(e,t,n,a,i,r){e.gain.setValueAtTime(0,t),e.gain.linearRampToValueAtTime(r,t+Math.max(.001,n)),a>0&&e.gain.setValueAtTime(r,t+n+a),e.gain.linearRampToValueAtTime(0,t+n+a+i)}function z(e,t,n,a,i,r,u,s,c){var o=g(e,"sine",a,n),V=g(e,"sine",a*r,n),l=m(e,a*u),f=m(e,0);l.gain.setValueAtTime(Math.max(.001,a*u),n),l.gain.exponentialRampToValueAtTime(.001,n+Math.max(.02,s*.55)),V.connect(l),l.connect(o.frequency),f.gain.setValueAtTime(0,n),f.gain.linearRampToValueAtTime(c,n+.004),f.gain.exponentialRampToValueAtTime(.001,n+i),o.connect(f),f.connect(t),V.start(n),o.start(n);var p=n+i+.04;try{V.stop(p),o.stop(p)}catch(A){}return{nodes:[o,V,l,f],gains:[f],end:p}}function ie(e,t,n,a,i){var r=e.createDelay();r.delayTime.value=a;var u=S(e,"lowpass",4200,.7),s=m(e,i);return t.connect(r),r.connect(u),u.connect(s),s.connect(n),[r,u,s]}function _(e,t){var n,a=e.slice();for(n=0;n<t.length;n++)a.push(t[n]);return a}function xn(e,t,n,a){var i=g(e,"sine",2700,n);i.frequency.setValueAtTime(2700,n),i.frequency.exponentialRampToValueAtTime(900,n+.065);var r=m(e,0);R(r,n,8e-4,.008,.07,.34*a),i.connect(r),r.connect(t),i.start(n);try{i.stop(n+.12)}catch(V){}var u=j(e,!1,n,.035,!1),s=S(e,"bandpass",5200,1.15),c=m(e,0);R(c,n,4e-4,.0015,.016,.2*a),u.connect(s),s.connect(c),c.connect(t);var o=[i,r,u,s,c];return o=_(o,ie(e,r,t,.028,.12)),{nodes:o,gains:[r,c],end:n+.18}}function Mn(e,t,n,a){var i=g(e,"sine",2100,n),r=g(e,"sine",3150,n),u=m(e,0);R(u,n,.001,.008,.055,.22*a),i.connect(u),r.connect(u),u.connect(t),i.start(n),r.start(n);try{i.stop(n+.09),r.stop(n+.09)}catch(s){}return{nodes:[i,r,u],gains:[u],end:n+.1}}function Xe(e,t,n,a,i,r,u,s,c,o){var V=j(e,!1,n,u+.05,!1),l=S(e,"bandpass",i,.9);l.Q.value=.9,l.frequency.setValueAtTime(i,n),l.frequency.exponentialRampToValueAtTime(Math.max(80,r),n+u);var f=m(e,0);o?R(f,n,.02,.08,u*.7,.28*a):R(f,n,u*.45,.04,u*.35,.28*a),V.connect(l),l.connect(f),f.connect(t);var p=[V,l,f],A=[f],v=n+u+.15,h,T;for(h=0;h<s.length;h++)T=z(e,t,n+c+h*.05,s[h],o?.35:.45,3,1,o?.1:.16,(o?.16:.2)*a),p=_(p,T.nodes),A=_(A,T.gains),T.end>v&&(v=T.end);return p=_(p,ie(e,f,t,.05,.16)),{nodes:p,gains:A,end:v}}function Ye(e,t,n,a,i,r,u,s,c,o,V){var l,f,p=[],A=[],v=n,h=m(e,1);for(h.connect(t),p.push(h),l=0;l<i.length;l++)f=z(e,h,n+l*r,i[l],u,c,o,s,V*a),p=_(p,f.nodes),A=_(A,f.gains),f.end>v&&(v=f.end),f=z(e,h,n+l*r,i[l]*2,u*.7,2,.5,s*.6,V*.32*a),p=_(p,f.nodes),A=_(A,f.gains);return p=_(p,ie(e,h,t,.055,.18)),{nodes:p,gains:A,end:v+.08}}function kn(e,t,n,a){return Ye(e,t,n,a,[659.25,987.77],.07,.55,.2,3.01,1.35,.28)}function Sn(e,t,n,a){return Ye(e,t,n,a,[1174.66,1479.98,1760,2637],.07,.55,.22,3.5,1.15,.14)}function _n(e,t,n,a){var i=[],r=[],u,s,c,o,V,l;for(u=0;u<2;u++){s=n+u*.13,c=g(e,"square",196,s),o=g(e,"square",207.65,s),V=S(e,"lowpass",1600,.7),l=m(e,0),R(l,s,.003,.04,.05,.14*a),c.connect(V),o.connect(V),V.connect(l),l.connect(t),c.start(s),o.start(s);try{c.stop(s+.12),o.stop(s+.12)}catch(f){}i=_(i,[c,o,V,l]),r.push(l)}return{nodes:i,gains:r,end:n+.32}}function En(e,t,n,a){var i=j(e,!0,n,.45,!1),r=S(e,"bandpass",400,.85);r.frequency.setValueAtTime(400,n),r.frequency.exponentialRampToValueAtTime(4200,n+.18),r.frequency.exponentialRampToValueAtTime(500,n+.4);var u=m(e,0);return R(u,n,.04,.08,.26,1.55*a),i.connect(r),r.connect(u),u.connect(t),{nodes:[i,r,u],gains:[u],end:n+.45}}function Rn(e,t,n,a){var i=1.35,r=e.createPeriodicWave(new Float32Array([0,1,.5,.33,0,.2]),new Float32Array(6)),u=g(e,"sine",80,n);try{u.setPeriodicWave(r)}catch(M){}u.frequency.setValueAtTime(80,n),u.frequency.exponentialRampToValueAtTime(1600,n+1.05);var s=m(e,0);s.gain.setValueAtTime(0,n),s.gain.linearRampToValueAtTime(.22*a,n+.9),s.gain.setValueAtTime(.24*a,n+1.05),s.gain.exponentialRampToValueAtTime(.001,n+1.18),u.connect(s),s.connect(t),u.start(n);try{u.stop(n+1.22)}catch(M){}var c=j(e,!1,n,i,!1),o=S(e,"bandpass",220,.8);o.frequency.setValueAtTime(220,n),o.frequency.exponentialRampToValueAtTime(6500,n+1.05);var V=m(e,0);V.gain.setValueAtTime(0,n),V.gain.linearRampToValueAtTime(.25*a,n+1),V.gain.exponentialRampToValueAtTime(.001,n+1.25),c.connect(o),o.connect(V),V.connect(t);var l=n+1.08,f=g(e,"sine",2e3,l);f.frequency.setValueAtTime(2e3,l),f.frequency.exponentialRampToValueAtTime(80,l+.08);var p=m(e,0);R(p,l,.001,.01,.1,.3*a),f.connect(p),p.connect(t),f.start(l);try{f.stop(l+.16)}catch(M){}var A=j(e,!1,l,.1,!1),v=S(e,"highpass",3500,.7),h=m(e,0);R(h,l,8e-4,.008,.05,.2*a),A.connect(v),v.connect(h),h.connect(t);var T=[u,s,c,o,V,f,p,A,v,h];return T=_(T,ie(e,s,t,.06,.18)),{nodes:T,gains:[s,V,p,h],end:n+1.5}}function Bn(e,t,n,a){var i=j(e,!1,n,1.15,!1),r=S(e,"bandpass",7e3,.8);r.frequency.setValueAtTime(7e3,n),r.frequency.exponentialRampToValueAtTime(180,n+.95);var u=m(e,0);u.gain.setValueAtTime(0,n),u.gain.linearRampToValueAtTime(.08*a,n+.15),u.gain.linearRampToValueAtTime(.28*a,n+.95),u.gain.exponentialRampToValueAtTime(.001,n+1.15),i.connect(r),r.connect(u),u.connect(t);var s=g(e,"sine",1400,n),c=e.createPeriodicWave(new Float32Array([0,1,.5,.33]),new Float32Array(4));try{s.setPeriodicWave(c)}catch(J){}s.frequency.setValueAtTime(1400,n),s.frequency.exponentialRampToValueAtTime(70,n+.95);var o=m(e,0);o.gain.setValueAtTime(0,n),o.gain.linearRampToValueAtTime(.22*a,n+.9),o.gain.exponentialRampToValueAtTime(.001,n+1.1),s.connect(o),o.connect(t),s.start(n);try{s.stop(n+1.12)}catch(J){}var V=n+.98,l=g(e,"sine",70,V);l.frequency.setValueAtTime(110,V),l.frequency.exponentialRampToValueAtTime(45,V+.25);var f=m(e,0);R(f,V,.004,.04,.35,.32*a),l.connect(f),f.connect(t),l.start(V);try{l.stop(V+.5)}catch(J){}var p=j(e,!0,V,.35,!1),A=S(e,"lowpass",280,.7),v=m(e,0);R(v,V,.008,.05,.28,.22*a),p.connect(A),A.connect(v),v.connect(t);var h=[i,r,u,s,o,l,f,p,A,v],T=[u,o,f,v],M,C,G=[587.33,880,1318.5];for(M=0;M<G.length;M++)C=z(e,t,V+.04+M*.05,G[M],.9,2,1,.45,.12*a),h=_(h,C.nodes),T=_(T,C.gains);return h=_(h,ie(e,f,t,.07,.2)),{nodes:h,gains:T,end:n+2.1}}function wn(e,t,n,a){var i=[587.33,659.25,739.99,830.61,880,1174.66],r,u,s=[],c=[],o=n,V=g(e,"sine",146.83,n),l=g(e,"sine",220,n),f=m(e,0);f.gain.setValueAtTime(0,n),f.gain.linearRampToValueAtTime(.14*a,n+.6),f.gain.setValueAtTime(.14*a,n+1.6),f.gain.linearRampToValueAtTime(0,n+2.8),V.connect(f),l.connect(f),f.connect(t),V.start(n),l.start(n);try{V.stop(n+2.85),l.stop(n+2.85)}catch(p){}for(s=[V,l,f],c=[f],r=0;r<i.length;r++)u=z(e,t,n+.08+r*.13,i[r],1.3,3.5,1.1,.5,.32*a),s=_(s,u.nodes),c=_(c,u.gains),u.end>o&&(o=u.end);return{nodes:s,gains:c,end:Math.max(o,n+2.9)}}function Cn(e,t,n,a){var i=[[146.83,174.61,220],[116.54,174.61,233.08],[130.81,164.81,196],[146.83,185,220,293.66]],r=[.22,.22,.22,1.35],u,s,c=n,o,V,l,f=[],p=[],A,v=[220,233.08,261.63,293.66];for(u=0;u<i.length;u++){for(V=m(e,0),R(V,c,.02,r[u]*.45,r[u]*.5,(u===3?.16:.13)*a),l=S(e,"lowpass",u===3?2200:1600,.8),l.connect(V),V.connect(t),s=0;s<i[u].length;s++){o=g(e,"sawtooth",i[u][s],c),o.connect(l),o.start(c);try{o.stop(c+r[u]+.05)}catch(G){}f.push(o)}f.push(l,V),p.push(V),o=g(e,"triangle",v[u],c);var h=m(e,0);R(h,c,.015,r[u]*.4,r[u]*.5,.2*a),o.connect(h),h.connect(t),o.start(c);try{o.stop(c+r[u]+.05)}catch(G){}f.push(o,h),p.push(h),c+=r[u]}var T=n+.66,M=g(e,"sine",73.42,T);M.frequency.setValueAtTime(110,T),M.frequency.exponentialRampToValueAtTime(55,T+.2);var C=m(e,0);R(C,T,.003,.03,.35,.3*a),M.connect(C),C.connect(t),M.start(T);try{M.stop(T+.45)}catch(G){}return f.push(M,C),p.push(C),A=c+.05,{nodes:f,gains:p,end:A}}var H={ui_click:xn,ui_toggle_layer:Mn,ui_open_panel:function(e,t,n,a){return Xe(e,t,n,a,500,6e3,.32,[880,1318.5],.16,!1)},ui_close_panel:function(e,t,n,a){return Xe(e,t,n,a,5e3,400,.28,[1318.5,880],0,!0)},ui_confirm:kn,ui_notify:Sn,ui_error:_n,sfx_whoosh:En,sfx_warp_out:Rn,sfx_warp_in:Bn,mus_stinger_discovery:wn,mus_stinger_victory:Cn};function Je(e,t,n,a){oe(e);var i=[],r,u,s,c,o=[{f:36.71,a:.22,det:.08},{f:55,a:.14,det:.07},{f:73.42,a:.1,det:.06}],V=m(e,0);for(V.gain.setValueAtTime(0,n),V.gain.linearRampToValueAtTime(1,n+(a==null?1.2:a)),r=0;r<o.length;r++){u=g(e,"sine",o[r].f,n),s=g(e,"sine",o[r].f+o[r].det,n),c=m(e,o[r].a);var l=g(e,"sine",.05+r*.02,n),f=m(e,o[r].a*.18);l.connect(f),f.connect(c.gain),u.connect(c),s.connect(c),c.connect(V),u.start(n),s.start(n),l.start(n),i.push(u,s,c,l,f)}var p=j(e,!0,n,null,!0),A=S(e,"lowpass",380,.7),v=S(e,"bandpass",1100,.8),h=m(e,.18),T=m(e,.07),M=g(e,"sine",.07,n),C=m(e,.04);return M.connect(C),C.connect(T.gain),p.connect(A),A.connect(h),h.connect(V),p.connect(v),v.connect(T),T.connect(V),M.start(n),i.push(p,A,v,h,T,M,C),V.connect(t),i.push(V),{nodes:i,mix:V,stop:function(G){var J,Ee;try{V.gain.cancelScheduledValues(G),V.gain.setValueAtTime(V.gain.value,G),V.gain.linearRampToValueAtTime(0,G+.2)}catch(rt){}for(J=0;J<i.length;J++){Ee=i[J];try{Ee.stop&&Ee.stop(G+.22)}catch(rt){}}}}}var Dn=[440,587.33,659.25,880,987.77,1174.66],He=Math.PI/2,Te=!1;function $(e){if(!Te)try{e.disconnect()}catch(t){}}var On={aeolian:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],lydian:[0,2,4,6,7,9,11]};function Ve(e){return 440*Math.pow(2,(e-69)/12)}function Fn(e,t){var n=[],a=0,i,r,u,s,c,o,V,l,f,p,A,v,h,T,M=On[t.mode];for(i=0;i<e.ord.length;i++)for(u=e.pat[e.ord.charAt(i)].split(/\s+/),r=0;r<u.length;r++){if(s=/^([^:!]+)(?::(\d+))?(!)?$/.exec(u[r]),!s)throw new Error("bad token "+u[r]);if(c=s[1],o=s[2]?+s[2]:e.d||2,V=s[3]?1:.72,c!=="-")if(e.i==="perc")n.push({st:a,dur:o,drum:c,vel:V});else{for(l=[],f=c.split("+"),T=0;T<f.length;T++){if(p=/^(\d)([\^v]*)$/.exec(f[T]),!p)throw new Error("bad note "+f[T]);v=+p[1],A=Math.floor(v/7),p[2].replace(/\^/g,function(){return A++,""}),p[2].replace(/v/g,function(){return A--,""}),h=M[v%7],l.push(t.root+h+12*A)}n.push({st:a,dur:o,n:l,vel:V})}a+=o}return{evs:n,len:a}}var Nn={pad:{a:.9,r:1.8,amp:.34,lp:1100,w:"triangle",lfo:.04},bell:{amp:.16,ratio:3.5,index:.8,tau:1.4,dur:2.4,echo:.36},bass:{a:.03,r:.5,amp:.5,lp:420},lead:{a:.07,r:.6,amp:.2,lp:2600,vib:5,vibc:7},perc:{amp:.5}};function qn(e,t){var n={},a;for(a in e)e.hasOwnProperty(a)&&(n[a]=e[a]);if(t)for(a in t)t.hasOwnProperty(a)&&(n[a]=t[a]);return n}function be(e,t,n,a,i,r){return e.gain.setValueAtTime(0,t),e.gain.linearRampToValueAtTime(r,t+n),e.gain.setValueAtTime(r,t+Math.max(n,a)),e.gain.linearRampToValueAtTime(0,t+Math.max(n,a)+i),t+Math.max(n,a)+i+.05}function Un(e,t,n,a,i,r){var u=a.n.length,s,c,o,V,l,f;for(s=0;s<u;s++)c=Ve(a.n[s]),o=g(e,r.w,c,n),V=g(e,"sine",c*1.003,n),l=m(e,0),o.connect(l),V.connect(l),l.connect(t.inp),f=be(l,n,r.a,i,r.r,a.vel*r.amp/Math.sqrt(u)),o.start(n),V.start(n),o.stop(f),V.stop(f)}function Ln(e,t,n,a,i,r){var u=Ve(a.n[0]),s=g(e,"sine",u,n),c=g(e,"triangle",u*2,n),o=m(e,0),V=m(e,.18),l;s.connect(o),c.connect(V),V.connect(o),o.connect(t.inp),l=be(o,n,r.a,i*.92,r.r,a.vel*r.amp),s.start(n),c.start(n),s.stop(l),c.stop(l)}function Gn(e,t,n,a,i,r){var u=Ve(a.n[0]),s=g(e,"triangle",u,n),c=m(e,0),o;s.connect(c),c.connect(t.inp),t.vibG&&t.vibG.connect(s.detune),o=be(c,n,r.a,i*.95,r.r,a.vel*r.amp),s.start(n),s.stop(o)}function In(e,t,n,a,i,r){var u;for(u=0;u<a.n.length;u++)z(e,t.inp,n,Ve(a.n[u]),r.dur,r.ratio,r.index,r.tau,a.vel*r.amp)}function Pn(e,t,n,a,i,r){var u=a.vel*r.amp,s,c,o,V,l;a.drum==="k"?(s=g(e,"sine",120,n),c=m(e,0),s.frequency.exponentialRampToValueAtTime(46,n+.13),c.gain.setValueAtTime(0,n),c.gain.linearRampToValueAtTime(u*.9,n+.004),c.gain.exponentialRampToValueAtTime(.001,n+.28),s.connect(c),c.connect(t.inp),s.start(n),s.stop(n+.3)):(o=e.createBufferSource(),o.buffer=e._agW,o.loop=!0,V=S(e,a.drum==="s"?"highpass":"bandpass",a.drum==="s"?6500:3600,a.drum==="s"?.5:2.5),c=m(e,0),l=a.drum==="s"?.09:.035,c.gain.setValueAtTime(0,n),c.gain.linearRampToValueAtTime(u*(a.drum==="s"?.5:.7),n+.004),c.gain.exponentialRampToValueAtTime(.001,n+l),o.connect(V),V.connect(c),c.connect(t.inp),o.start(n,Math.random()*1.5),o.stop(n+l+.02))}var jn={pad:Un,bass:Ln,lead:Gn,bell:In,perc:Pn};function xe(e,t,n,a){var i,r,u,s,c,o,V,l,f,p,A,v;for(this.c=e,this.song=n,this.dead=!1,this.nodes=[],this.stepSec=60/(n.bpm*4),this.base=a+.06,this.bus=m(e,1),this.bus.connect(t),this.nodes.push(this.bus),this.ch=[],i=0;i<n.ch.length;i++)s=n.ch[i],u=qn(Nn[s.i],s.p),r={ins:s.i,p:u,data:Fn(s,n),idx:0,cycle:0,out:m(e,s.v==null?1:s.v)},r.out.connect(this.bus),this.nodes.push(r.out),c=r.out,(s.i==="pad"||s.i==="bass"||s.i==="lead")&&(o=S(e,"lowpass",u.lp,.7),o.connect(r.out),c=o,this.nodes.push(o),s.i==="pad"&&(V=g(e,"sine",u.lfo,a),l=m(e,u.lp*.3),V.connect(l),l.connect(o.frequency),V.start(a),this.nodes.push(V,l)),s.i==="lead"&&(V=g(e,"sine",u.vib,a),l=m(e,u.vibc),V.connect(l),V.start(a),r.vibG=l,this.nodes.push(V,l))),s.i==="bell"&&u.echo&&(f=e.createDelay(),f.delayTime.value=this.stepSec*3,p=m(e,u.echo),A=S(e,"lowpass",3800,.7),v=m(e,.5),r.out.connect(f),f.connect(A),A.connect(p),p.connect(f),A.connect(v),v.connect(this.bus),this.nodes.push(f,p,A,v)),r.inp=c,this.ch.push(r)}xe.prototype.pump=function(e,t){var n,a,i,r,u,s=this.stepSec,c=this.c;if(!this.dead){for(n=0;n<this.ch.length;n++)if(a=this.ch[n],u=a.data.len,!!a.data.evs.length)for(;i=a.data.evs[a.idx],r=this.base+(a.cycle*u+i.st)*s,!(r>=t);)r>=e-.04&&jn[a.ins](c,a,Math.max(r,e),i,i.dur*s,a.p),a.idx++,a.idx>=a.data.evs.length&&(a.idx=0,a.cycle++)}},xe.prototype.dispose=function(e){var t,n;for(this.dead=!0,t=0;t<this.nodes.length;t++){n=this.nodes[t];try{n.stop&&n.stop(e)}catch(a){}}$(this.bus)};function $e(e,t,n,a){return{nodes:n,mix:t,tick:a,stop:function(i){var r;for(r=0;r<n.length;r++)try{n[r].stop&&n[r].stop(i)}catch(u){}$(t)}}}function ce(e,t,n,a,i,r,u,s){var c=g(e,"sine",i,a),o=g(e,"sine",i+u,a),V=m(e,r),l=g(e,"sine",s,a),f=m(e,r*.2);l.connect(f),f.connect(V.gain),c.connect(V),o.connect(V),V.connect(t),c.start(a),o.start(a),l.start(a),n.push(c,o,V,l,f)}function le(e,t,n,a,i,r,u,s,c,o){var V=j(e,i,a,null,!0),l=S(e,r,u,s),f=m(e,c),p,A,v;for(V.connect(l),l.connect(f),f.connect(t),p=0;p<o.length;p++)A=g(e,"sine",o[p][0],a),v=m(e,o[p][1]),A.connect(v),v.connect(f.gain),A.start(a),n.push(A,v);return n.push(V,l,f),l}function zn(e,t,n,a){var i=Je(e,t,n,.05),r=n+3+a()*3,u=Dn,s=i.stop;return i.tick=function(c,o){for(;r<o;)z(e,i.mix,Math.max(r,c),u[a()*u.length|0],3.2,a()>.5?3.5:2,.8,1.4,.045),r+=5+a()*5},i.stop=function(c){s(c),$(i.mix)},i}function Wn(e,t,n,a){var i=m(e,1),r=[i],u,s,c,o,V,l,f,p=n+6+a()*4,A=[1046.5,1318.5,1568,1760];for(i.connect(t),ce(e,i,r,n,87.31,.2,.31,.05),ce(e,i,r,n,130.81,.12,.27,.07),u=le(e,i,r,n,!0,"bandpass",700,1.8,.1,[[.083,.04]]),s=g(e,"sine",.045,n),c=m(e,420),s.connect(c),c.connect(u.frequency),s.start(n),r.push(s,c),le(e,i,r,n,!0,"lowpass",240,.7,.12,[[.06,.04]]),o=0;o<2;o++)V=g(e,"sine",o?1046.5:880,n),l=m(e,.012),f=g(e,"sine",o?.13:.09,n),c=m(e,.011),f.connect(c),c.connect(l.gain),V.connect(l),l.connect(i),V.start(n),f.start(n),r.push(V,l,f,c);return $e(e,i,r,function(v,h){for(;p<h;)z(e,i,Math.max(p,v),A[a()*A.length|0],3.4,2,.25,2,.032),p+=9+a()*7})}function Qn(e,t,n,a){var i=m(e,1),r=[i],u,s,c,o,V=n+4+a()*4,l=[880,1046.5,1318.5,1174.7];return i.connect(t),ce(e,i,r,n,55,.17,.19,.07),ce(e,i,r,n,110,.07,.23,.05),le(e,i,r,n,!0,"lowpass",1e3,.5,.15,[[.11,.06],[.037,.05]]),le(e,i,r,n,!1,"highpass",4500,.5,.009,[[.2,.005]]),$e(e,i,r,function(f,p){for(;V<p;)z(e,i,Math.max(V,f),l[a()*l.length|0],.6,1.5,.4,.14,.03),V+=6+a()*8})}var Kn={galaxy:{bpm:48,root:50,mode:"dorian",ch:[{i:"pad",v:.55,d:32,pat:{A:"0+2+4+0^",B:"6v+1+3+6",C:"3+5+0^+3^"},ord:"ABCA",p:{a:1.6,r:2.4,lp:1200}},{i:"bass",v:.55,d:32,pat:{A:"0v"},ord:"AAAA",p:{a:.9,r:1.4}},{i:"bell",v:.5,d:2,pat:{A:"-:10 4^^:2 -:8 0^^:2 -:10",B:"-:6 1^^:2 -:12 6^:2 -:10",C:"-:14 5^^:2 -:6 3^^:2 -:8"},ord:"ABCA",p:{amp:.14,ratio:2,tau:1.8,dur:3.2,echo:.3}}]},system:{bpm:76,root:53,mode:"lydian",ch:[{i:"pad",v:.5,d:32,pat:{A:"0+2+4+0^",B:"1+3+5+1^",C:"2+4+6+2^",D:"5v+0+2+5"},ord:"ABCD",p:{a:.7,r:1.4,lp:1500}},{i:"bass",v:.5,d:8,pat:{A:"0v 4v 0v 4v",B:"1v 5v 1v 5v",C:"2v 6v 2v 6v",D:"5vv 2v 5vv 2v"},ord:"ABCD"},{i:"bell",v:.5,d:2,pat:{A:"0^! 2^ 4^ 2^ 0^ 2^ 4^ 2^ 0^! 2^ 4^ 0^^ 4^ 2^ 4^ 2^",B:"1^! 3^ 5^ 3^ 1^ 3^ 5^ 3^ 1^! 3^ 5^ 1^^ 5^ 3^ 5^ 3^",C:"2^! 4^ 6^ 4^ 2^ 4^ 6^ 4^ 2^! 4^ 6^ 2^^ 6^ 4^ 6^ 4^",D:"5! 0^ 2^ 0^ 5 0^ 2^ 0^ 5! 0^ 2^ 5^ 2^ 0^ 2^ 0^"},ord:"ABCD",p:{amp:.15,ratio:3.5,tau:1.1,dur:1.6,echo:.34}},{i:"lead",v:.5,d:4,pat:{A:"-:16 4^:8 2^:4 0^:4",B:"-:8 5^:8 3^:4 1^:4 5^:8",C:"2^:8 4^:4 6^:4 4^:16",D:"5^:12 4^:4 2^:8 -:8"},ord:"ABCD"},{i:"perc",v:.5,d:2,pat:{A:"k h - h s h - h k h - h s h h h"},ord:"AAAA",p:{amp:.4}}]},surface:{bpm:60,root:57,mode:"aeolian",ch:[{i:"pad",v:.5,d:32,pat:{A:"0+2+4+0^",B:"5v+0+2+5",C:"2v+4v+6v+2",D:"6v+1+3+6"},ord:"ABCD",p:{a:1.4,r:2.2,lp:900}},{i:"bass",v:.5,d:16,pat:{A:"0v 4v",B:"5vv 0v",C:"2vv 4v",D:"6vv 1v"},ord:"ABCD",p:{lp:340}},{i:"bell",v:.5,d:4,pat:{A:"4^ - 2^ 0^^ - 4^ 2^ -",B:"5^ - 2^ 0^^ - 5^ 0^ -",C:"2^ - 4^ 6^ - 4^ 2^ -",D:"6 - 1^ 3^ - 1^ 6 -"},ord:"ABCD",p:{amp:.17,ratio:4,index:.3,tau:1,dur:1.7,echo:.36}},{i:"perc",v:.5,d:4,pat:{A:"k - h - k - - h"},ord:"AAAA",p:{amp:.3}}]}},W={galaxy:{rank:0,amb:zn,ambTrim:1.08,musTrim:1.36},system:{rank:1,amb:Wn,ambTrim:.81,musTrim:1.2},surface:{rank:2,amb:Qn,ambTrim:1.25,musTrim:1.23}};function re(e,t,n){this.c=e,this.g=e.createGain(),this.g.gain.value=0,this.g.connect(t),this.p=0,this.f=null,this.scale=n==null?1:n}re.prototype.pAt=function(e){var t=this.f;return t?e>=t.t1?t.p1:e<=t.t0?t.p0:t.p0+(t.p1-t.p0)*(e-t.t0)/(t.t1-t.t0):this.p},re.prototype.fadeTo=function(e,t,n,a){var i=this.pAt(a),r=a+(n||0),u,s,c=this.g.gain,o=12,V=Math.sin(i*He)*this.scale;for(u=Math.max(.05,t*Math.max(.15,Math.abs(e-i))),this.f={t0:r,t1:r+u,p0:i,p1:e},c.cancelScheduledValues(a),c.setValueAtTime(V,a),n&&c.setValueAtTime(V,r),s=1;s<=o;s++)c.linearRampToValueAtTime(Math.sin((i+(e-i)*s/o)*He)*this.scale,r+u*s/o)},re.prototype.done=function(e){return this.f&&e>=this.f.t1&&this.f.p1===0};var F={start:{amb:1.2,mus:1.6,delay:0},down:{amb:2,mus:2.5,delay:.3},up:{amb:1.5,mus:2,delay:0},extra:.5,settle:.15,maxBeds:2,killSec:.08,tail:.12};function E(e,t,n){n=n||{},this.c=e,this.buses=t,this.beds=[],this.active=null,this.pend=null,this.musicOn=!!n.music,this.skipAmb=!!n.skipAmb,this.rnd=n.rnd||Math.random,this.look=.12,this.lastTick=0,this.gapMax=.03}E.prototype.findBed=function(e){var t;for(t=0;t<this.beds.length;t++)if(this.beds[t].name===e&&!this.beds[t].dying)return this.beds[t];return null},E.prototype.spawn=function(e,t,n){var a=W[e],i={name:e,dying:!1};return i.amb=new re(this.c,this.buses.amb,this.skipAmb?0:a.ambTrim),i.ambRec=a.amb(this.c,i.amb.g,t,this.rnd),i.mus=null,i.seq=null,this.beds.push(i),this.musicOn&&this.spawnMusic(i,t+(n||0)),i},E.prototype.spawnMusic=function(e,t){e.mus||(e.mus=new re(this.c,this.buses.music,W[e.name].musTrim),e.seq=new xe(this.c,e.mus.g,Kn[e.name],t))},E.prototype.killBed=function(e,t,n){e.dying=!0,e.amb.fadeTo(0,n,0,t),e.mus&&e.mus.fadeTo(0,n,0,t),e.killAt=t+n+F.tail},E.prototype.disposeBed=function(e,t){var n;e.ambRec.stop(t),$(e.amb.g),e.seq&&e.seq.dispose(t),e.mus&&$(e.mus.g),n=this.beds.indexOf(e),n>=0&&this.beds.splice(n,1)},E.prototype.start=function(e,t){var n,a;for(n=this.beds.length-1;n>=0;n--)this.disposeBed(this.beds[n],t);this.active=e,this.pend=null,this.lastTick=0,a=this.spawn(e,t,0),a.amb.fadeTo(1,F.start.amb,0,t),a.mus&&a.mus.fadeTo(1,F.start.mus,0,t)},E.prototype.setScene=function(e,t){if(W[e]&&e!==(this.pend?this.pend.name:this.active)){if(e===this.active){this.pend=null;return}this.pend={name:e,at:t+F.settle}}},E.prototype.commit=function(e,t){var n=this.active,a=W[e].rank>W[n].rank,i=Math.abs(W[e].rank-W[n].rank),r=a?F.down:F.up,u=F.extra*(i-1),s,c,o,V=[],l,f;for(o=this.findBed(e),o||(o=this.spawn(e,t,r.delay)),o.amb.fadeTo(1,r.amb+u,0,t),o.mus&&o.mus.fadeTo(1,r.mus+u,o.mus.f?0:r.delay,t),s=0;s<this.beds.length;s++)c=this.beds[s],!(c===o||c.dying)&&(c.amb.fadeTo(0,r.amb+u,0,t),c.mus&&c.mus.fadeTo(0,r.mus+u,0,t));for(this.active=e,this.pend=null,s=0;s<this.beds.length;s++)this.beds[s].dying||V.push(this.beds[s]);for(;V.length>F.maxBeds;){for(l=null,f=9,s=0;s<V.length;s++)V[s]!==o&&V[s].amb.pAt(t)<f&&(f=V[s].amb.pAt(t),l=V[s]);this.killBed(l,t,F.killSec),V.splice(V.indexOf(l),1)}},E.prototype.setMusic=function(e,t){var n,a,i=this.findBed(this.active);if(this.musicOn=!!e,!!i)if(e)this.spawnMusic(i,t),i.mus.fadeTo(1,F.start.mus,0,t);else for(n=0;n<this.beds.length;n++)a=this.beds[n],a.mus&&(a.mus.fadeTo(0,.5,0,t),a.musKill=t+.5+F.tail)},E.prototype.pause=function(e){var t;for(t=this.beds.length-1;t>=0;t--)this.disposeBed(this.beds[t],e);this.active=null,this.pend=null},E.prototype.busy=function(){return this.beds.length>0||!!this.pend},E.prototype.info=function(e){var t,n,a=[];for(t=0;t<this.beds.length;t++)n=this.beds[t],a.push({name:n.name,amb:+n.amb.pAt(e).toFixed(2),mus:n.mus?+n.mus.pAt(e).toFixed(2):null,dying:!!n.dying});return{active:this.active,pending:this.pend?this.pend.name:null,beds:a}},E.prototype.tick=function(e){var t,n,a,i;for(this.lastTick&&(i=e-this.lastTick,this.gapMax=Math.max(i,this.gapMax*.95),this.look=Math.min(.3,Math.max(.1,this.gapMax*2.2))),this.lastTick=e,a=e+this.look,this.pend&&e>=this.pend.at&&this.commit(this.pend.name,e),t=this.beds.length-1;t>=0;t--){if(n=this.beds[t],n.dying){e>=n.killAt&&this.disposeBed(n,e);continue}n.ambRec.tick&&n.ambRec.tick(e,a),n.seq&&(n.musKill&&e>=n.musKill?(n.seq.dispose(e),$(n.mus.g),n.seq=null,n.mus=null,n.musKill=0):n.seq.pump(e,a)),n.name!==this.active&&n.amb.done(e)&&(!n.mus||n.mus.done(e))&&(n.dying=!0,n.killAt=e+F.tail)}};function Ze(){if(Q=0,!(!b||!d||x||O)){try{b.tick(d.currentTime)}catch(e){w("scene tick",e)}b.busy()&&(Q=y.setTimeout(Ze,30))}}function Me(){!Q&&b&&b.busy()&&!x&&!O&&(Q=y.setTimeout(Ze,30))}function Y(){if(!(!d||!k||x||O)){if((!b||b.c!==d)&&(b=new E(d,k,{music:N,rnd:Math.random})),b.musicOn=N,!b.active)try{b.start(se,d.currentTime)}catch(e){w("scene start",e)}Me()}}function fe(){Q&&(y.clearTimeout(Q),Q=0),b&&d&&b.pause(d.currentTime)}function Xn(e){return!e||e==="galaxy"||e==="sector"||e==="cluster"||e==="satellite"?"galaxy":e==="star"||e==="nebula"?"system":"surface"}function Yn(e){return W[e]?(se=e,b&&b.active&&d&&!x&&!O&&(b.setScene(e,d.currentTime),Me()),!0):!1}function Jn(){var e=b&&d?b.info(d.currentTime):{active:null,pending:null,beds:[]};return e.target=se,e}function Hn(e,t){if(t=t||{},!H[e]||x||e.indexOf("mus_")===0&&!N)return!1;var n=cn[e]||40,a=X();if(me[e]&&a-me[e]<n||(me[e]=a,!ve())||d.state!=="running"&&(he("play"),X()-Fe>1500))return!1;oe(d);var i=e.indexOf("mus_")===0?k.music:k.sfx,r=t.gain!=null?te(t.gain,0,4):1,u=d.currentTime+.01,s=H[e](d,i,u,r);return bn(d,s),!0}function en(e){x=!!e,Ie(),d&&k&&je(k.mute.gain,x?0:1,.09),x?y.setTimeout(function(){x&&(fe(),vn())},120):(ae("setMuted(false)"),Y())}function nn(e){N=!!e,Ie(),!x&&(ve(),b&&b.active&&d?(b.setMusic(N,d.currentTime),Me()):Y())}function $n(e,t){e!=="master"&&e!=="sfx"&&e!=="music"||(B[e]=te(Number(t),0,1),k&&k[e]&&je(k[e].gain,B[e],.05))}function Zn(e){return B[e]!=null?B[e]:null}function et(e){e=e||{};var t=e.prefs;t===!1||t===null?I=null:t&&typeof t.get=="function"?I=t:t&&t.key?I=Ge(t.key):I=Ge(Re);var n=dn();return x=n.audioMuted,N=n.musicOn,e.volume&&(e.volume.master!=null&&(B.master=te(e.volume.master,0,1)),e.volume.sfx!=null&&(B.sfx=te(e.volume.sfx,0,1)),e.volume.music!=null&&(B.music=te(e.volume.music,0,1))),Ke(),d&&k&&(k.mute.gain.value=x?0:1,k.master.gain.value=B.master,k.sfx.gain.value=B.sfx,k.music.gain.value=B.music,!x&&!O?Y():fe()),_e}function nt(e){return e==="amb_deep_space"?6:/^(mus|scene)_(galaxy|system|surface)$/.test(e)||e==="mus_pad"?24:/^amb_(galaxy|system|surface)$/.test(e)?12:e.indexOf("stinger")!==-1?3.5:e.indexOf("warp")!==-1?2.4:1.4}function tt(e,t,n){var a=n.events.slice().sort(function(c,o){return c.t-o.t}),i=new E(e,t,{music:n.music!==!1,skipAmb:!!n.skipAmb,rnd:Math.random}),r=0,u=0,s;Te=!0;try{for(;r<n.dur;){for(;u<a.length&&a[u].t<=r+1e-9;)s=a[u++],s.type==="start"?i.start(s.name,r):s.type==="scene"?i.setScene(s.name,r):s.type==="music"?i.setMusic(s.on,r):s.type==="sfx"&&H[s.name]&&H[s.name](e,t.sfx,r,1);i.tick(r),r+=.025}}finally{Te=!1}}function tn(e){var t=y.OfflineAudioContext||y.webkitOfflineAudioContext;if(!t)return null;var n=new t(2,Math.ceil(e*44100),44100);oe(n);var a=Pe(n,!1);return a.mute.gain.value=1,{off:n,b:a}}function an(e){var t=tn(e.dur);if(!t)return Promise.reject(new Error("OfflineAudioContext is not available"));try{tt(t.off,t.b,e)}catch(n){return Promise.reject(n)}return t.off.startRendering()}function at(e,t){var n=t||nt(e),a=/^(amb|mus|scene)_(galaxy|system|surface)$/.exec(e);if(e==="mus_pad"&&(a=["","mus","galaxy"]),a)return an({dur:n,music:a[1]!=="amb",skipAmb:a[1]==="mus",events:[{t:0,type:"start",name:a[2]}]});var i=tn(n);if(!i)return Promise.reject(new Error("OfflineAudioContext is not available"));if(e==="amb_deep_space")Je(i.off,i.b.amb,.02);else if(H[e])H[e](i.off,e.indexOf("mus_")===0?i.b.music:i.b.sfx,.02,1);else return Promise.reject(new Error("Unknown sound: "+e));return i.off.startRendering()}function ke(e){var t=y.navigator,n={version:Be,ctxState:d?d.state:"none",sampleRate:d?d.sampleRate:null,muted:x,musicOn:N,unlocked:!!(D&&d&&d.state==="running"),hidden:O,gestures:De,lastGesture:Oe,unlockTries:qe,silentAudio:q?K?"error:"+K:q.paused?"paused":"playing":"none",audioSession:t&&t.audioSession?Ae||t.audioSession.type:"n/a",voices:U.length,scene:b&&b.active?b.active:"none",sceneTarget:se,beds:b?b.beds.length:0,lastError:ee};return e&&(n.log=ne.slice()),n}function Se(e){if(ae("testTone"),!d)return!1;try{var t=d.currentTime+.02,n=d.createOscillator(),a=d.createGain();return n.type="sine",n.frequency.value=660,a.gain.setValueAtTime(1e-4,t),a.gain.exponentialRampToValueAtTime(.25,t+.03),a.gain.exponentialRampToValueAtTime(1e-4,t+.5),n.connect(a),a.connect(e&&k?k.sfx:d.destination),n.start(t),n.stop(t+.55),P("testTone "+(e?"via buses":"raw")),!0}catch(i){return w("testTone",i),!1}}function rn(){if(L){var e=ke(),t,n=[];for(t in e)Object.prototype.hasOwnProperty.call(e,t)&&n.push(t+": "+e[t]);var a=L.firstChild;a.textContent=n.join(`
 `)+`
 --
-`+Z.slice(-8).join(`
-`)}}function Ve(e){if(e===!1){ne&&p.clearInterval(ne),ne=0,D&&D.parentNode&&D.parentNode.removeChild(D),D=null;return}if(!(D||!p.document)){var t=function(){if(!D){var n=document.createElement("div");n.id="agaudio-debug",n.style.cssText="position:fixed;left:4px;bottom:4px;z-index:2147483647;max-width:94vw;background:rgba(0,0,0,.82);color:#9fe8b0;font:11px/1.3 Menlo,monospace;padding:6px;border:1px solid #3a6;border-radius:6px;pointer-events:none";var a=document.createElement("pre");a.style.cssText="margin:0 0 4px;white-space:pre-wrap;font:inherit",n.appendChild(a);var i=[["Unlock",function(){$("debug-btn")}],["Beep raw",function(){de(!1)}],["Beep app",function(){de(!0)}],["Hide",function(){Ve(!1)}]],r;for(r=0;r<i.length;r++)(function(V){var u=document.createElement("button");u.type="button",u.textContent=V[0],u.style.cssText="pointer-events:auto;margin:0 4px 0 0;padding:8px 10px;font:12px sans-serif;border:1px solid #3a6;border-radius:6px;background:#123;color:#cfe;min-height:36px",u.addEventListener("click",V[1]),n.appendChild(u)})(i[r]);(document.body||document.documentElement).appendChild(n),D=n,Qe(),ne=p.setInterval(Qe,400)}};document.body?t():document.addEventListener("DOMContentLoaded",t)}}function bn(e){e===!0?Ve(!0):e===!1&&Ve(!1);var t=Ae(!0);try{p.console&&console.log&&console.log("[AGAudio]",JSON.stringify(t))}catch(n){}return t}var ve={version:pe,sounds:Je.slice(),init:xn,play:Tn,setMuted:je,isMuted:function(){return y},toggleMuted:function(){return je(!y),y},setMusic:We,isMusicOn:function(){return F},toggleMusic:function(){return We(!F),F},setVolume:hn,getVolume:yn,resume:function(){return $("api")},isUnlocked:function(){return!!(k&&o&&o.state==="running")},getState:Ae,debug:bn,testTone:de,contextState:function(){return o?o.state:"none"},render:Mn,PREFS_KEY_DEFAULT:me};Ue();try{p.location&&/[?&]audiodebug=1(&|$)/.test(p.location.search||"")&&Ve(!0)}catch(e){}typeof module!="undefined"&&module.exports&&(module.exports=ve),p.AGAudio=ve})(typeof window!="undefined"?window:typeof globalThis!="undefined"?globalThis:this);
+`+ne.slice(-8).join(`
+`)}}function de(e){if(e===!1){ue&&y.clearInterval(ue),ue=0,L&&L.parentNode&&L.parentNode.removeChild(L),L=null;return}if(!(L||!y.document)){var t=function(){if(!L){var n=document.createElement("div");n.id="agaudio-debug",n.style.cssText="position:fixed;left:4px;bottom:4px;z-index:2147483647;max-width:94vw;background:rgba(0,0,0,.82);color:#9fe8b0;font:11px/1.3 Menlo,monospace;padding:6px;border:1px solid #3a6;border-radius:6px;pointer-events:none";var a=document.createElement("pre");a.style.cssText="margin:0 0 4px;white-space:pre-wrap;font:inherit",n.appendChild(a);var i=[["Unlock",function(){ae("debug-btn")}],["Beep raw",function(){Se(!1)}],["Beep app",function(){Se(!0)}],["Hide",function(){de(!1)}]],r;for(r=0;r<i.length;r++)(function(u){var s=document.createElement("button");s.type="button",s.textContent=u[0],s.style.cssText="pointer-events:auto;margin:0 4px 0 0;padding:8px 10px;font:12px sans-serif;border:1px solid #3a6;border-radius:6px;background:#123;color:#cfe;min-height:36px",s.addEventListener("click",u[1]),n.appendChild(s)})(i[r]);(document.body||document.documentElement).appendChild(n),L=n,rn(),ue=y.setInterval(rn,400)}};document.body?t():document.addEventListener("DOMContentLoaded",t)}}function it(e){e===!0?de(!0):e===!1&&de(!1);var t=ke(!0);try{y.console&&console.log&&console.log("[AGAudio]",JSON.stringify(t))}catch(n){}return t}var _e={version:Be,sounds:on.slice(),init:et,play:Hn,setMuted:en,isMuted:function(){return x},toggleMuted:function(){return en(!x),x},setMusic:nn,isMusicOn:function(){return N},toggleMusic:function(){return nn(!N),N},setVolume:$n,getVolume:Zn,resume:function(){return ae("api")},isUnlocked:function(){return!!(D&&d&&d.state==="running")},getState:ke,debug:it,testTone:Se,contextState:function(){return d?d.state:"none"},setScene:Yn,getScene:Jn,scenes:Vn.slice(),sceneForScopeType:Xn,render:at,renderTimeline:an,PREFS_KEY_DEFAULT:Re};Ke();try{y.location&&/[?&]audiodebug=1(&|$)/.test(y.location.search||"")&&de(!0)}catch(e){}typeof module!="undefined"&&module.exports&&(module.exports=_e),y.AGAudio=_e})(typeof window!="undefined"?window:typeof globalThis!="undefined"?globalThis:this);
 
   </script>
 
@@ -2566,14 +2628,15 @@ body.quality-low .ag-btn-focus {
     "nebula": true,
     "stalks": true,
     "heatmap": true,
-    "streamlines": false,
+    "streamlines": true,
     "grid": false,
     "routes": false,
     "labels": true,
     "factions": false,
-    "arrows": true,
+    "arrows": false,
     "voids": true,
     "volumetrics": false,
+    "ismHaze": true,
     "orbits": true,
     "clusters": true,
     "rifts": true,
@@ -2792,6 +2855,13 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           ship: { rating: num(ship.rating, 1, 0.1, 10), hopLy: num(ship.hopLy, 3500, 500, 20000), voidDays: num(ship.voidDays, 3, 0.1, 100), upCurrentPct: num(ship.upCurrentPct, 25, 5, 100) },
           viewMode: raw.viewMode === 'player' ? 'player' : 'gm',
           eraIndex: Math.round(num(raw.eraIndex, 0, 0, eras.length)),
+          galaxy: (raw.galaxy && typeof raw.galaxy === 'object' && raw.galaxy.mode === 'procedural') ? {
+            mode: 'procedural',
+            seed: str(raw.galaxy.seed, 64) || 'SWOLE-707',
+            name: str(raw.galaxy.name, 120) || 'Generated Spiral Galaxy',
+            arms: Math.round(num(raw.galaxy.arms, 2, 2, 4)),
+            density: ['sparse', 'standard', 'rich'].includes(raw.galaxy.density) ? raw.galaxy.density : 'standard'
+          } : { mode: 'sea_of_souls', seed: 'SEA-OF-SOULS', name: 'Sea of Souls' },
           ui: {
             chartPlate: !!ui.chartPlate,
             chartPrev: (ui.chartPrev && typeof ui.chartPrev === 'object') ? ui.chartPrev : null
@@ -2806,13 +2876,14 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         contours: true, stars: true, rogue: true, megastructure: true, nebula: true,
         stalks: true, heatmap: true, streamlines: true, grid: true, routes: true,
         labels: true, factions: true, arrows: true, voids: true, volumetrics: true,
-        clusters: true, rifts: true, hazards: true, satellites: true   // v0.6.6: new keys must be true or overlayFlagsEqual never matches the legacy all-on set
+        clusters: true, rifts: true, hazards: true, satellites: true, ismHaze: true   // v0.7: include ismHaze
       };
+      const ISM_PRESET_OPACITY = { currents: 0.65, astrolabe: 1.00, politics: 0.70, handout: 0.90 };
       const LAYER_PRESETS = {
-        currents: { label: 'Currents', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, grid: false, routes: false, factions: false, labels: true, orbits: true } },
-        astrolabe: { label: 'Astrolabe', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: false, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: true, grid: true, routes: true, factions: false, labels: true, orbits: true } },
-        politics: { label: 'Politics', overlays: { clusters: true, rifts: false, hazards: true, satellites: true, heatmap: false, arrows: false, voids: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: false, stalks: true, contours: true, volumetrics: false, grid: false, routes: true, factions: true, labels: true, orbits: true } },
-        handout: { label: 'Handout', overlays: { clusters: true, rifts: true, hazards: true, satellites: false, heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, grid: false, routes: true, factions: false, labels: true, orbits: true } }
+        currents: { label: 'Currents', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: true, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: false, factions: false, labels: true, orbits: true } },
+        astrolabe: { label: 'Astrolabe', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: false, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: true, ismHaze: true, grid: true, routes: true, factions: false, labels: true, orbits: true } },
+        politics: { label: 'Politics', overlays: { clusters: true, rifts: false, hazards: true, satellites: true, heatmap: false, arrows: false, voids: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: false, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: true, labels: true, orbits: true } },
+        handout: { label: 'Handout', overlays: { clusters: true, rifts: true, hazards: true, satellites: false, heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: false, labels: true, orbits: true } }
       };
 
       // --- Storage availability ---
@@ -2842,8 +2913,10 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
         return h.toString(16) + ':' + t.length;
       }
+      let isFirstVisitNoSave = false;
       function loadState() {
         const raw = readJSON(STORAGE_KEY, null);
+        if (!raw) isFirstVisitNoSave = true;
         if (raw) {
           try {
             const loaded = normalizeState(raw, loadReport);
@@ -2995,7 +3068,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.6.7';
+      const APP_VERSION = '0.7';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -3291,6 +3364,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // =========================================================================
       const layers = {
         ambient: new THREE.Group(),
+        ismHaze: new THREE.Group(),      // v0.7 Diffuse ISM / Galactic Cirrus baryonic haze (+1 draw call)
         heatmap: new THREE.Group(),      // aether field colour layers (stacked translucent sheets) + node markers
         volumetrics: new THREE.Group(),  // v0.4 volumetric spiral arm gas & dust
         contours: new THREE.Group(),
@@ -3370,11 +3444,79 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         { id: 'SP-C1', name: 'Circum-Core Arc NW',   r0: 12.5, alpha0: 315, b: 0.246, sweep: 115, w0: 2.2, w1: 3.4,  amp: 1.10, color: 0xfde68a, weight: 0.05 },
         { id: 'SP-C2', name: 'Circum-Core Arc SE',   r0: 14.0, alpha0: 125, b: 0.242, sweep: 105, w0: 2.2, w1: 3.4,  amp: 1.05, color: 0xfde68a, weight: 0.05 }
       ];
+      // v0.7: Active galaxy structural config (Sea of Souls canon OR deterministic procedural spiral seed)
+      let _cachedGalKey = '', _cachedGalCfg = null;
+      function buildProceduralGalaxyConfig(seedStr, armsOpt) {
+        const rnd = mulberry32(hashString('gal:' + seedStr));
+        const rotDir = rnd() < 0.8 ? 1 : -1; // 1 = CCW (trailing CW), -1 = CW (trailing CCW)
+        const armCount = (armsOpt && armsOpt >= 2 && armsOpt <= 4) ? armsOpt : (2 + Math.floor(rnd() * 3));
+        const barAngle = Math.round(rnd() * 180);
+        const barA = 14 + rnd() * 10; // 14..24 kly half-length
+        const barB = 3.2 + rnd() * 1.4;
+        const rDisk = 28 + rnd() * 8; // R_d = 28..36 kly
+        const rGas = 1.44 * rDisk;
+        const pitch = 0.28 + rnd() * 0.14;
+        const kTwist = rotDir * (2.2 * (0.34 / pitch));
+        const warpPhase = Math.round(rnd() * 360);
+        const warpAmp = 0.35 + rnd() * 1.15;
+        const tidalAmp = rnd() < 0.55 ? (0.08 + rnd() * 0.09) : 0;
+        const tidalPeak = (warpPhase + Math.round((rnd() - 0.5) * 30) + 360) % 360;
+        const palette = [0x3b82f6, 0x60a5fa, 0x2dd4bf, 0x34d399, 0xfbbf24, 0x93c5fd, 0xfde68a];
+        const spines = [];
+        for (let i = 0; i < armCount; i++) {
+          const a0 = (barAngle + (i * 360 / armCount) + (rnd() - 0.5) * 14 + 360) % 360;
+          const b = pitch * (0.94 + rnd() * 0.14);
+          const sweep = Math.min(310, Math.max(195, Math.round((Math.log(116 / barA) / b) * 180 / Math.PI)));
+          spines.push({
+            id: 'SP-' + (i + 1), name: 'Primary Arm ' + (i + 1),
+            r0: barA, alpha0: a0, b, sweep, w0: 3.8 + rnd() * 1.2, w1: 7.5 + rnd() * 2.0,
+            amp: 1.45, color: palette[i % palette.length], weight: 0.62 / armCount
+          });
+        }
+        const spurCount = 2 + Math.floor(rnd() * 3);
+        for (let s = 0; s < spurCount; s++) {
+          const parent = spines[s % armCount];
+          const tLaunch = 0.25 + rnd() * 0.45;
+          const rLaunch = parent.r0 * Math.exp(parent.b * (parent.sweep * tLaunch * Math.PI / 180));
+          const aLaunch = (parent.alpha0 + parent.sweep * tLaunch) % 360;
+          spines.push({
+            id: 'SP-S' + (s + 1), name: 'Spur S' + (s + 1),
+            r0: rLaunch, alpha0: aLaunch, b: parent.b * (1.15 + rnd() * 0.35),
+            sweep: 50 + Math.round(rnd() * 35), w0: 2.8, w1: 5.5 + rnd() * 2.0,
+            amp: 0.9, color: palette[(armCount + s) % palette.length], weight: 0.38 / spurCount
+          });
+        }
+        return {
+          mode: 'procedural', seed: seedStr, rotDir, barAngle, barA, barB,
+          rDisk, rGas, kTwist, warpOnset: 55.0, warpAmp, warpPhase,
+          tidalAmp, tidalPeak, noiseSeed: hashString('ism:' + seedStr),
+          spines
+        };
+      }
+      function getGalaxyConfig() {
+        const g = (typeof state !== 'undefined' && state && state.galaxy) ? state.galaxy : null;
+        if (!g || g.mode !== 'procedural') {
+          return {
+            mode: 'sea_of_souls', seed: 'SEA-OF-SOULS', rotDir: 1,
+            barAngle: 75, barA: 22.0, barB: 4.0, rDisk: 32.0, rGas: 46.0,
+            kTwist: 2.2, warpOnset: 55.0, warpAmp: 1.0, warpPhase: 342,
+            tidalAmp: 0.14, tidalPeak: 340, noiseSeed: 7071337,
+            spines: SOS_SPINES
+          };
+        }
+        const key = g.seed + ':' + (g.arms || 0);
+        if (_cachedGalKey !== key) {
+          _cachedGalCfg = buildProceduralGalaxyConfig(g.seed, g.arms);
+          _cachedGalKey = key;
+        }
+        return _cachedGalCfg;
+      }
       function sosWarpKly(rKly, alphaDeg) {
-        if (rKly <= 55) return 0;
-        const u = (rKly - 55) / 70;
-        const phi = (alphaDeg - 342) * Math.PI / 180;
-        return u * u * (0.40 + 1.50 * Math.cos(phi) + 0.32 * Math.cos(2 * phi));
+        const cfg = getGalaxyConfig();
+        if (rKly <= cfg.warpOnset) return 0;
+        const u = (rKly - cfg.warpOnset) / (125.0 - cfg.warpOnset);
+        const phi = (alphaDeg - cfg.warpPhase) * Math.PI / 180;
+        return cfg.warpAmp * u * u * (0.40 + 1.50 * Math.cos(phi) + 0.32 * Math.cos(2 * phi));
       }
       function sosPolarToWorld(rKly, alphaDeg, extraZKly) {
         const a = alphaDeg * Math.PI / 180;
@@ -3391,7 +3533,10 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       let coreSpriteOuter = null;
       let coreRings = [];
 
-      (function buildGalaxyContoursAndCore() {
+      function buildGalaxyContoursAndCore() {
+        clearGroup(layers.contours);
+        coreRings.length = 0;
+        const gCfg = getGalaxyConfig();
         // Radiant Boiling Core sprites around the Well of Souls (R_bulge = 8 kly -> 3.2 wu)
         const coreInner = new THREE.Sprite(new THREE.SpriteMaterial({
           map: coreGlowTex, color: 0xfff3c4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
@@ -3446,8 +3591,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             segCol.push(r, g, b, r, g, b);
           }
         }
-        const barA = 22.0 / (UNIT_LY / 1000), barB = 4.0 / (UNIT_LY / 1000);   // v0.6.6: canon half-width 4.0 kly (was 4.2)
-        const barAxis = 75 * Math.PI / 180;
+        const barA = gCfg.barA / (UNIT_LY / 1000), barB = gCfg.barB / (UNIT_LY / 1000);
+        const barAxis = gCfg.barAngle * Math.PI / 180;
         const barCos = Math.sin(barAxis), barSin = -Math.cos(barAxis); // unit vector along 075° in (wx, wz)
         const perpX = -barSin, perpZ = barCos;
         [0.65, 1.0].forEach((sc, idx) => {
@@ -3462,7 +3607,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         });
 
         // 8 Sea of Souls Logarithmic Spiral Spines (uniform arc-length sampling + 3D vertical warp)
-        SOS_SPINES.forEach(sp => {
+        gCfg.spines.forEach(sp => {
           const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
           const steps = sp.sweep > 150 ? 96 : 52;
           // Crest + inner/outer half-width contours for major arms (crest only for circum-core arcs)
@@ -3509,7 +3654,162 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           contourGeo,
           new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending })
         ));
-      })();
+      }
+      buildGalaxyContoursAndCore();
+
+
+      // =========================================================================
+      // 7b. DIFFUSE ISM / GALACTIC CIRRUS HAZE LAYER (v0.7 — 9:15 PM Astrophysicist Spec)
+      //     Strictly baryonic dust & scattered starlight (baryonic dust and starlight only; never Aether).
+      //     Baked once into a power-of-two CanvasTexture (256^2 Low, 512^2 Med/High, sRGBEncoding)
+      //     and rendered as 1 merged polar-ring BufferGeometry (+1 draw call on every tier).
+      // =========================================================================
+      let ismHazeMat = null;
+      function activeIsmPresetOpacity() {
+        const match = Object.keys(LAYER_PRESETS).find(k => overlayFlagsEqual(
+          Object.assign({}, DEFAULT_OVERLAYS, state.overlays),
+          Object.assign({}, DEFAULT_OVERLAYS, LAYER_PRESETS[k].overlays)
+        ));
+        return ISM_PRESET_OPACITY[match] != null ? ISM_PRESET_OPACITY[match] : 0.75;
+      }
+      function fbm2D(x, y, seedOff) {
+        let sum = 0, amp = 0.5, freq = 1.0, norm = 0;
+        for (let o = 0; o < 4; o++) {
+          const n = noise2(x * freq + seedOff * 1.13 + o * 17.3, y * freq - seedOff * 0.71 + o * 11.7) * 0.5 + 0.5;
+          sum += n * amp;
+          norm += amp;
+          freq *= 2.03;
+          amp *= 0.5;
+        }
+        return sum / norm;
+      }
+      function buildDiffuseIsmHaze() {
+        clearGroup(layers.ismHaze);
+        ismHazeMat = null;
+        const cfg = getGalaxyConfig();
+        const qLvl = qualityLevel();
+        const texSize = qLvl === 'low' ? 256 : 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = texSize; canvas.height = texSize;
+        const ctx = canvas.getContext('2d');
+        const img = ctx.createImageData(texSize, texSize);
+        const data = img.data;
+
+        const maxR = 150.0; // FIELD.ext * 2.5 kly = 150 kly
+        const asinh12 = Math.asinh ? Math.asinh(12.0) : Math.log(12.0 + Math.sqrt(145.0));
+        const barRad = cfg.barAngle * Math.PI / 180;
+        const sinB = Math.sin(barRad), cosB = Math.cos(barRad);
+        const tidalRad = cfg.tidalPeak * Math.PI / 180;
+        const seedOff = (cfg.noiseSeed % 997) * 0.17;
+        // 12 K-aligned baryonic dust temperature-proxy palette
+        const cWarm = [168, 136, 114]; // #a88872 inner bar/core warm dust
+        const cMid  = [110, 135, 168]; // #6e87a8 mid-disk galactic cirrus
+        const cCold = [61,  78,  112]; // #3d4e70 outer cold fringe (<15 K)
+
+        for (let py = 0; py < texSize; py++) {
+          // Canvas v=0 is top (+Y North in Sea of Souls -> -Z in Three.js)
+          const yKly = (1.0 - (py + 0.5) / texSize * 2.0) * maxR;
+          for (let px = 0; px < texSize; px++) {
+            const xKly = ((px + 0.5) / texSize * 2.0 - 1.0) * maxR;
+            const r = Math.hypot(xKly, yKly);
+            const idx = (py * texSize + px) * 4;
+            if (r >= 148.0) { data[idx + 3] = 0; continue; }
+
+            const alphaRad = Math.atan2(xKly, yKly); // 0 = North (+Y), CW positive
+            // 1. Physical Diffuse ISM surface density rho_ISM(r, alpha)
+            const cCore = 0.35 + 0.65 * (1.0 - Math.exp(-(r * r) / (16.0 * 16.0)));
+            const baseGas = Math.exp(-r / cfg.rGas);
+            let lTidal = 0;
+            if (cfg.tidalAmp > 0) {
+              const cosT = Math.max(0, Math.cos(alphaRad - tidalRad));
+              const drT = (r - 118.0) / 26.0;
+              lTidal = cfg.tidalAmp * Math.exp(-(drT * drT)) * (cosT * cosT * cosT);
+            }
+            const tEdge = r <= 118.0 ? 1.0 : 0.5 * (1.0 + Math.cos(Math.PI * (r - 118.0) / 30.0));
+            const rho = (cCore * baseGas + lTidal) * tEdge;
+
+            // 2. Astronomical asinh stretch + trailing differential-shear 4-octave cirrus fBm
+            const sRad = (Math.asinh ? Math.asinh(12.0 * rho) : Math.log(12.0 * rho + Math.sqrt(1 + 144 * rho * rho))) / asinh12;
+            const thetaShear = alphaRad - cfg.kTwist * Math.log(1.0 + r / 18.0);
+            const u = (r / 26.0) * Math.sin(thetaShear);
+            const v = (r / 26.0) * Math.cos(thetaShear);
+            const nBroad = fbm2D(0.85 * u, 0.85 * v, seedOff);
+            const nRidge = 1.0 - Math.abs(2.0 * fbm2D(2.1 * u + 4.3, 2.1 * v - 2.7, seedOff + 3.1) - 1.0);
+            const nCirrus = 0.42 + 0.48 * nBroad + 0.25 * Math.pow(nRidge, 1.6);
+            const alphaHaze = Math.max(0, Math.min(0.16, 0.135 * sRad * nCirrus));
+
+            // 3. Baryonic dust palette blend
+            const xPar = xKly * sinB + yKly * cosB;
+            const yPerp = -xKly * cosB + yKly * sinB;
+            const qBar = Math.hypot(xPar / 26.0, yPerp / 16.0);
+            const wWarm = Math.exp(-Math.pow(qBar, 1.7));
+            const wCold = Math.max(0, Math.min(1, (r - 75.0) / 55.0));
+
+            const dr = cMid[0] + (cCold[0] - cMid[0]) * wCold;
+            const dg = cMid[1] + (cCold[1] - cMid[1]) * wCold;
+            const db = cMid[2] + (cCold[2] - cMid[2]) * wCold;
+            data[idx]     = Math.round(dr + (cWarm[0] - dr) * wWarm);
+            data[idx + 1] = Math.round(dg + (cWarm[1] - dg) * wWarm);
+            data[idx + 2] = Math.round(db + (cWarm[2] - db) * wWarm);
+            data[idx + 3] = Math.round(alphaHaze * 255);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding; // Three.js r128 WebGL1 rule
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.userData = { ownedByMaterial: true };
+
+        // 4. Single merged polar-ring BufferGeometry (+1 draw call on every quality tier)
+        const shells = qLvl === 'low' ? [0] : (qLvl === 'medium' ? [-0.5, 0.5] : [-0.85, 0, 0.85]);
+        const rSegs = qLvl === 'low' ? 14 : (qLvl === 'medium' ? 16 : 18);
+        const aSegs = qLvl === 'low' ? 40 : (qLvl === 'medium' ? 48 : 56);
+        const pos = [], uvs = [], indices = [];
+        let vBase = 0;
+
+        for (let s = 0; s < shells.length; s++) {
+          const zMul = shells[s];
+          for (let ir = 0; ir <= rSegs; ir++) {
+            const rKly = (ir / rSegs) * 148.0;
+            const hZ = 0.85 + 0.95 * Math.pow(rKly / 125.0, 2);
+            for (let ia = 0; ia <= aSegs; ia++) {
+              const aDeg = (ia / aSegs) * 360.0;
+              const aRad = aDeg * Math.PI / 180;
+              const xKly = rKly * Math.sin(aRad);
+              const yKly = rKly * Math.cos(aRad);
+              const zKly = sosWarpKly(rKly, aDeg) + zMul * hZ;
+              pos.push(xKly / (UNIT_LY / 1000), (zKly / (UNIT_LY / 1000)) * ELEV_VISUAL_SCALE, -yKly / (UNIT_LY / 1000));
+              uvs.push(0.5 + xKly / (2.0 * maxR), 0.5 + yKly / (2.0 * maxR));
+            }
+          }
+          const stride = aSegs + 1;
+          for (let ir = 0; ir < rSegs; ir++) {
+            for (let ia = 0; ia < aSegs; ia++) {
+              const a = vBase + ir * stride + ia;
+              const b = a + 1;
+              const c = a + stride;
+              const d = c + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+          }
+          vBase += (rSegs + 1) * stride;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        ismHazeMat = new THREE.MeshBasicMaterial({
+          map: tex, transparent: true, opacity: activeIsmPresetOpacity(),
+          depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending
+        });
+        const mesh = new THREE.Mesh(geo, ismHazeMat);
+        mesh.renderOrder = -10;
+        layers.ismHaze.add(mesh);
+      }
 
       // =========================================================================
       // 8. GREEN TACTICAL ASTROLABE GRID (Reference Style)
@@ -3931,37 +4231,72 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         layers.arrows.add(lines);
       }
 
-      // ----- Animated streaklines (particles riding the current, with fading trails) -----
-      const STREAK = { P: 0, L: 0, hist: null, age: null, life: null, yOff: null, base: null, geo: null, acc: 0 };
+      // ----- Animated 3D Aether streams (v0.7: parts around stellar voids + Med/High rim sparkle) -----
+      const STREAK = { P: 0, L: 0, hist: null, age: null, life: null, yOff: null, base: null, geo: null, acc: 0, sparkGeo: null, sparkPos: null, sparkCol: null, sparkLife: null, sparkMax: 0, sparkIdx: 0 };
       function buildStreaklines() {
         clearGroup(layers.streamlines);
         const P = QP().streak, L = QP().trail;
-        Object.assign(STREAK, { P, L, hist: new Float32Array(P * L * 2), age: new Float32Array(P), life: new Float32Array(P), yOff: new Float32Array(P), base: new Float32Array(P * 3), acc: 0 });
+        const isLow = qualityLevel() === 'low';
+        const sparkMax = isLow ? 0 : (qualityLevel() === 'medium' ? 96 : 180);
+        Object.assign(STREAK, {
+          P, L,
+          hist: new Float32Array(P * L * 2),
+          age: new Float32Array(P),
+          life: new Float32Array(P),
+          yOff: new Float32Array(P),
+          base: new Float32Array(P * 3),
+          acc: 0, sparkGeo: null, sparkPos: null, sparkCol: null, sparkLife: null, sparkMax, sparkIdx: 0
+        });
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P * (L - 1) * 6), 3));
         geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(P * (L - 1) * 6), 3));
         STREAK.geo = geo;
         for (let i = 0; i < P; i++) spawnStreak(i, Math.random());
-        const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
         lines.frustumCulled = false;
         lines.renderOrder = 4;
         layers.streamlines.add(lines);
+
+        // v0.7: Void-collision sparkle on Medium & High ONLY (strictly skipped on Low / 2017 iPad)
+        if (sparkMax > 0) {
+          const spPos = new Float32Array(sparkMax * 3);
+          const spCol = new Float32Array(sparkMax * 3);
+          const spLife = new Float32Array(sparkMax);
+          const sg = new THREE.BufferGeometry();
+          sg.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+          sg.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
+          const spPts = new THREE.Points(sg, new THREE.PointsMaterial({
+            size: qualityLevel() === 'high' ? 3.2 : 2.6, sizeAttenuation: false,
+            vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+          spPts.frustumCulled = false;
+          spPts.renderOrder = 6;
+          layers.streamlines.add(spPts);
+          STREAK.sparkGeo = sg; STREAK.sparkPos = spPos; STREAK.sparkCol = spCol; STREAK.sparkLife = spLife;
+        }
+      }
+      function emitVoidSparkle(wx, wy, wz) {
+        if (!STREAK.sparkMax || !STREAK.sparkLife) return;
+        const k = STREAK.sparkIdx;
+        STREAK.sparkIdx = (k + 1) % STREAK.sparkMax;
+        STREAK.sparkPos[k * 3] = wx; STREAK.sparkPos[k * 3 + 1] = wy; STREAK.sparkPos[k * 3 + 2] = wz;
+        STREAK.sparkLife[k] = 0.45 + Math.random() * 0.45;
       }
       function spawnStreak(i, ageFrac) {
         let x = 0, z = 0, s = null;
-        for (let tries = 0; tries < 6; tries++) {
-          const r = 2 + 48 * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
+        for (let tries = 0; tries < 8; tries++) {
+          const r = 2 + 50 * Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2;
           x = Math.cos(a) * r; z = Math.sin(a) * r;
           s = sampleField(x, z);
           if (!s.vd && s.sp > 60) break;
         }
         const L = STREAK.L, o = i * L * 2;
         for (let k = 0; k < L; k++) { STREAK.hist[o + k * 2] = x; STREAK.hist[o + k * 2 + 1] = z; }
-        STREAK.life[i] = 1.6 + Math.random() * 3.2;
+        STREAK.life[i] = 1.8 + Math.random() * 3.4;
         STREAK.age[i] = (ageFrac || 0) * STREAK.life[i];
-        STREAK.yOff[i] = 0.15 + (Math.random() - 0.5) * 1.1;  // particles fill a thin slab, not one sheet
+        STREAK.yOff[i] = 0.16 + (Math.random() - 0.5) * 0.95;
         const t = s ? s.tb : 0.1, sp = s ? s.sp : 8000;
-        const bright = 0.3 + 0.4 * Math.min(1, sp / SPEED_MAX_C);
+        const bright = 0.34 + 0.44 * Math.min(1, sp / SPEED_MAX_C);
         const c = t > 0.5 ? [1.0, 0.62, 0.3] : (t > 0.3 ? [0.75, 0.9, 0.85] : [0.55, 0.92, 1.0]);
         STREAK.base[i * 3] = c[0] * bright; STREAK.base[i * 3 + 1] = c[1] * bright; STREAK.base[i * 3 + 2] = c[2] * bright;
       }
@@ -3971,21 +4306,62 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         STREAK.acc += dt;
         const shift = STREAK.acc >= 0.055;
         if (shift) STREAK.acc = 0;
-        const k = 3.4 / 10000;  // world units per second per c of current (visual only)
+        const k = 3.5 / 10000;
         const pos = STREAK.geo.attributes.position.array, col = STREAK.geo.attributes.color.array;
+        const nVoids = activeVoids.length;
+        const klyPerWu = UNIT_LY / 1000;
+
         for (let i = 0; i < P; i++) {
           const o = i * L * 2;
           STREAK.age[i] += dt;
           let hx = H[o], hz = H[o + 1];
           const s = sampleField(hx, hz);
-          if (s.vd || s.sp < 60 || STREAK.age[i] > STREAK.life[i] || hx * hx + hz * hz > 2756) { spawnStreak(i, 0); continue; }
+          if (s.sp < 60 || STREAK.age[i] > STREAK.life[i] || hx * hx + hz * hz > 3100) { spawnStreak(i, 0); continue; }
+
+          let vx = s.vx, vz = s.vy;
+          // v0.7: Part streams cleanly around active stellar voids (SNR02/SNR03 have voidLy=0 so they are NOT in activeVoids)
+          let grazedVoid = false;
+          for (let vi = 0; vi < nVoids; vi++) {
+            const vd = activeVoids[vi];
+            const vcx = vd.x / UNIT_LY, vcz = -vd.y / UNIT_LY, vR = vd.r / UNIT_LY;
+            const dx = hx - vcx, dz = hz - vcz;
+            const d = Math.hypot(dx, dz);
+            if (d < vR * 1.95 && d > 0.001) {
+              const ux = dx / d, uz = dz / d;
+              const inward = vx * ux + vz * uz;
+              if (inward < 0) {
+                const strength = Math.min(1, (vR * 1.95 - d) / (vR * 0.9));
+                // Remove inward normal component and accelerate tangentially around the void rim
+                vx -= inward * ux * (1.05 * strength);
+                vz -= inward * uz * (1.05 * strength);
+                const tx = -uz, tz = ux;
+                const tangSign = (vx * tx + vz * tz) >= 0 ? 1 : -1;
+                const boost = Math.abs(inward) * 0.45 * strength;
+                vx += tx * tangSign * boost;
+                vz += tz * tangSign * boost;
+                if (d < vR * 1.25) grazedVoid = true;
+              }
+              // Hard rim guard so streamlines never cut through the orange void ring
+              if (d < vR * 1.06) {
+                hx = vcx + ux * (vR * 1.08);
+                hz = vcz + uz * (vR * 1.08);
+                grazedVoid = true;
+              }
+            }
+          }
+
           if (shift) for (let q = L - 1; q > 0; q--) { H[o + q * 2] = H[o + (q - 1) * 2]; H[o + q * 2 + 1] = H[o + (q - 1) * 2 + 1]; }
-          const jitter = s.tb * 0.6 * dt;
-          H[o] = hx + s.vx * k * dt + (Math.random() - 0.5) * jitter;
-          H[o + 1] = hz + s.vy * k * dt + (Math.random() - 0.5) * jitter;
+          const jitter = s.tb * 0.55 * dt;
+          H[o] = hx + vx * k * dt + (Math.random() - 0.5) * jitter;
+          H[o + 1] = hz + vz * k * dt + (Math.random() - 0.5) * jitter;
+
+          const rKly = Math.hypot(H[o], H[o + 1]) * klyPerWu;
+          const aDeg = (Math.atan2(H[o], -H[o + 1]) * 180 / Math.PI + 360) % 360;
+          const y = (sosWarpKly(rKly, aDeg) / klyPerWu) * ELEV_VISUAL_SCALE + STREAK.yOff[i];
+          if (grazedVoid && STREAK.sparkMax > 0 && Math.random() < 0.22) emitVoidSparkle(H[o], y + 0.08, H[o + 1]);
+
           const a = STREAK.age[i] / STREAK.life[i];
           const lifeFade = Math.min(1, a * 5) * Math.min(1, (1 - a) * 4);
-          const y = STREAK.yOff[i];
           const br = STREAK.base[i * 3], bg = STREAK.base[i * 3 + 1], bb = STREAK.base[i * 3 + 2];
           for (let q = 0; q < L - 1; q++) {
             const v = (i * (L - 1) + q) * 6;
@@ -3998,6 +4374,25 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         }
         STREAK.geo.attributes.position.needsUpdate = true;
         STREAK.geo.attributes.color.needsUpdate = true;
+
+        // Tick Med/High void-collision sparkle particles
+        if (STREAK.sparkGeo && STREAK.sparkLife) {
+          for (let s = 0; s < STREAK.sparkMax; s++) {
+            const lf = STREAK.sparkLife[s];
+            if (lf > 0) {
+              const nl = Math.max(0, lf - dt);
+              STREAK.sparkLife[s] = nl;
+              const b = Math.min(1, nl * 2.2);
+              STREAK.sparkCol[s * 3] = 1.0 * b;
+              STREAK.sparkCol[s * 3 + 1] = 0.86 * b;
+              STREAK.sparkCol[s * 3 + 2] = 0.55 * b;
+            } else {
+              STREAK.sparkCol[s * 3] = STREAK.sparkCol[s * 3 + 1] = STREAK.sparkCol[s * 3 + 2] = 0;
+            }
+          }
+          STREAK.sparkGeo.attributes.position.needsUpdate = true;
+          STREAK.sparkGeo.attributes.color.needsUpdate = true;
+        }
       }
 
       // ----- Stellar void markers: footprint on the chart + translucent sphere around the star -----
@@ -4391,19 +4786,21 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const rnd = mulberry32(1337);
         const gas = [], dust = [], spark = [];
         const warm = [1.0, 0.74, 0.42], cool = [0.46, 0.68, 1.0], violet = [0.62, 0.5, 1.0], teal = [0.35, 0.85, 0.8];
-        const barAxis = 75 * Math.PI / 180;
+        const gCfg = getGalaxyConfig();
+        const barAxis = gCfg.barAngle * Math.PI / 180;
         const barCos = Math.sin(barAxis), barSin = -Math.cos(barAxis);
         const perpX = -barSin, perpZ = barCos;
         const scaleKly = UNIT_LY / 1000;
+        const activeSpines = gCfg.spines;
 
         // Weighted spine picker
         function pickSpine() {
           let u = rnd(), acc = 0;
-          for (let k = 0; k < SOS_SPINES.length; k++) {
-            acc += SOS_SPINES[k].weight;
-            if (u <= acc) return SOS_SPINES[k];
+          for (let k = 0; k < activeSpines.length; k++) {
+            acc += activeSpines[k].weight;
+            if (u <= acc) return activeSpines[k];
           }
-          return SOS_SPINES[0];
+          return activeSpines[0];
         }
 
         for (let i = 0; i < q.gas; i++) {
@@ -4453,7 +4850,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
         // Concave inner-edge asymmetric dark dust lanes (along primary arms & bar lanes)
         for (let i = 0; i < q.dust; i++) {
-          const sp = SOS_SPINES[rnd() < 0.55 ? 0 : (rnd() < 0.85 ? 1 : (rnd() < 0.5 ? 4 : 3))];
+          const sp = activeSpines[Math.min(activeSpines.length - 1, rnd() < 0.55 ? 0 : (rnd() < 0.85 ? 1 : Math.floor(rnd() * activeSpines.length)))];
           const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
           const t = rnd();
           const rKly = sp.r0 + t * (rEnd - sp.r0) * 0.88;
@@ -5332,7 +5729,14 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         return new THREE.Vector3(ent.x / sc, (ent.z / sc) * 1.15, ent.y / sc);
       }
 
+      function agSyncScene() {
+        if (!window.AGAudio || !AGAudio.setScene) return;
+        const e = currentScopeId ? entById(currentScopeId) : null;
+        // pass the TYPE of the opened scope entity; '' (Galaxy level) -> 'galaxy'
+        AGAudio.setScene(AGAudio.sceneForScopeType(currentScopeId ? (e ? e.type : 'star') : ''));
+      }
       function renderBreadcrumbs() {
+        agSyncScene();
         const box = document.getElementById('breadcrumb-items');
         if (!box) return;
         const chain = currentScopeId ? getAncestors(currentScopeId) : [];
@@ -6362,7 +6766,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         document.querySelectorAll('.overlay-toggle').forEach(btn => {
           const key = btn.dataset.overlay;
           const pill = btn.querySelector('.toggle-pill');
-          const isAmber = ['contours', 'stalks', 'heatmap', 'routes', 'factions', 'volumetrics'].includes(key);
+          if (ismHazeMat) ismHazeMat.opacity = activeIsmPresetOpacity();
+        const isAmber = ['contours', 'stalks', 'heatmap', 'routes', 'factions', 'volumetrics', 'ismHaze'].includes(key);
           pill.classList.remove('active', 'active-amber');
           if (state.overlays[key]) pill.classList.add(isAmber ? 'active-amber' : 'active');
         });
@@ -7961,6 +8366,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         agPlay('ui_click');
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QP().dpr));
         renderer.setSize(window.innerWidth, window.innerHeight);
+        buildDiffuseIsmHaze();
         buildVolumetricArms();
         rebuildAetherVisuals();
         rebuildEntities3D();
@@ -8074,6 +8480,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           : 'Drag orbit • Right-drag pan • Scroll zoom';
       }
       if (typeof syncLayerPresetButtons === 'function') syncLayerPresetButtons();
+      buildDiffuseIsmHaze();
       buildVolumetricArms();
       if (adoptCleanOverlaysIfNeeded(state)) { /* first load after upgrade: clean chart default */ }
       fullRefresh();
@@ -8629,7 +9036,9 @@ const HELP_DATA = {
     { term: 'GM View vs. Player View', short: 'GM sees secrets and GM-only notes. PLAYER hides them for a shared screen or Player PNG handout.' },
     { term: 'Slipspace Skip-Jaunt & Time-Debt (Tier 3)', short: 'Point-to-point hops up to your hop length (default 3,500 ly). Each hop adds Time-Debt.' },
     { term: 'Spectral Class vs. Faction Colour', short: 'A star’s spectral class colours the star. Faction colour marks political ownership, not stellar type. Hazards use a fixed red hatch, not a faction colour.' },
-    { term: 'Wyrmway Rift (Tier 4)', short: 'A violet rift path that ignores currents and stellar voids, but heavy turbulence cuts speed sharply.' }
+    { term: 'Wyrmway Rift (Tier 4)', short: 'A violet rift path that ignores currents and stellar voids, but heavy turbulence cuts speed sharply.' },
+    { term: 'Diffuse ISM / Galactic Cirrus', short: 'Dim baryonic dust and scattered starlight between the spiral arms (never Aether). Baked once as a 256² single shell on Low (iPad), or 512² with 2–3 parallax shells on Medium/High.' },
+    { term: 'Seeded Spiral Galaxy', short: 'A deterministic procedural spiral galaxy rebuilt identically from its seed. Generated objects are tagged #placeholder until you edit them into canon.' }
   ]
 };
 
@@ -9183,6 +9592,297 @@ const HELP_DATA = {
       }
       syncAudioButtons();
       initAtlasHelp();
+
+      // =========================================================================
+      // 23b. v0.7 SEEDED SPIRAL GALAXY GENERATOR, RANDOM DETAIL FILL & STARTUP CHOOSER
+      // =========================================================================
+      const GEN_SYL_A = ['Ael','Vor','Kyr','Thal','Oph','Syr','Cal','Mir','Vex','Zan','Dor','Nyr','Pel','Sol','Isk','Mar','Tyn','Cor','Hal','Vyr'];
+      const GEN_SYL_B = ['ar','en','is','on','ul','ea','or','ai','um','os','in','el','an','ur','ix'];
+      const GEN_NOUNS = ['Veil','Reach','Drift','Anvil','Spire','Crown','Shoal','Rift','Bloom','Loom','Cradle','Wake','Trench','Basin','Hook','Pyre','Beacon','Vault'];
+      function genName(rnd, suffix) {
+        const a = GEN_SYL_A[Math.floor(rnd() * GEN_SYL_A.length)];
+        const b = GEN_SYL_B[Math.floor(rnd() * GEN_SYL_B.length)];
+        const n = GEN_NOUNS[Math.floor(rnd() * GEN_NOUNS.length)];
+        return suffix ? (a + b + ' ' + n) : (a + b + (rnd() < 0.4 ? ('-' + (10 + Math.floor(rnd() * 89))) : ''));
+      }
+
+      function generateSpiralGalaxy(seedStr, opts) {
+        opts = opts || {};
+        const cleanSeed = String(seedStr || 'SWOLE-707').trim().slice(0, 48) || 'SWOLE-707';
+        const armsOpt = opts.arms ? Number(opts.arms) : 0;
+        const density = ['sparse', 'standard', 'rich'].includes(opts.density) ? opts.density : 'standard';
+        const cfg = buildProceduralGalaxyConfig(cleanSeed, armsOpt);
+        const rnd = mulberry32(hashString('ents:' + cleanSeed + ':' + density));
+        const galName = genName(rnd, true);
+
+        const counts = density === 'sparse'
+          ? { clusters: 5, nebulae: 6, sf: 4, remnants: 2, rifts: 3, hazards: 2, sats: 1 }
+          : density === 'rich'
+          ? { clusters: 10, nebulae: 14, sf: 8, remnants: 4, rifts: 7, hazards: 5, sats: 3 }
+          : { clusters: 7, nebulae: 10, sf: 6, remnants: 3, rifts: 5, hazards: 3, sats: 2 };
+
+        const entities = [{
+          id: 'gen-smbh-core',
+          name: galName + ' Core (SMBH)',
+          type: 'smbh',
+          subtype: 'Central Supermassive Black Hole [Placeholder]',
+          faction: '',
+          x: 0, y: 0, z: 0,
+          color: '#fbbf24',
+          scale: 2.0,
+          voidLy: 5000,
+          notes: '[Placeholder — generated from seed "' + cleanSeed + '"]. Central supermassive black hole anchoring the ' + Math.round(cfg.barA * 2) + ' kly bar (aligned ' + String(cfg.barAngle).padStart(3, '0') + '°). Mark as canon once edited.',
+          tags: ['placeholder', 'generated', 'natural', 'smbh']
+        }];
+
+        function sampleOnSpine(sp, tMin, tMax, spreadMul) {
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const t = tMin + rnd() * (tMax - tMin);
+          const rKly = sp.r0 + t * (rEnd - sp.r0);
+          const alpha = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0) + gauss(rnd) * 8 * (spreadMul || 1) + 360) % 360;
+          const aRad = alpha * Math.PI / 180;
+          const x = Math.round(rKly * Math.sin(aRad) * 1000);
+          const y = Math.round(rKly * Math.cos(aRad) * 1000); // +Y north (Schema v5)
+          const z = Math.round((sosWarpKly(rKly, alpha) + gauss(rnd) * 0.5) * 1000);
+          return { x, y, z, rKly, alpha };
+        }
+
+        const nebCols = ['#f472b6', '#38bdf8', '#a78bfa', '#f59e0b', '#60a5fa', '#34d399', '#818cf8'];
+        let seq = 1;
+        function addGen(kind, prefix, label, color, scale, pos, extra) {
+          const id = 'gen-' + prefix + '-' + String(seq++).padStart(2, '0');
+          entities.push(Object.assign({
+            id, name: label, type: kind, faction: '',
+            x: pos.x, y: pos.y, z: pos.z, color, scale,
+            notes: '[Placeholder — seed "' + cleanSeed + '"] ' + (extra.desc || 'Procedural natural landmark. Edit or remove #placeholder tag to promote to canon.'),
+            tags: ['placeholder', 'generated', 'natural', prefix]
+          }, extra.fields || {}));
+        }
+
+        for (let i = 0; i < counts.clusters; i++) {
+          const isGC = i % 3 === 0;
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.12, 0.88, isGC ? 2.4 : 0.7);
+          if (isGC) p.z = Math.round((i % 2 === 0 ? 1 : -1) * (14 + rnd() * 18) * 1000);
+          addGen('cluster', isGC ? 'gc' : 'oc', genName(rnd, false) + (isGC ? ' (GC)' : ' (OC)'), isGC ? '#fde68a' : '#93c5fd', isGC ? 1.15 : 1.05, p, {
+            fields: { subtype: (isGC ? 'Globular Cluster' : 'Open Cluster') + ' [Placeholder]', form: isGC ? 'globular' : 'open', voidLy: isGC ? 1800 : 2400 }
+          });
+        }
+        for (let i = 0; i < counts.nebulae; i++) {
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.08, 0.94, 0.8);
+          addGen('nebula', 'neb', genName(rnd, true), nebCols[i % nebCols.length], 1.2 + rnd() * 0.3, p, {
+            fields: { subtype: 'Emission / Reflection Nebula [Placeholder]' }
+          });
+        }
+        const aetherNodes = [];
+        for (let i = 0; i < counts.sf; i++) {
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.10, 0.86, 0.5);
+          const nm = genName(rnd, true);
+          addGen('nebula', 'sf', nm, '#fb7185', 1.15, p, {
+            fields: { subtype: 'Star-Forming Heat Plume [Placeholder]' },
+            desc: 'Active H II starburst nursery driving a warm Aether outflow plume.'
+          });
+          aetherNodes.push({
+            id: 'gen-plume-' + (i + 1), name: nm + ' Plume', kind: 'thermal',
+            x: p.x, y: p.y, radius: Math.round(13000 + rnd() * 4500),
+            heat: Math.round((0.30 + rnd() * 0.18) * 100) / 100,
+            flow: Math.round(800 + rnd() * 500), dir: 0,
+            turbulence: Math.round((0.32 + rnd() * 0.16) * 100) / 100
+          });
+        }
+        for (let i = 0; i < counts.remnants; i++) {
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.35, 0.92, 0.7);
+          const young = i === 0;
+          addGen('remnant', 'snr', genName(rnd, true), young ? '#fb923c' : '#cbd5e1', young ? 1.45 : 1.2, p, {
+            fields: { subtype: (young ? 'Recent Hypernova Remnant' : 'Fossil Shock Ring') + ' [Placeholder]', voidLy: young ? 3000 : 0 },
+            desc: young ? 'Young expanding shock shell with active stellar void.' : 'Cooled superbubble cavity; Aether flows cleanly without drive stalls.'
+          });
+        }
+        for (let i = 0; i < counts.rifts; i++) {
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.12, 0.85, 0.4);
+          addGen('rift', 'dr', 'The ' + genName(rnd, true), '#94a3b8', 1.1, p, {
+            fields: { subtype: 'Dark Molecular Rift [Placeholder]', spanKly: Math.round(14 + rnd() * 12), headingDeg: Math.round(p.alpha) }
+          });
+        }
+        for (let i = 0; i < counts.hazards; i++) {
+          const sp = cfg.spines[i % cfg.spines.length];
+          const p = sampleOnSpine(sp, 0.15, 0.90, 0.9);
+          const hKind = i % 3 === 0 ? 'Magnetar' : (i % 3 === 1 ? 'Microquasar' : 'Millisecond Pulsar');
+          addGen('hazard', 'ex', genName(rnd, true), i % 3 === 2 ? '#22d3ee' : '#f43f5e', 1.15, p, {
+            fields: { subtype: 'Exotic Hazard • ' + hKind + ' [Placeholder]' }
+          });
+        }
+        for (let i = 0; i < counts.sats; i++) {
+          const rSat = 165 + rnd() * 115;
+          const aSat = Math.round(rnd() * 360);
+          const aRad = aSat * Math.PI / 180;
+          const zSat = (i % 2 === 0 ? 1 : -1) * (42 + rnd() * 68);
+          addGen('satellite', 'sat', genName(rnd, false) + ' (Satellite)', i % 2 === 0 ? '#fde68a' : '#60a5fa', 2.2, {
+            x: Math.round(rSat * Math.sin(aRad) * 1000),
+            y: Math.round(rSat * Math.cos(aRad) * 1000),
+            z: Math.round(zSat * 1000)
+          }, { fields: { subtype: 'Dwarf Satellite Galaxy [Placeholder]' } });
+        }
+
+        // Seeded Lamb-Oseen Eddies (Option A radii) + 1 Inter-arm Jet + 1 Cold Siphon
+        for (let i = 0; i < 4; i++) {
+          const rE = 30 + i * 22 + rnd() * 10;
+          const aE = (cfg.barAngle + i * 88 + rnd() * 30) % 360;
+          const aRad = aE * Math.PI / 180;
+          const rc = 3.6 + i * 0.7;
+          aetherNodes.push({
+            id: 'gen-eddy-' + (i + 1), name: genName(rnd, false) + ' Eddy', kind: 'eddy',
+            x: Math.round(rE * Math.sin(aRad) * 1000), y: Math.round(rE * Math.cos(aRad) * 1000),
+            radius: Math.round((rc / 0.42) * 1000), heat: 0.12,
+            flow: (i % 2 === 0 ? -1 : 1) * Math.round(1100 + i * 320), dir: 0, turbulence: 0.55
+          });
+        }
+        const jA = (cfg.barAngle + 110) % 360, jRad = jA * Math.PI / 180;
+        aetherNodes.push({
+          id: 'gen-jet-1', name: 'Inter-Arm Cold Jet', kind: 'stream',
+          x: Math.round(72 * Math.sin(jRad) * 1000), y: Math.round(72 * Math.cos(jRad) * 1000),
+          radius: 26000, heat: -0.26, flow: 2400, dir: (jA - 90 * cfg.rotDir + 360) % 360, turbulence: 0.1
+        });
+        const sA = cfg.tidalPeak, sRad = sA * Math.PI / 180;
+        aetherNodes.push({
+          id: 'gen-siphon-1', name: 'Outer Cold Siphon', kind: 'cold',
+          x: Math.round(108 * Math.sin(sRad) * 1000), y: Math.round(108 * Math.cos(sRad) * 1000),
+          radius: 28000, heat: -0.35, flow: 2200, dir: (sA - 90 * cfg.rotDir + 360) % 360, turbulence: 0.08
+        });
+
+        const nextRaw = {
+          version: SCHEMA_VERSION,
+          galaxy: { mode: 'procedural', seed: cleanSeed, name: galName, arms: cfg.spines.filter(s => s.id.indexOf('SP-S') !== 0).length, density },
+          entities, routes: [], aetherNodes,
+          aetherSettings: Object.assign({}, DEFAULT_STATE.aetherSettings),
+          overlays: Object.assign({}, LAYER_PRESETS.currents.overlays),
+          factions: [], eras: []
+        };
+        mutate('Generate spiral galaxy', () => {
+          state = normalizeState(nextRaw, {});
+          currentScopeId = '';
+          selectedEntityId = entities[0].id;
+        });
+        buildGalaxyContoursAndCore();
+        buildDiffuseIsmHaze();
+        buildVolumetricArms();
+        fullRefresh();
+        buildStreaklines();
+        saveState();
+        agPlay('mus_stinger_discovery');
+        showToast('Generated "' + galName + '" (seed: ' + cleanSeed + ') — all landmarks marked #placeholder.');
+        return state;
+      }
+
+      function fillRandomDetail(count) {
+        const n = Math.max(1, Math.min(24, Number(count) || 8));
+        const cfg = getGalaxyConfig();
+        const seedKey = (state.galaxy ? state.galaxy.seed : 'SOS') + ':fill:' + state.entities.length;
+        const rnd = mulberry32(hashString(seedKey));
+        const added = [];
+        const types = ['star', 'nebula', 'cluster', 'rogue'];
+        const cols = { star: '#e0e7ff', nebula: '#a78bfa', cluster: '#93c5fd', rogue: '#67e8f9' };
+        mutate('Fill random detail', () => {
+        for (let i = 0; i < n; i++) {
+          const sp = cfg.spines[Math.floor(rnd() * cfg.spines.length)];
+          const rEnd = sp.r0 * Math.exp(sp.b * (sp.sweep * Math.PI / 180));
+          const t = 0.12 + rnd() * 0.82;
+          const rKly = sp.r0 + t * (rEnd - sp.r0);
+          const alpha = (sp.alpha0 + (180 / (Math.PI * sp.b)) * Math.log(rKly / sp.r0) + gauss(rnd) * 14 + 360) % 360;
+          const aRad = alpha * Math.PI / 180;
+          const tp = types[Math.floor(rnd() * types.length)];
+          const nm = genName(rnd, tp === 'nebula');
+          const ent = {
+            id: uid('ph'), name: nm, type: tp,
+            subtype: (tp === 'star' ? 'Uncharted Star' : tp === 'rogue' ? 'Uncharted Rogue' : tp === 'cluster' ? 'Uncharted Cluster' : 'Uncharted Nebula') + ' [Placeholder]',
+            faction: '',
+            x: Math.round(rKly * Math.sin(aRad) * 1000),
+            y: Math.round(rKly * Math.cos(aRad) * 1000),
+            z: Math.round((sosWarpKly(rKly, alpha) + gauss(rnd) * 0.8) * 1000),
+            color: cols[tp], scale: 1.05,
+            notes: '[Placeholder — random detail fill] Uncharted sector object. Edit or remove #placeholder tag when promoted to canon.',
+            tags: ['placeholder', 'uncharted'], appearsIn: '', links: [], secret: false, gmNotes: '', eraStart: '', eraEnd: '', voidLy: null, parentId: '', surfaceMap: ''
+          };
+          state.entities.push(ent);
+          added.push(ent);
+        }
+        });
+        fullRefresh();
+        saveState();
+        agPlay('ui_notify');
+        showToast('Added ' + added.length + ' uncharted #placeholder objects. Edit or delete any time.');
+        return added;
+      }
+
+      function openStartupModal() {
+        const m = $('startup-modal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        agPlay('ui_open_panel');
+      }
+      function closeStartupModal() {
+        const m = $('startup-modal');
+        if (!m) return;
+        m.classList.add('hidden');
+      }
+      (function wireStartupModal() {
+        const closeBtn = $('btn-startup-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => { closeStartupModal(); agPlay('ui_close_panel'); });
+        const randBtn = $('btn-gen-rand-seed');
+        if (randBtn) randBtn.addEventListener('click', () => {
+          const words = ['VELA','LYRA','CYGNUS','ORION','AETHER','DRACO','NYX','SOLIS','KESTREL','VESPER'];
+          $('gen-seed-input').value = words[Math.floor(Math.random() * words.length)] + '-' + (100 + Math.floor(Math.random() * 899));
+          agPlay('ui_click');
+        });
+        const sosBtn = $('btn-start-sos');
+        if (sosBtn) sosBtn.addEventListener('click', () => {
+          closeStartupModal();
+          if (state.galaxy && state.galaxy.mode === 'procedural') {
+            mutate('Open Sea of Souls', () => {
+              state = normalizeState(cloneDefault(), {});
+              currentScopeId = '';
+            });
+            buildGalaxyContoursAndCore();
+            buildDiffuseIsmHaze();
+            buildVolumetricArms();
+            fullRefresh();
+            buildStreaklines();
+          }
+          saveState();
+          agPlay('ui_confirm');
+          showToast('Sea of Souls (SWOLEQuest canonical baseline) loaded.');
+        });
+        const genBtn = $('btn-start-generate');
+        if (genBtn) genBtn.addEventListener('click', () => {
+          const seed = $('gen-seed-input').value;
+          const armsVal = $('gen-arms-select').value;
+          const density = $('gen-density-select').value;
+          closeStartupModal();
+          generateSpiralGalaxy(seed, { arms: armsVal === 'auto' ? 0 : Number(armsVal), density });
+        });
+        const loadBtn = $('btn-start-load');
+        if (loadBtn) loadBtn.addEventListener('click', () => {
+          closeStartupModal();
+          const inp = $('input-import-json');
+          if (inp) inp.click();
+        });
+        const chooserBtn = $('btn-galaxy-chooser');
+        if (chooserBtn) chooserBtn.addEventListener('click', () => {
+          const pop = $('tools-popover'); if (pop) pop.classList.add('hidden');
+          openStartupModal();
+        });
+        const fillBtn = $('btn-fill-detail');
+        if (fillBtn) fillBtn.addEventListener('click', () => {
+          const pop = $('tools-popover'); if (pop) pop.classList.add('hidden');
+          fillRandomDetail(8);
+        });
+      })();
+
+      if (isFirstVisitNoSave && URLQ.get('notour') !== '1') { openStartupModal(); }
       if (loadReport && loadReport.replacedLegacyDefault) { try { showToast('Loaded the new Sea of Souls galaxy. Your old saved atlas was the untouched default; a backup copy is kept on this device.'); } catch (e) { /* ignore */ } }
 
             window.__atlas = {
@@ -9207,7 +9907,8 @@ const HELP_DATA = {
         entityWorld: (id) => { const e = entById(id); if (!e) return null; const p = focusWorldPos(e, new THREE.Vector3()); return [p.x, p.y, p.z]; },
         selected: () => selectedEntityId,
         camera: (t, p, r, x, z) => { releaseFocus(true); goalTheta = t; goalPhi = p; goalRadius = r; camGoalTarget.set(x || 0, 0, z || 0); },
-        openScope, getScopeId: () => currentScopeId, getDirectChildren, getAncestors, placeholders: Placeholders
+        openScope, getScopeId: () => currentScopeId, getDirectChildren, getAncestors, placeholders: Placeholders,
+        generateSpiralGalaxy, fillRandomDetail, getGalaxyConfig, buildDiffuseIsmHaze, openStartupModal, closeStartupModal
       };
 
       let lastTime = performance.now();
