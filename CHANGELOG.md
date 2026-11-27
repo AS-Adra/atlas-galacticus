@@ -1,0 +1,181 @@
+# Changelog
+
+distribution changelog
+
+This file records user-visible changes to Atlas Galacticus, newest first. The project is in development and is not a finished product.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/).
+
+Current version: v0.6.7, published November 27, 2026 (America/Chicago).
+
+Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.6.7] — November 27, 2026 (America/Chicago)
+
+The last 0.6.x update. Camera controls, tappable aether rings, and a retune of the default plumes and eddies.
+
+### Added
+
+- Homeworld-style focus: the camera eases to a selected object and stays on it while you orbit or zoom. Middle-click or double-tap an object to focus it, or use the Focus button in the selection panel. Panning or choosing a camera preset (3D, TOP, or CORE) releases the lock. CORE still flies to the Well of Souls.
+- A Focus button that lights up amber while the lock is on, with a nearby tip that explains the camera. Action buttons in the selection panel are larger and easier to tap.
+- You can orbit below the galactic plane. The camera stops a few degrees short of straight up or straight down, so the view never flips.
+- Selected aether rings get a thin amber outline. When you are zoomed out, the smallest rings stay larger and brighter so they are easier to see and tap.
+
+### Changed
+
+- The mouse wheel and a pinch zoom toward the pointer (or the point between your fingers), not the centre of the screen.
+- Default heat plumes and eddy sizes were retuned to match the Sea of Souls catalogue. An existing save keeps its current nodes; Reset Atlas loads the new defaults.
+- Travel times on the default aether field shifted. Many Trade Wind routes are faster — for example, the Well of Souls to the Pale Shroud is about 29% shorter, and the Well to the Western Alpha Compression Plume is about 30% shorter. A few routes are slightly slower; the Well to the Ashen Cauldron is about 9% longer.
+
+### Fixed
+
+- A pinch or drag that starts on a name label now moves the map. A single tap on a label still selects the object; a double-tap focuses it.
+
+## [0.6.6] — November 26, 2026 (America/Chicago)
+
+The published Sea of Souls natural baseline, and the starting point for later 0.7 work.
+
+### Added
+
+- Six new object kinds: supermassive black hole, cluster, rift, hazard, satellite, and remnant.
+- Two new remnants, the Ashen Cauldron and the Pale Shroud, with no stellar voids. Only the Pyre of Vael has a void. The default atlas now has 48 natural landmarks.
+- Three more default heat plumes. The Rim Stream is now a full 360° belt around the galaxy — a little faster in the south than in the north — instead of a single point on the rim. There are 16 default flow nodes (six eddies, eight plumes, and two streams).
+
+### Changed
+
+- Saved coordinates use +Y as north (it was south). Existing saves are upgraded once when you open them. A save from this version opened in an older build would appear mirrored north–south.
+- Help covers the new object kinds, the Rim Stream belt, and the remnants.
+- Low quality mode is faster on older iPads.
+
+### Removed
+
+- The old single-point Rim Stream node. Its effect is now the baked 360° belt.
+
+## [0.6.5] — November 26, 2026 (America/Chicago)
+
+### Changed
+
+- The placeholder galaxy is replaced by the Sea of Souls natural baseline: a 125,000 light-year disk, a 44,000 light-year central bar, eight spiral arms with a vertical warp, and 46 factionless natural landmarks. Those include clusters, nebulae, star-forming nurseries, the Pyre of Vael, dark rifts, exotic hazards, and three satellite galaxies (Morvados, Salyrion, and Nirelis). There are no default routes or factions yet.
+- The aether field follows Sea of Souls circulation: the cold rim is the fast, stable highway, and the hot core is slow and turbulent.
+- The camera and edit range reach the satellite galaxies and high halo clusters.
+- If your browser already has a saved atlas, that save is kept until you choose Reset Atlas.
+
+## [0.6.4] — November 26, 2026 (America/Chicago)
+
+### Added
+
+- A sound-check mode at `?audiodebug=1`, with on-screen controls to confirm whether sound is running.
+
+### Changed
+
+- The mute control is a clear **Sound off** / **Sound on** button. Tapping **Music** also turns sound on, so music actually plays.
+- A one-time “Tap for sound” reminder appears if sound is still off after the first tap.
+- Sound unlock on iPad Safari is more reliable, including when the silent switch is on.
+
+### Fixed
+
+- Sound that did not play in Safari on a 2017 iPad.
+
+While sound is on, iPadOS may show the page in Now Playing or pause other music apps.
+
+## [0.6.3] — November 25, 2026 (America/Chicago)
+
+### Added
+
+- In-app procedural sound, with **Muted** and **Music** controls in the header. Sound starts muted, with music off, and unlocks on the first tap or click. Sound preferences stay on this device and are not included in an atlas export.
+
+## [0.6.2] — November 25, 2026 (America/Chicago)
+
+### Added
+
+- In-app Help: a Help button in the header opens a searchable drawer of topics, layer explainers, touch gestures, and a glossary. Contextual ? buttons open short tips. A five-step first-run tour starts once; add `?notour=1` to the URL to skip it. Help preferences stay on this device.
+
+### Changed
+
+- On narrower or touch layouts, opening Help closes the other drawers so only one panel is open at a time.
+
+## [0.6.1] — November 25, 2026 (America/Chicago)
+
+### Added
+
+- Four layer presets: Currents (the default aether weather chart), Astrolabe, Politics, and Handout.
+- A Tools overflow menu, clearer type, and an Orbits toggle in System view.
+
+### Changed
+
+- Fresh loads, and the first load after an older “all overlays on” save, use the Currents preset so the aether chart is readable. If you have already changed overlays on this device, those choices are kept.
+- The layout sits below the header, compass, and breadcrumbs, so panels no longer cover the header on iPad. On narrower or touch layouts, the Atlas drawer and Map Overlays open one at a time.
+- The UI uses system fonts. Low quality and touch modes drop the heavier backdrop blur.
+
+### Fixed
+
+- Galaxy layers, including the measure tool, no longer show through while a system is open.
+
+## [0.6] — November 25, 2026 (America/Chicago)
+
+### Added
+
+- Lit placeholder 3D models in System view: a textured glowing star, globes with atmosphere (and sometimes clouds or rings), a cratered moon, a small fighter, and a flying-fortress stand-in for stations and megastructures. A planet’s look comes from its subtype, and the same object always looks the same.
+
+### Changed
+
+- Lighting is used in System view only. The galaxy map is still unlit, as in v0.5.
+
+### Fixed
+
+- Placeholder models are freed correctly when you leave a system, so memory does not keep growing as you open and close systems.
+
+## [0.5] — November 25, 2026 (America/Chicago)
+
+The recorded date is when copies of this build were archived; an earlier first-build date, if any, was not kept separately.
+
+### Added
+
+- A nested object tree: objects can contain children (sectors and clusters, planets, moons, stations, cities and sites, ships and fleets, alongside stars, rogue planets, megastructures, and nebulae). Double-click or choose Open system to enter an object’s System / Detail view, and climb back up with a breadcrumb trail.
+- An optional 2D surface or site map can be attached to an object.
+
+System view in this version still used simple unlit shapes. Lit placeholder models arrived in v0.6. Older saves still load and upgrade.
+
+## [0.4] — date not recorded
+
+### Added
+
+- The aether current chart as the main map layer, read like a weather wind chart: arrows for heading and speed, colour for turbulence, and animated streaklines. The colour field can show speed, aether heat, or turbulence.
+- Stellar voids around visible stars. Trade Wind travel crosses a void on sublight thrusters.
+- Aether node types: jet stream, eddy, heat plume, and cold sink.
+- Volumetric spiral arms (layered glowing gas, dust lanes, and star-forming knots) and a nebula place type.
+- Quality settings: Low, Medium, and High (saved per device, not exported). Low is picked automatically on iPad and on weaker GPUs.
+- Touch controls: one finger orbits, a two-finger pinch zooms, a two-finger drag pans, and a tap selects. The header and drawers are compacted for tablet screens.
+
+### Changed
+
+- Aether physics: the colder the aether, the faster it flows. The cold Rim Stream is the fast, stable highway (currents average about 10,000c); the hot Boiling Core is slow and violent. Circulation is counter-clockwise in the TOP view.
+- Trade Wind travel time follows the current along the drawn route, with placeholder times that can be tuned (void crossing, and with / across / against the current). Turbulence slows the trip further.
+- Faction territory and the aether chart are drawn as stacked translucent layers.
+
+### Removed
+
+- The old 12 K / 300 K / 2,000 K “regions of space” model and its 300 K wall penalty. That temperature curve is now only a ship-design reference for how warm matter is, not a map of space.
+
+## [v2] — date not recorded
+
+The writer and GM tools. Later notes sometimes called this stage 0.3; there was no separate 0.3 release.
+
+### Added
+
+- Autosave in the browser, undo / redo, and named snapshots.
+- Lore fields on objects (notes, tags, and “appears in”), with search across names, lore, tags, and chapters.
+- Labels with collision avoidance, plus a bearing and grid scale.
+- PNG export and a chart-plate handout style.
+- Factions, a GM view versus a player view (secrets and GM-only notes), and an eras / timeline slider.
+- JSON export and import.
+
+Older prototype saves still load in later versions.
+
+## [Initial prototype] — date not recorded
+
+### Added
+
+- The first working 3D star map of the SWOLEQuest galaxy: a single-file Three.js scene with objects, routes, aether nodes, and overlays, with saves kept in the browser.
+
+Writer and GM tools (autosave, undo, GM / player view, eras, and chart plates) arrived in v2. The early aether layer still used the “regions of space” model later replaced in v0.4.
