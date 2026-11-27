@@ -6,9 +6,25 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.6.7, published November 27, 2026 (America/Chicago).
+Current version: v0.7, published November 27, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.7] — November 27, 2026 (America/Chicago)
+
+Seeded spiral-galaxy generation, Diffuse ISM / Galactic Cirrus haze, aether streams, and level soundscapes.
+
+### Added
+
+- Seeded spiral-galaxy generation: the same seed always gives the same galaxy. On first visit, and anytime from Tools → New / Switch Galaxy…, you can open the Sea of Souls, generate a new spiral galaxy, or load an existing one from JSON. Generated galaxies vary in arm count, bar, rotation, and warp.
+- Fill Random Detail, under Tools, adds placeholder objects that stay clearly marked until you edit them into canon. Landmarks created by generation are marked the same way.
+- A Diffuse ISM / Galactic Cirrus haze between the arms — dim baryonic dust and scattered starlight. Aether itself is invisible, so this is not an aether overlay. You can toggle the haze under Advanced; it hides in System view.
+- Animated 3D aether streams that hug the disk and flow around stellar voids, with sparkle on Medium and High quality only.
+- Level soundscapes: galaxy, system, and surface themes that crossfade as you navigate. Sound still starts muted, with music off.
+
+### Changed
+
+- The default Currents preset now uses streamlines as the main direction cue. Current arrows are off by default, but you can still turn them on under Advanced.
 
 ## [0.6.7] — November 27, 2026 (America/Chicago)
 
