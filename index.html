@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.6.6 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.6.7 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -17,7 +17,7 @@
 */
 (function (root) {
   'use strict';
-  var SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n  <symbol id=\"ag-icon-galaxy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 10.2C14.8 6.6 19.6 7.8 19.6 12C19.6 16.8 14.4 20.2 8.6 18.6\"/><path d=\"M12 13.8C9.2 17.4 4.4 16.2 4.4 12C4.4 7.2 9.6 3.8 15.4 5.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-star\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8Z\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-black-hole\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.4\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.8\" ry=\"3.2\" transform=\"rotate(-24 12 12)\"/><path d=\"M7.2 7.4A6.8 6.8 0 0 1 16.8 7.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-remnant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8L15.8 3M12 14.2L8.2 21\"/><path d=\"M9.6 9.5C5.2 8.2 4.2 13.8 8.8 14.8\"/><path d=\"M14.4 14.5C18.8 15.8 19.8 10.2 15.2 9.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nebula\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7.4 17.8C4.2 17.8 2.6 15.1 3.6 12.2C4.3 10.1 6.2 9.2 7.9 9.4C9.0 6.1 13.0 5.0 15.9 7.0C17.9 6.0 20.7 7.8 20.5 10.5C22.0 12.6 20.7 17.8 17.1 17.8Z\"/><circle cx=\"9.6\" cy=\"13.2\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.3\" cy=\"11.6\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.6\"/><path d=\"M5.6 9.2C9.2 11.2 14.8 11.2 18.4 9.2\"/><path d=\"M6.4 15.3C9.6 13.8 14.4 13.8 17.6 15.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-gas-giant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"5.5\"/><path d=\"M7.2 10.5H16.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10.2\" ry=\"3.0\" transform=\"rotate(-24 12 12)\"/>\n  </symbol>\n  <symbol id=\"ag-icon-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"11.5\" cy=\"12.5\" r=\"6.0\"/><circle cx=\"9.8\" cy=\"10.8\" r=\"1.4\"/><circle cx=\"13.6\" cy=\"14.3\" r=\"1.0\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.2 4.5A9.5 9.5 0 0 1 20.2 15.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rogue-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"14.5\" cy=\"12\" r=\"5.2\"/><path d=\"M14.5 8.8A3.2 3.2 0 0 0 14.5 15.2\"/><path d=\"M3 9H7.2M4 12H6.8M3 15H7.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-asteroid-belt\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 18.2Q11.5 9.5 20.5 6.0\" stroke-dasharray=\"2.5 2.5\"/><polygon points=\"6.5,14.5 9,13 10.2,15.5 8,17.2\"/><polygon points=\"12.2,9.2 14.8,8.5 15.6,11 13,11.8\"/><polygon points=\"17.2,5.6 19.6,5 20.2,7.4 17.8,8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-station\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"6.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 2.6V9.8M12 14.2V21.4M2.6 12H9.8M14.2 12H21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-city\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3 19.5Q12 16.5 21 19.5\"/><path d=\"M6 18.3V11.2L7.8 9.4V18.3\"/><path d=\"M10.2 17.6V6.8L12 4.5L13.8 6.8V17.6\"/><path d=\"M16.2 18.3V10.4L18 11.8V18.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-ship\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L19.2 19.2L12 15.6L4.8 19.2Z\"/><path d=\"M12 3.2V15.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-fleet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L15.4 10.8L12 9.4L8.6 10.8Z\"/><path d=\"M6.5 13.2L9.5 20.2L6.5 18.8L3.5 20.2Z\"/><path d=\"M17.5 13.2L20.5 20.2L17.5 18.8L14.5 20.2Z\"/>\n  </symbol>\n  <symbol id=\"ag-icon-megastructure\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,2.6 21.4,12 12,21.4 2.6,12\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"3.2\"/><polygon points=\"12,8.3 15.7,12 12,15.7 8.3,12\"/>\n  </symbol>\n  <symbol id=\"ag-icon-warp-gate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.4\"/><path d=\"M12 2.6V6.4M12 17.6V21.4M2.6 12H6.4M17.6 12H21.4\"/><path d=\"M10.4 9.4L13.2 12L10.4 14.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-wyrmway\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M4.2 17.8C6.6 11.2 10.4 11.2 12 13.2C13.6 15.2 17.4 15.2 19.8 8.6\"/><path d=\"M4.2 13.4C6.6 6.8 10.4 6.8 12 8.8C13.6 10.8 17.4 10.8 19.8 4.2\"/><circle cx=\"4.2\" cy=\"15.6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.8\" cy=\"6.4\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-currents\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 8.5C6.5 6.5 10.5 6.5 13.5 8.5C15.5 9.8 18 9.8 20.5 8.5\"/><path d=\"M3.5 12.5H19.5M16.5 9.8L19.8 12.5L16.5 15.2\"/><path d=\"M3.5 16.5C6.5 18.2 10.5 18.2 13.5 16.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-astrolabe\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.2\"/><circle cx=\"12\" cy=\"12\" r=\"4.0\"/><path d=\"M12 2.2V5.2M12 18.8V21.8M2.2 12H5.2M18.8 12H21.8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-politics\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,3 19.5,7.2 19.5,15.2 12,21 4.5,15.2 4.5,7.2\"/><path d=\"M9.5 11.5L12 9L14.5 11.5L12 14Z\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-handout\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M7.5 15.5C9.5 11 14.5 13 16.5 8.5\"/><circle cx=\"9.5\" cy=\"9.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nest-inside\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/><path d=\"M12 8.6V5.5M15.4 12H18.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-breadcrumb-up\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M9 14L4.5 9.5L9 5\"/><path d=\"M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H11\"/>\n  </symbol>\n  <symbol id=\"ag-icon-stellar-void\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8\" stroke-dasharray=\"3.2 2.4\"/><circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-aether-node\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3V6.5M12 17.5V21M3 12H6.5M17.5 12H21\"/><path d=\"M5.6 5.6L8.2 8.2M15.8 15.8L18.4 18.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-smbh\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 1.8V4.4M12 19.6V22.2M1.8 12H4.4M19.6 12H22.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"7.2\" cy=\"7.6\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"5.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.4\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.6\" cy=\"12.2\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"6\" cy=\"16.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.4\" cy=\"18\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.6\" cy=\"18.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-globular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.2\" cy=\"9.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9.8\" cy=\"14.8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"14.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"7.4\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rift\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M2.8 11.6C7 10.8 9.4 5.8 13.4 6.8C16.6 7.6 18.6 5.6 21.2 4.6\"/><path d=\"M2.8 19.4C7 18.6 9.4 13.6 13.4 14.6C16.6 15.4 18.6 13.4 21.2 12.4\"/><path d=\"M8.2 12.4L9.4 16.6M13 9.6L14.2 13.4M17.6 8.2L18.8 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L21.8 20.2H2.2Z\"/><path d=\"M12 9.6V14.2\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-magnetar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8C6 3.6 2.8 7.6 2.8 12S6 20.4 12 14.2\"/><path d=\"M12 9.8C18 3.6 21.2 7.6 21.2 12S18 20.4 12 14.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-microquasar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"6.2\" ry=\"1.9\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.8 9.8L8.4 2.6M13.2 9.8L15.6 2.6M10.8 14.2L8.4 21.4M13.2 14.2L15.6 21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-pulsar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"rotate(-28 12 12)\"><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 10.8L21.8 6M13.6 13.2L21.8 18M10.4 10.8L2.2 6M10.4 13.2L2.2 18\"/></g><path d=\"M16.4 20.6A9.4 9.4 0 0 0 20.6 16.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9.2\" stroke-dasharray=\"2.4 2.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"6.7\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-ce\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"10\" cy=\"11\" r=\"4.4\"/><circle cx=\"10\" cy=\"11\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 14.4C16.2 18 19.6 19 22 17.4\"/><path d=\"M14.4 12C17.4 13.2 20 13 22 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-irregular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"4.2\" transform=\"rotate(-24 12 12)\"/><circle cx=\"7.4\" cy=\"14.6\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.8\" cy=\"9.4\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-dsph\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"0.01 3.7\"/><circle cx=\"9.4\" cy=\"10.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"13.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.2\" cy=\"9.2\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n</svg>";
+  var SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n  <symbol id=\"ag-icon-galaxy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 10.2C14.8 6.6 19.6 7.8 19.6 12C19.6 16.8 14.4 20.2 8.6 18.6\"/><path d=\"M12 13.8C9.2 17.4 4.4 16.2 4.4 12C4.4 7.2 9.6 3.8 15.4 5.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-star\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8Z\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-black-hole\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.4\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.8\" ry=\"3.2\" transform=\"rotate(-24 12 12)\"/><path d=\"M7.2 7.4A6.8 6.8 0 0 1 16.8 7.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-remnant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8L15.8 3M12 14.2L8.2 21\"/><path d=\"M9.6 9.5C5.2 8.2 4.2 13.8 8.8 14.8\"/><path d=\"M14.4 14.5C18.8 15.8 19.8 10.2 15.2 9.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nebula\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7.4 17.8C4.2 17.8 2.6 15.1 3.6 12.2C4.3 10.1 6.2 9.2 7.9 9.4C9.0 6.1 13.0 5.0 15.9 7.0C17.9 6.0 20.7 7.8 20.5 10.5C22.0 12.6 20.7 17.8 17.1 17.8Z\"/><circle cx=\"9.6\" cy=\"13.2\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.3\" cy=\"11.6\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.6\"/><path d=\"M5.6 9.2C9.2 11.2 14.8 11.2 18.4 9.2\"/><path d=\"M6.4 15.3C9.6 13.8 14.4 13.8 17.6 15.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-gas-giant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"5.5\"/><path d=\"M7.2 10.5H16.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10.2\" ry=\"3.0\" transform=\"rotate(-24 12 12)\"/>\n  </symbol>\n  <symbol id=\"ag-icon-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"11.5\" cy=\"12.5\" r=\"6.0\"/><circle cx=\"9.8\" cy=\"10.8\" r=\"1.4\"/><circle cx=\"13.6\" cy=\"14.3\" r=\"1.0\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.2 4.5A9.5 9.5 0 0 1 20.2 15.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rogue-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"14.5\" cy=\"12\" r=\"5.2\"/><path d=\"M14.5 8.8A3.2 3.2 0 0 0 14.5 15.2\"/><path d=\"M3 9H7.2M4 12H6.8M3 15H7.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-asteroid-belt\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 18.2Q11.5 9.5 20.5 6.0\" stroke-dasharray=\"2.5 2.5\"/><polygon points=\"6.5,14.5 9,13 10.2,15.5 8,17.2\"/><polygon points=\"12.2,9.2 14.8,8.5 15.6,11 13,11.8\"/><polygon points=\"17.2,5.6 19.6,5 20.2,7.4 17.8,8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-station\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"6.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 2.6V9.8M12 14.2V21.4M2.6 12H9.8M14.2 12H21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-city\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3 19.5Q12 16.5 21 19.5\"/><path d=\"M6 18.3V11.2L7.8 9.4V18.3\"/><path d=\"M10.2 17.6V6.8L12 4.5L13.8 6.8V17.6\"/><path d=\"M16.2 18.3V10.4L18 11.8V18.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-ship\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L19.2 19.2L12 15.6L4.8 19.2Z\"/><path d=\"M12 3.2V15.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-fleet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L15.4 10.8L12 9.4L8.6 10.8Z\"/><path d=\"M6.5 13.2L9.5 20.2L6.5 18.8L3.5 20.2Z\"/><path d=\"M17.5 13.2L20.5 20.2L17.5 18.8L14.5 20.2Z\"/>\n  </symbol>\n  <symbol id=\"ag-icon-megastructure\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,2.6 21.4,12 12,21.4 2.6,12\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"3.2\"/><polygon points=\"12,8.3 15.7,12 12,15.7 8.3,12\"/>\n  </symbol>\n  <symbol id=\"ag-icon-warp-gate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.4\"/><path d=\"M12 2.6V6.4M12 17.6V21.4M2.6 12H6.4M17.6 12H21.4\"/><path d=\"M10.4 9.4L13.2 12L10.4 14.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-wyrmway\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M4.2 17.8C6.6 11.2 10.4 11.2 12 13.2C13.6 15.2 17.4 15.2 19.8 8.6\"/><path d=\"M4.2 13.4C6.6 6.8 10.4 6.8 12 8.8C13.6 10.8 17.4 10.8 19.8 4.2\"/><circle cx=\"4.2\" cy=\"15.6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.8\" cy=\"6.4\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-currents\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 8.5C6.5 6.5 10.5 6.5 13.5 8.5C15.5 9.8 18 9.8 20.5 8.5\"/><path d=\"M3.5 12.5H19.5M16.5 9.8L19.8 12.5L16.5 15.2\"/><path d=\"M3.5 16.5C6.5 18.2 10.5 18.2 13.5 16.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-astrolabe\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.2\"/><circle cx=\"12\" cy=\"12\" r=\"4.0\"/><path d=\"M12 2.2V5.2M12 18.8V21.8M2.2 12H5.2M18.8 12H21.8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-politics\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,3 19.5,7.2 19.5,15.2 12,21 4.5,15.2 4.5,7.2\"/><path d=\"M9.5 11.5L12 9L14.5 11.5L12 14Z\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-handout\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M7.5 15.5C9.5 11 14.5 13 16.5 8.5\"/><circle cx=\"9.5\" cy=\"9.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nest-inside\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/><path d=\"M12 8.6V5.5M15.4 12H18.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-breadcrumb-up\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M9 14L4.5 9.5L9 5\"/><path d=\"M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H11\"/>\n  </symbol>\n  <symbol id=\"ag-icon-stellar-void\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8\" stroke-dasharray=\"3.2 2.4\"/><circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-aether-node\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3V6.5M12 17.5V21M3 12H6.5M17.5 12H21\"/><path d=\"M5.6 5.6L8.2 8.2M15.8 15.8L18.4 18.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-smbh\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 1.8V4.4M12 19.6V22.2M1.8 12H4.4M19.6 12H22.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"7.2\" cy=\"7.6\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"5.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.4\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.6\" cy=\"12.2\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"6\" cy=\"16.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.4\" cy=\"18\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.6\" cy=\"18.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-globular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.2\" cy=\"9.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9.8\" cy=\"14.8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"14.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"7.4\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rift\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M2.8 11.6C7 10.8 9.4 5.8 13.4 6.8C16.6 7.6 18.6 5.6 21.2 4.6\"/><path d=\"M2.8 19.4C7 18.6 9.4 13.6 13.4 14.6C16.6 15.4 18.6 13.4 21.2 12.4\"/><path d=\"M8.2 12.4L9.4 16.6M13 9.6L14.2 13.4M17.6 8.2L18.8 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L21.8 20.2H2.2Z\"/><path d=\"M12 9.6V14.2\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-magnetar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8C6 3.6 2.8 7.6 2.8 12S6 20.4 12 14.2\"/><path d=\"M12 9.8C18 3.6 21.2 7.6 21.2 12S18 20.4 12 14.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-microquasar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"6.2\" ry=\"1.9\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.8 9.8L8.4 2.6M13.2 9.8L15.6 2.6M10.8 14.2L8.4 21.4M13.2 14.2L15.6 21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-pulsar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"rotate(-28 12 12)\"><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 10.8L21.8 6M13.6 13.2L21.8 18M10.4 10.8L2.2 6M10.4 13.2L2.2 18\"/></g><path d=\"M16.4 20.6A9.4 9.4 0 0 0 20.6 16.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9.2\" stroke-dasharray=\"2.4 2.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"6.7\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-ce\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"10\" cy=\"11\" r=\"4.4\"/><circle cx=\"10\" cy=\"11\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 14.4C16.2 18 19.6 19 22 17.4\"/><path d=\"M14.4 12C17.4 13.2 20 13 22 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-irregular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"4.2\" transform=\"rotate(-24 12 12)\"/><circle cx=\"7.4\" cy=\"14.6\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.8\" cy=\"9.4\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-dsph\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"0.01 3.7\"/><circle cx=\"9.4\" cy=\"10.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"13.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.2\" cy=\"9.2\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-focus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n      <circle cx=\"12\" cy=\"12\" r=\"7.2\"/>\n      <circle cx=\"12\" cy=\"12\" r=\"1.55\" fill=\"currentColor\" stroke=\"none\"/>\n      <path d=\"M12 3.2V6.6M12 17.4V20.8M3.2 12H6.6M17.4 12H20.8\"/>\n    </symbol>\n</svg>";
 
   var NAMES = [];
   SPRITE.replace(/id="ag-icon-([^"]+)"/g, function (_, n) { NAMES.push(n); return _; });
@@ -319,6 +319,7 @@
       overflow: hidden;
     }
     .entity-label {
+      touch-action: none;   /* v0.6.7: a touch on a name label must pinch / orbit, not scroll the page */
       position: absolute;
       transform: translate(-50%, -100%);
       margin-top: -12px;
@@ -684,6 +685,84 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
 .ag-kind-sw{display:inline-block;width:14px;height:14px;flex:none}
 .ag-kind-sw svg{width:14px;height:14px;display:block}
   </style>
+  <style id="ag-node-ring-css">[data-anode].is-node-selected { border-color: #fbbf24 !important; box-shadow: 0 0 0 1px rgba(251,191,36,0.7); }</style>
+  <style id="ag-action-row-css">#inspector-form .ag-action-row { min-height: 44px; } #inspector-form .ag-action-row .ag-btn, #inspector-form .ag-action-row button { min-height: 44px; box-sizing: border-box; }</style>
+  <style id="ag-focus-btn-css">
+/* ===== PASTE-IN START: Focus button CSS (v0.6.7). Relies on tokens.css + components.css. No blur. ===== */
+.ag-btn-focus {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  gap: 8px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.ag-btn-focus__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+.ag-btn-focus:hover,
+.ag-btn-focus.is-hover {
+  background: rgba(245, 158, 11, 0.30);
+  color: #fef3c7;
+  border-color: var(--ag-select-border);
+}
+.ag-btn-focus:active,
+.ag-btn-focus.is-active {
+  background: var(--ag-select);
+  border-color: var(--ag-select-bright);
+  color: #03050a;
+  transform: translateY(1px);
+}
+.ag-btn-focus:focus-visible,
+.ag-btn-focus.is-focus-visible {
+  outline: 2px solid var(--ag-select-bright);
+  outline-offset: 1px;
+}
+.ag-btn-focus:disabled,
+.ag-btn-focus[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: var(--ag-select-bg);
+  color: var(--ag-select-text);
+  transform: none;
+}
+.ag-btn-focus:disabled:hover,
+.ag-btn-focus[aria-disabled="true"]:hover,
+.ag-btn-focus:disabled.is-hover,
+.ag-btn-focus[aria-disabled="true"].is-hover {
+  background: var(--ag-select-bg);
+  color: var(--ag-select-text);
+}
+
+.ag-btn-focus.is-focus-locked,
+.ag-btn-focus[aria-pressed="true"] {
+  background: var(--ag-select);
+  border-color: var(--ag-select-bright);
+  color: #03050a;
+  transform: none;
+}
+.ag-btn-focus.is-focus-locked:hover,
+.ag-btn-focus.is-focus-locked.is-hover,
+.ag-btn-focus[aria-pressed="true"]:hover {
+  background: var(--ag-select-bright);
+  color: #03050a;
+}
+.ag-focus-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.touch-ui .ag-btn-focus,
+body.quality-low .ag-btn-focus {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+</style>
 </head>
 <body>
   <!-- 3D WebGL Canvas -->
@@ -725,7 +804,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.6.6</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.6.7</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -950,14 +1029,14 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
         <button id="btn-inspector-add" class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-medium hover:bg-amber-500/30">Create New Entity</button>
       </div>
       <form id="inspector-form" class="hidden space-y-3 text-xs" autocomplete="off">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-y-2">
           <div class="flex items-center gap-1.5">
             <span id="inspector-badge" class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40">STAR</span>
             <span id="edit-status" class="text-[10px] font-mono-tech text-emerald-300/80">Autosaves as you type</span>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="ag-action-row flex flex-wrap items-center gap-1 w-full">
             <button type="button" id="btn-open-interior" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[11px] flex items-center gap-1" title="Open 3D System / Interior View for this object"><i data-lucide="folder-open" class="w-3 h-3"></i><span id="btn-open-interior-lbl">Open</span></button>
-            <button type="button" id="btn-focus-entity" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] flex items-center gap-1"><i data-lucide="locate-fixed" class="w-3 h-3"></i>Focus</button>
+            <div class="ag-focus-row"><button type="button" id="btn-focus-entity" class="ag-btn ag-btn-primary ag-btn-focus" aria-label="Focus camera on the selected object" title="Focus (middle-click / double-tap)" aria-pressed="false" aria-disabled="true" disabled><svg class="ag-btn-focus__icon" aria-hidden="true"><use href="#ag-icon-focus"></use></svg>Focus</button><button type="button" class="ag-help-btn is-unseen" data-help-tip="focus-camera" aria-label="Help: Focus" aria-expanded="false" aria-controls="help-popover" title="What Focus does"><span class="ag-help-glyph">?</span></button></div>
             <button type="button" id="btn-delete-entity" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[11px] flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i>Delete</button>
           </div>
         </div>
@@ -1301,7 +1380,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.6.6 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.6.7 • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -2286,7 +2365,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": 21632,
       "y": 11502,
-      "radius": 9500,
+      "radius": 8300,
       "heat": 0.14,
       "flow": -1100,
       "dir": 0,
@@ -2298,7 +2377,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": -24432,
       "y": -8893,
-      "radius": 9500,
+      "radius": 8300,
       "heat": 0.14,
       "flow": -1050,
       "dir": 0,
@@ -2310,7 +2389,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": 22500,
       "y": -38971,
-      "radius": 12000,
+      "radius": 10000,
       "heat": 0.14,
       "flow": 1450,
       "dir": 0,
@@ -2322,7 +2401,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": -46818,
       "y": -42155,
-      "radius": 13500,
+      "radius": 11400,
       "heat": 0.14,
       "flow": -1750,
       "dir": 0,
@@ -2334,7 +2413,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": 83439,
       "y": -44365,
-      "radius": 16500,
+      "radius": 14300,
       "heat": 0.14,
       "flow": -2400,
       "dir": 0,
@@ -2346,7 +2425,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "eddy",
       "x": -76368,
       "y": 76368,
-      "radius": 17500,
+      "radius": 15500,
       "heat": 0.14,
       "flow": 2200,
       "dir": 0,
@@ -2358,11 +2437,11 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "thermal",
       "x": 24900,
       "y": -2200,
-      "radius": 14000,
-      "heat": 0.42,
-      "flow": 1200,
+      "radius": 15000,
+      "heat": 0.5,
+      "flow": 1350,
       "dir": 0,
-      "turbulence": 0.6
+      "turbulence": 0.48
     },
     {
       "id": "sos-plume-sf02",
@@ -2370,11 +2449,11 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "thermal",
       "x": -24600,
       "y": 6600,
-      "radius": 14000,
-      "heat": 0.4,
-      "flow": 1150,
+      "radius": 15000,
+      "heat": 0.48,
+      "flow": 1300,
       "dir": 0,
-      "turbulence": 0.58
+      "turbulence": 0.46
     },
     {
       "id": "sos-plume-sf03",
@@ -2394,11 +2473,11 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "kind": "thermal",
       "x": 9800,
       "y": -36700,
-      "radius": 15000,
-      "heat": 0.36,
+      "radius": 13000,
+      "heat": 0.38,
       "flow": 900,
       "dir": 0,
-      "turbulence": 0.48
+      "turbulence": 0.36
     },
     {
       "id": "sos-plume-sf05",
@@ -2434,7 +2513,7 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "heat": 0.44,
       "flow": 1150,
       "dir": 0,
-      "turbulence": 0.56
+      "turbulence": 0.44
     },
     {
       "id": "sos-plume-sf08",
@@ -2443,10 +2522,10 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
       "x": -51100,
       "y": 109700,
       "radius": 16000,
-      "heat": 0.34,
+      "heat": 0.3,
       "flow": 820,
       "dir": 0,
-      "turbulence": 0.45
+      "turbulence": 0.34
     },
     {
       "id": "sos-as02",
@@ -2916,7 +2995,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.6.6';
+      const APP_VERSION = '0.6.7';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -3081,7 +3160,43 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       let goalPhi = camPhi;
       let goalRadius = camRadius;
 
+      // =====================================================================================================
+      // v0.6.7 CAMERA HINTS -- FINAL strings (Art Director, focus-button.md). Keep all camera hint / toast copy in THIS ONE BLOCK.
+      // focusButtonTitle must equal the title="" on #btn-focus-entity. The toasts are shown a few times per page load, then stay quiet.
+      // =====================================================================================================
+      const CAMERA_HINTS = {
+        focusButtonTitle: 'Focus (middle-click / double-tap)',
+        focusToast: 'Focused. Pan to release.',
+        releaseToast: 'Focus released.'
+      };
+      // =====================================================================================================
+
+      // v0.6.7 polar limits: 3 deg .. 177 deg for user orbiting (the camera may go below the ecliptic, never flips);
+      // presets such as Top may sit at TOP_PHI (just above 0). The hard guard keeps lookAt() away from the pole.
+      const POLAR_MIN = 3 * Math.PI / 180, POLAR_MAX = Math.PI - 3 * Math.PI / 180, TOP_PHI = 0.0008;
+      const CAM_MIN_R = 12, CAM_MAX_R = 290;
+      // v0.6.7 focus lock: { id, ease, t0, dur, from } while the orbit target is locked onto an object.
+      let focusLock = null;
+      const _focusPos = new THREE.Vector3();
+      function focusWorldPos(ent, out) {
+        if (currentScopeId) { const wp = childToSystemWorld(ent, scopeMeta(currentScopeId)); return out.copy(wp); }
+        return out.copy(entityToWorld(ent));
+      }
+      function tickFocusLock() {
+        const ent = entById(focusLock.id);
+        if (!ent || (ent.parentId || '') !== currentScopeId || !isEntityShown(ent)) { releaseFocus(); return; }   // gone, hidden, or the scope changed away from it
+        focusWorldPos(ent, _focusPos);
+        if (focusLock.ease) {
+          const u = Math.min(1, (performance.now() - focusLock.t0) / focusLock.dur), e = u * u * (3 - 2 * u);   // smoothstep
+          camGoalTarget.lerpVectors(focusLock.from, _focusPos, e);
+          camTarget.copy(camGoalTarget);
+          if (u >= 1) focusLock.ease = false;
+        } else { camGoalTarget.copy(_focusPos); camTarget.copy(_focusPos); }   // locked: follows the object if it moves
+      }
+
       function updateCameraTransform(instant) {
+        if (focusLock) tickFocusLock();
+        goalPhi = Math.max(TOP_PHI, Math.min(Math.PI - TOP_PHI, goalPhi));
         const damp = instant ? 1.0 : 0.12;
         camTheta += (goalTheta - camTheta) * damp;
         camPhi += (goalPhi - camPhi) * damp;
@@ -3914,43 +4029,201 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       // ----- Aether node glyphs (ring + what the node does to the flow) -----
       const NODE_COLORS = { cold: 0x38bdf8, stream: 0x34d399, eddy: 0xf43f5e, thermal: 0xf59e0b };
-      let nodeMarkerGroup = null;
+      // v0.6.7 aether node glyphs: every ring is ONE batched screen-space mesh. WebGL1 / iOS ignore LineBasicMaterial.linewidth, so each ring is a
+      // thin quad strip whose vertex shader offsets the ring outline in SCREEN pixels: the stroke is 1.5 px (2 px on touch / Low) at any zoom and
+      // any pixel ratio. A ring whose on-screen radius falls under 10 px is drawn as a 10 px marker (a dot plus a short dashed ring) so it never
+      // disappears; zoom in and it shows its true radius. The flow glyphs (swirl ticks, plume spokes, jet arrows) are ONE batched LineSegments.
+      // The hit area is separate from the drawn ring (see pickNodeAt): a band around the ring, not the whole disc.
+      const RING_SEGS = 32, RING_MIN_PX = 14, RING_DOT_PX = 4, RING_ALPHA = 0.55, RING_ALPHA_SEL = 0.9, RING_ALPHA_SMALL = 0.8;
+      const RING_HIT_PAD_PX = 8, RING_HIT_MIN_PX = 22, RING_HIT_MIN_TOUCH_PX = 28, LANDMARK_PRIORITY_PX = 22;
+      let nodeMarkerGroup = null, nodeRingMat = null, nodeRingList = [], selectedNodeId = null;
+      const RING_VERT = [
+        'uniform vec2 uRes; uniform float uHalfW; uniform float uMinR; uniform float uDotR; uniform float uSel; uniform float uA; uniform float uASel; uniform float uASmall; uniform float uSelPad; uniform float uHalo;',
+        'attribute vec4 aA; attribute vec2 aC; attribute vec3 color;',   // aA = (angle | dot x, ring radius, side | dot y, kind); aC = (ring index, dash count)
+        'varying vec3 vCol; varying float vAlpha; varying float vDash; varying float vDist; varying float vHw; varying float vHalo;',
+        'vec2 px(vec4 c) { return (c.xy / c.w) * 0.5 * uRes; }',
+        'void main() {',
+        '  mat4 M = projectionMatrix * modelViewMatrix;',
+        '  vec4 c0 = M * vec4(position, 1.0);',
+        '  bool isSel = abs(aC.x - uSel) < 0.5; vCol = color; vDash = -1.0; vDist = 0.0; vHw = uHalfW; vHalo = 0.0;',
+        '  if (c0.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }',
+        '  vec2 p0 = px(c0);',
+        '  vec4 cx = M * vec4(position + vec3(aA.y, 0.0, 0.0), 1.0); vec4 cz = M * vec4(position + vec3(0.0, 0.0, aA.y), 1.0);',
+        '  float rRef = (cx.w > 0.0 && cz.w > 0.0) ? max(length(px(cx) - p0), length(px(cz) - p0)) : 1e5;',
+        '  bool small = rRef < uMinR; vAlpha = isSel ? uASel : (small ? uASmall : uA);',
+        '  vec2 pos; vec4 dz = c0;',
+        '  if (aA.w > 0.5) {',
+        '    if (!small) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }',   // the centre dot only exists in the minimum-marker state
+        '    pos = p0 + vec2(aA.x, aA.z) * uDotR;',
+        '  } else {',
+        '    vec2 dir = vec2(cos(aA.x), sin(aA.x)); float L = uMinR;',
+        '    if (!small) {',
+        '      vec4 c1 = M * vec4(position + vec3(cos(aA.x) * aA.y, 0.0, sin(aA.x) * aA.y), 1.0);',
+        '      if (c1.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }',
+        '      vec2 d = px(c1) - p0; L = max(length(d), 1e-4); dir = d / L; dz = c1;',
+        '    }',
+        '    float hw = uHalfW + (isSel ? uSelPad : 0.0); float halo = isSel ? uHalo : 0.0; float ext = aA.z > 0.0 ? (hw + halo) : hw;',
+        '    pos = p0 + dir * (L + aA.z * ext); vDist = aA.z * ext; vHw = hw; vHalo = halo;',
+        '    vDash = aA.x / 6.2831853 * aC.y;',
+        '  }',
+        '  vec2 ndc = pos / (0.5 * uRes);',
+        '  gl_Position = vec4(ndc * dz.w, dz.z, dz.w);',
+        '}'
+      ].join('\n');
+      const RING_FRAG = [
+        'varying vec3 vCol; varying float vAlpha; varying float vDash; varying float vDist; varying float vHw; varying float vHalo;',
+        'void main() {',
+        '  bool isHalo = vHalo > 0.0 && vDist > vHw;',
+        '  if (!isHalo && vDash >= 0.0 && fract(vDash) > 0.59) discard;',
+        '  if (isHalo) gl_FragColor = vec4(0.961, 0.620, 0.043, 0.7);',   // 1 px #f59e0b outer halo on the selected ring only
+        '  else gl_FragColor = vec4(vCol, vAlpha);',
+        '}'
+      ].join('\n');
+      function nodeRingRadiusWorld(node) { return Math.max(2, (node.radius || 8000) / UNIT_LY) * 0.55; }   // drawn ring radius (unchanged since v0.6.6)
       function rebuildNodeMarkers() {
         if (nodeMarkerGroup) { clearGroup(nodeMarkerGroup); layers.heatmap.remove(nodeMarkerGroup); }
         nodeMarkerGroup = new THREE.Group();
         layers.heatmap.add(nodeMarkerGroup);
-        state.aetherNodes.forEach(node => {
-          const rad = Math.max(2, (node.radius || 8000) / UNIT_LY) * 0.55;
-          const cx = node.x / UNIT_LY, cz = -node.y / UNIT_LY, y = 0.16;   // v0.6.6: +y north
-          const color = NODE_COLORS[node.kind] || 0xf59e0b;
-          const pts = [];
-          for (let s = 0; s <= 48; s++) { const a = (s / 48) * Math.PI * 2; pts.push(new THREE.Vector3(cx + Math.cos(a) * rad, y, cz + Math.sin(a) * rad)); }
-          const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-            new THREE.LineDashedMaterial({ color, dashSize: 1.0, gapSize: 0.7, transparent: true, opacity: 0.55 }));
-          line.computeLineDistances();
-          nodeMarkerGroup.add(line);
+        nodeRingList = [];
+        if (selectedNodeId && !state.aetherNodes.some(n => n.id === selectedNodeId)) selectedNodeId = null;
+        const pos = [], aA = [], aC = [], col = [], idx = [], gpos = [], gcol = [];
+        const y = 0.16;
+        state.aetherNodes.forEach((node, ni) => {
+          const rad = nodeRingRadiusWorld(node);
+          const cx = node.x / UNIT_LY, cz = -node.y / UNIT_LY;   // v0.6.6: +y north
+          const color = new THREE.Color(NODE_COLORS[node.kind] || 0xf59e0b);
+          nodeRingList.push({ id: node.id, node, cx, cz, y, rad });
+          const nDash = Math.max(10, Math.min(28, Math.round(2 * Math.PI * rad / 1.7)));
+          const base = pos.length / 3;
+          const V = (ang, side, kind) => { pos.push(cx, y, cz); aA.push(ang, rad, side, kind); aC.push(ni, nDash); col.push(color.r, color.g, color.b); };
+          for (let s = 0; s <= RING_SEGS; s++) { const ang = (s / RING_SEGS) * Math.PI * 2; V(ang, -1, 0); V(ang, 1, 0); }
+          for (let s = 0; s < RING_SEGS; s++) { const q = base + s * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+          const db = pos.length / 3;
+          V(-1, -1, 1); V(1, -1, 1); V(1, 1, 1); V(-1, 1, 1);   // centre dot: (x, y) offsets are carried in (angle, side)
+          aA[(db + 0) * 4 + 2] = -1; aA[(db + 1) * 4 + 2] = -1; aA[(db + 2) * 4 + 2] = 1; aA[(db + 3) * 4 + 2] = 1;
+          idx.push(db, db + 1, db + 2, db, db + 2, db + 3);
+          // flow glyph (batched)
+          const P = (x, z) => [x, y, z];
           const seg = [];
-          const P = (x, z) => new THREE.Vector3(x, y, z);
+          const S2 = (p, q) => { seg.push(p, q); };
           if (node.kind === 'stream') {
             const b = bearingVec(node.dir || 0), L = rad * 0.9;
             const tip = P(cx + b.x * L, cz + b.y * L);
-            seg.push(P(cx - b.x * L, cz - b.y * L), tip);
+            S2(P(cx - b.x * L, cz - b.y * L), tip);
             [0.5, -0.5].forEach(a => { const c = Math.cos(Math.PI - a), s = Math.sin(Math.PI - a);
-              seg.push(tip, P(tip.x + (b.x * c - b.y * s) * rad * 0.3, tip.z + (b.x * s + b.y * c) * rad * 0.3)); });
+              S2(tip, P(tip[0] + (b.x * c - b.y * s) * rad * 0.3, tip[2] + (b.x * s + b.y * c) * rad * 0.3)); });
           } else {
             for (let i = 0; i < 6; i++) {
               const a = i / 6 * Math.PI * 2, ux = Math.cos(a), uz = Math.sin(a);
               if (node.kind === 'eddy') {
                 const p = P(cx + ux * rad, cz + uz * rad), sgn = (node.flow || 0) >= 0 ? 1 : -1;
-                seg.push(p, P(p.x - uz * rad * 0.25 * sgn, p.z + ux * rad * 0.25 * sgn));
+                S2(p, P(p[0] - uz * rad * 0.25 * sgn, p[2] + ux * rad * 0.25 * sgn));
               } else {
                 const out = node.kind === 'thermal';
-                seg.push(P(cx + ux * rad * (out ? 0.55 : 0.95), cz + uz * rad * (out ? 0.55 : 0.95)), P(cx + ux * rad * (out ? 0.95 : 0.6), cz + uz * rad * (out ? 0.95 : 0.6)));
+                S2(P(cx + ux * rad * (out ? 0.55 : 0.95), cz + uz * rad * (out ? 0.55 : 0.95)), P(cx + ux * rad * (out ? 0.95 : 0.6), cz + uz * rad * (out ? 0.95 : 0.6)));
               }
             }
           }
-          nodeMarkerGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.75 })));
+          seg.forEach(p => { gpos.push(p[0], p[1], p[2]); gcol.push(color.r, color.g, color.b); });
         });
+        if (nodeRingList.length) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+          g.setAttribute('aA', new THREE.Float32BufferAttribute(aA, 4));
+          g.setAttribute('aC', new THREE.Float32BufferAttribute(aC, 2));
+          g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+          g.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1));
+          nodeRingMat = new THREE.ShaderMaterial({
+            vertexShader: RING_VERT, fragmentShader: RING_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+            uniforms: { uRes: { value: new THREE.Vector2(1024, 768) }, uHalfW: { value: 1 }, uMinR: { value: RING_MIN_PX }, uDotR: { value: RING_DOT_PX }, uSel: { value: -1 }, uA: { value: RING_ALPHA }, uASel: { value: RING_ALPHA_SEL }, uASmall: { value: RING_ALPHA_SMALL }, uSelPad: { value: 0 }, uHalo: { value: 0 } }
+          });
+          const mesh = new THREE.Mesh(g, nodeRingMat); mesh.frustumCulled = false; mesh.name = 'node-rings';
+          nodeMarkerGroup.add(mesh);
+          const lg = new THREE.BufferGeometry();
+          lg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
+          lg.setAttribute('color', new THREE.Float32BufferAttribute(gcol, 3));
+          const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75 })); lines.frustumCulled = false; lines.name = 'node-glyphs';
+          nodeMarkerGroup.add(lines);
+          ringUniformsTick(); syncNodeSelection();
+        } else nodeRingMat = null;
+      }
+      const _ringV = new THREE.Vector3(), _ringC = new THREE.Vector3();
+      function ringProj(x, y, z, out) {   // CSS px on the canvas; false when behind the camera
+        _ringC.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+        if (_ringC.z > -camera.near) return false;
+        _ringV.set(x, y, z).project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        out.x = r.left + (_ringV.x * 0.5 + 0.5) * r.width; out.y = r.top + (-_ringV.y * 0.5 + 0.5) * r.height;
+        return true;
+      }
+      function ringUniformsTick() {
+        if (!nodeRingMat) return;
+        const u = nodeRingMat.uniforms, dpr = renderer.getPixelRatio();
+        renderer.getDrawingBufferSize(u.uRes.value);
+        const thick = (document.body.classList.contains('touch-ui') || qualityLevel() === 'low') ? 2 : 1.5;   // CSS px; same at any resolution
+        u.uHalfW.value = thick * dpr * 0.5; u.uMinR.value = RING_MIN_PX * dpr; u.uDotR.value = RING_DOT_PX * dpr; u.uSelPad.value = 0.25 * dpr; u.uHalo.value = 1.0 * dpr;   // selected: +0.5 px stroke and a 1 CSS px amber halo
+      }
+      function syncNodeSelection() {
+        if (nodeRingMat) nodeRingMat.uniforms.uSel.value = selectedNodeId ? state.aetherNodes.findIndex(n => n.id === selectedNodeId) : -1;
+        document.querySelectorAll('#aether-nodes-list [data-anode]').forEach(c => c.classList.toggle('is-node-selected', c.dataset.anode === selectedNodeId));
+      }
+      function selectAetherNodeOnMap(id) {
+        selectedNodeId = id;
+        syncNodeSelection();
+        agPlay('ui_click');
+        if (activeTab !== 'aether') switchTab('aether');
+        const card = document.querySelector('#aether-nodes-list [data-anode="' + id + '"]');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+      }
+      // On-screen size of one ring in CSS px, and its tap band. r = true on-screen radius (largest axis of the projected circle);
+      // rEff never goes under the 10 px minimum marker. Hit radius = max(rEff + 8, 22), or 28 under touch-ui; the tap band is rEff +/- (hit radius - rEff).
+      const _rp0 = { x: 0, y: 0 }, _rp1 = { x: 0, y: 0 }, _rp2 = { x: 0, y: 0 };
+      function ringScreen(rg) {
+        if (!ringProj(rg.cx, rg.y, rg.cz, _rp0) || !ringProj(rg.cx + rg.rad, rg.y, rg.cz, _rp1) || !ringProj(rg.cx, rg.y, rg.cz + rg.rad, _rp2)) return null;
+        const r = Math.max(Math.hypot(_rp1.x - _rp0.x, _rp1.y - _rp0.y), Math.hypot(_rp2.x - _rp0.x, _rp2.y - _rp0.y));
+        const small = r < RING_MIN_PX, rEff = Math.max(r, RING_MIN_PX);
+        const floor = document.body.classList.contains('touch-ui') ? RING_HIT_MIN_TOUCH_PX : RING_HIT_MIN_PX;
+        const outer = Math.max(rEff + RING_HIT_PAD_PX, floor);
+        return { id: rg.id, kind: rg.node.kind, cx: _rp0.x, cy: _rp0.y, r, rEff, small, outer, slop: outer - rEff };
+      }
+      function nodeLayerShown() { let o = nodeMarkerGroup; while (o) { if (!o.visible) return false; o = o.parent; } return !!nodeMarkerGroup; }
+      function nodeRingInfoAll() { camera.updateMatrixWorld(true); return nodeRingList.map(rg => ringScreen(rg)).filter(Boolean).map(s => ({ id: s.id, kind: s.kind, x: +s.cx.toFixed(1), y: +s.cy.toFixed(1), rPx: +s.r.toFixed(1), rEffPx: +s.rEff.toFixed(1), small: s.small, hitOuterPx: +s.outer.toFixed(1), slopPx: +s.slop.toFixed(1) })); }
+      const _poly = [];
+      function ringCurveDistance(rg, s, tx, ty) {   // distance in px from the tap to the ring outline (a circle of rEff when it is a minimum marker)
+        if (s.small) return Math.abs(Math.hypot(tx - s.cx, ty - s.cy) - s.rEff);
+        let best = 1e9, px = 0, py = 0;
+        for (let i = 0; i <= 48; i++) {
+          const a = i / 48 * Math.PI * 2;
+          if (!ringProj(rg.cx + Math.cos(a) * rg.rad, rg.y, rg.cz + Math.sin(a) * rg.rad, _rp1)) { px = NaN; continue; }
+          if (i > 0 && !isNaN(px)) {
+            const dx = _rp1.x - px, dy = _rp1.y - py, l2 = dx * dx + dy * dy;
+            const t = l2 > 0 ? Math.max(0, Math.min(1, ((tx - px) * dx + (ty - py) * dy) / l2)) : 0;
+            best = Math.min(best, Math.hypot(tx - (px + t * dx), ty - (py + t * dy)));
+          }
+          px = _rp1.x; py = _rp1.y;
+        }
+        return best;
+      }
+      function pickNodeAt(tx, ty) {   // nearest ring whose BAND contains the tap (never the whole disc); null when none
+        if (!nodeRingList.length || !nodeLayerShown()) return null;
+        camera.updateMatrixWorld(true);
+        let bestId = null, bestD = 1e9;
+        for (const rg of nodeRingList) {
+          const s = ringScreen(rg); if (!s) continue;
+          const d = ringCurveDistance(rg, s, tx, ty);
+          if (d <= s.slop && d < bestD) { bestD = d; bestId = rg.id; }
+        }
+        return bestId;
+      }
+      function nearestLandmarkPx(tx, ty, maxPx, idSet) {   // a landmark within maxPx of the tap (screen px), nearest first
+        let best = null, bd = maxPx;
+        for (const e of state.entities) {
+          if (!idSet.has(e.id) || (e.parentId || '') !== currentScopeId) continue;
+          if (!ringProj(...focusWorldPos(e, _focusPos).toArray(), _rp2)) continue;
+          const d = Math.hypot(_rp2.x - tx, _rp2.y - ty);
+          if (d <= bd) { bd = d; best = e.id; }
+        }
+        return best;
       }
 
       // Rebuild everything that depends on the aether field (kept the v2 name; called by the UI).
@@ -5293,8 +5566,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             (ent.secret ? ' secret' : '') +
             (linkedIds.has(ent.id) ? ' linked' : '');
           lbl.textContent = (ent.secret ? '\u{1F512} ' : '') + ent.name + (kCount ? ' ' + kCount + ' inside ›' : '');
-          lbl.addEventListener('click', (ev) => { ev.stopPropagation(); handleEntityPicked(ent.id); });
-          lbl.addEventListener('dblclick', (ev) => { ev.stopPropagation(); openScope(ent.id); });
+          bindEntityLabel(lbl, ent.id);
           labelsLayer.appendChild(lbl);
           entityLabelEls.set(ent.id, { el: lbl, w: 0, h: 0, ent, wp });
         });
@@ -5428,8 +5700,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             (linkedIds.has(ent.id) ? ' linked' : '');
           const kCount = countChildren(ent.id);
           lbl.textContent = (ent.secret ? '\u{1F512} ' : '') + ent.name + (kCount ? ' ' + kCount + ' inside ›' : '');
-          lbl.addEventListener('click', (ev) => { ev.stopPropagation(); handleEntityPicked(ent.id); });
-          lbl.addEventListener('dblclick', (ev) => { ev.stopPropagation(); openScope(ent.id); });
+          bindEntityLabel(lbl, ent.id);
           labelsLayer.appendChild(lbl);
           entityLabelEls.set(ent.id, { el: lbl, w: 0, h: 0, ent });
         });
@@ -5669,68 +5940,154 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       const raycaster = new THREE.Raycaster();
       const pointerNDC = new THREE.Vector2();
       const galacticPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-      const MIN_PHI = 0.0008;
-      // v0.4 pointer + touch controls (one code path for mouse, pen and fingers):
-      //  mouse: left-drag orbit, right-drag or Shift-drag pan, wheel zoom, click select
-      //  touch: one finger orbit, two fingers pinch-zoom and pan together, tap select
+      // v0.6.7: polar limits live next to the camera state (POLAR_MIN / POLAR_MAX / TOP_PHI); MIN_PHI kept as an alias of the old name.
+      const MIN_PHI = TOP_PHI;
+      // v0.4 pointer + touch controls (one code path for mouse, pen and fingers), extended in v0.6.7:
+      //  mouse: left-drag orbit, right-drag or Shift-drag pan, wheel zoom TOWARD THE POINTER, click select, MIDDLE-CLICK focus
+      //  touch: one finger orbit, two fingers pinch-zoom TOWARD THE MIDPOINT + pan, tap select, DOUBLE-TAP focus
       const activePointers = new Map();
       let gesture = null;
       const cv = renderer.domElement;
-      cv.style.touchAction = 'none';
+      cv.style.touchAction = 'none';   // no browser pan / pinch / double-tap page zoom on the map
       cv.addEventListener('contextmenu', e => e.preventDefault());
       ['gesturestart', 'gesturechange'].forEach(t => cv.addEventListener(t, e => e.preventDefault()));
+      // v0.6.7: a middle-click is focus, so stop the browser's middle-click auto-scroll / paste on the map.
+      cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+      cv.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
+      let dblTapGuardUntil = 0;
+      cv.addEventListener('touchend', e => { if (performance.now() < dblTapGuardUntil && e.cancelable) e.preventDefault(); }, { passive: false });   // belt and braces against iOS double-tap zoom
       function panBy(dx, dy) {
         const panSpeed = camRadius * 0.0014;
+        const below = camPhi > Math.PI / 2 ? -1 : 1;   // v0.6.7: seen from below, "up the screen" on the plane points the other way
         const forward = new THREE.Vector3(-Math.sin(camTheta), 0, -Math.cos(camTheta));
         const right = new THREE.Vector3(Math.cos(camTheta), 0, -Math.sin(camTheta));
         camGoalTarget.addScaledVector(right, -dx * panSpeed);
-        camGoalTarget.addScaledVector(forward, dy * panSpeed);
+        camGoalTarget.addScaledVector(forward, dy * panSpeed * below);
         camGoalTarget.x = Math.max(-140, Math.min(140, camGoalTarget.x));
         camGoalTarget.z = Math.max(-140, Math.min(140, camGoalTarget.z));
       }
       function orbitBy(dx, dy, k) {
         goalTheta -= dx * k;
-        goalPhi = Math.max(MIN_PHI, Math.min(Math.PI * 0.48, goalPhi - dy * k));
+        goalPhi = Math.max(POLAR_MIN, Math.min(POLAR_MAX, goalPhi - dy * k));   // v0.6.7: 3 deg .. 177 deg (below the ecliptic, no flip)
       }
-      function zoomTo(r) { goalRadius = Math.max(12, Math.min(290, r)); }
+      function zoomTo(r) { goalRadius = Math.max(CAM_MIN_R, Math.min(CAM_MAX_R, r)); }
+
+      // ---- v0.6.7 zoom toward a screen point (wheel = the cursor, pinch = the midpoint between the fingers) ----
+      // The whole camera rig (target + camera, same angles) is scaled about the world point P under the pointer, so P stays
+      // under the pointer and zooming back out retraces the same path (no drift). The ray comes from the GOAL pose, so rapid
+      // wheel ticks / pinch frames compose correctly while the damped camera is still catching up.
+      const _goalCam = new THREE.PerspectiveCamera(), _zoomP = new THREE.Vector3(), _zoomNDC = new THREE.Vector2();
+      function zoomAt(factor, cx, cy) {
+        const r0 = goalRadius, r1 = Math.max(CAM_MIN_R, Math.min(CAM_MAX_R, r0 * factor));
+        const k = r1 / r0;
+        if (Math.abs(k - 1) < 1e-9) return;
+        if (focusLock || cx == null) { goalRadius = r1; return; }   // locked on an object: dolly about it (the lock stays)
+        const rect = renderer.domElement.getBoundingClientRect();
+        _zoomNDC.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+        const sp = Math.sin(goalPhi);
+        _goalCam.fov = camera.fov; _goalCam.aspect = camera.aspect; _goalCam.near = camera.near; _goalCam.far = camera.far; _goalCam.updateProjectionMatrix();
+        _goalCam.position.set(camGoalTarget.x + r0 * sp * Math.sin(goalTheta), camGoalTarget.y + r0 * Math.cos(goalPhi), camGoalTarget.z + r0 * sp * Math.cos(goalTheta));
+        _goalCam.lookAt(camGoalTarget); _goalCam.updateMatrixWorld(true);
+        raycaster.setFromCamera(_zoomNDC, _goalCam);
+        let t = null;
+        const hits = raycaster.intersectObjects(pickableMeshes.filter(m => m.parent && m.parent.visible), false);   // the object under the pointer...
+        if (hits.length) t = hits[0].distance;
+        else if (raycaster.ray.intersectPlane(galacticPlane, _zoomP)) t = raycaster.ray.origin.distanceTo(_zoomP);   // ...else the galactic plane
+        if (t == null || !(t > 0)) { goalRadius = r1; return; }
+        t = Math.min(t, r0 * 3);   // near the horizon keep the pivot close so the view cannot fly away
+        _zoomP.copy(raycaster.ray.direction).multiplyScalar(t).add(raycaster.ray.origin);
+        camGoalTarget.sub(_zoomP).multiplyScalar(k).add(_zoomP);
+        camGoalTarget.x = Math.max(-140, Math.min(140, camGoalTarget.x));
+        camGoalTarget.z = Math.max(-140, Math.min(140, camGoalTarget.z));
+        goalRadius = r1;
+      }
+
       function twoFinger() {
         const pts = [...activePointers.values()].slice(0, 2);
         return { mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2, dist: Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)) };
       }
+      // Two-finger pinch + drag, applied once per frame from animate(): the two fingers' pointermoves arrive separately, and using the midpoint
+      // after only one of them moved would jitter the pivot and make the zoom drift. Incremental (lastDist / dist) so there is no dead zone at the limits.
+      function applyTwoFinger() {
+        if (!gesture || gesture.type !== 'two' || !gesture.dirty || activePointers.size < 2) return;
+        gesture.dirty = false;
+        const tf = twoFinger();
+        const dmx = tf.mx - gesture.lastMx, dmy = tf.my - gesture.lastMy;
+        gesture.panAcc += Math.hypot(dmx, dmy);
+        if (focusLock && gesture.panAcc > 24) releaseFocus();   // a real two-finger drag releases the lock; a plain pinch does not
+        if (!focusLock) panBy(dmx, dmy);
+        zoomAt(gesture.lastDist / tf.dist, tf.mx, tf.my);
+        gesture.lastDist = tf.dist; gesture.lastMx = tf.mx; gesture.lastMy = tf.my;
+      }
       cv.addEventListener('pointerdown', (e) => {
+        if (e.button === 1) e.preventDefault();
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         if (activePointers.size === 1) {
           gesture = { type: 'one', button: e.button, touch: e.pointerType === 'touch', lastX: e.clientX, lastY: e.clientY, moved: 0, t0: performance.now(), sx: e.clientX, sy: e.clientY };
         } else if (activePointers.size === 2) {
           const tf = twoFinger();
-          gesture = { type: 'two', startDist: tf.dist, startRadius: goalRadius, lastMx: tf.mx, lastMy: tf.my };
+          gesture = { type: 'two', lastDist: tf.dist, lastMx: tf.mx, lastMy: tf.my, panAcc: 0 };
+          lastTap = null;
         }
       });
       cv.addEventListener('pointermove', (e) => {
         const p = activePointers.get(e.pointerId);
         if (!p || !gesture) return;
         p.x = e.clientX; p.y = e.clientY;
-        if (gesture.type === 'two' && activePointers.size >= 2) {
-          const tf = twoFinger();
-          zoomTo(gesture.startRadius * gesture.startDist / tf.dist);
-          panBy(tf.mx - gesture.lastMx, tf.my - gesture.lastMy);
-          gesture.lastMx = tf.mx; gesture.lastMy = tf.my;
-          return;
-        }
+        if (gesture.type === 'two' && activePointers.size >= 2) { gesture.dirty = true; return; }   // applied once per frame (applyTwoFinger), when BOTH fingers have reported
         if (gesture.type !== 'one') return;
         const dx = e.clientX - gesture.lastX, dy = e.clientY - gesture.lastY;
         gesture.moved += Math.hypot(dx, dy);
         gesture.lastX = e.clientX; gesture.lastY = e.clientY;
-        if (!gesture.touch && (gesture.button === 2 || e.shiftKey)) panBy(dx, dy);
-        else orbitBy(dx, dy, gesture.touch ? 0.0075 : 0.0065);
+        if (!gesture.touch && (gesture.button === 2 || e.shiftKey)) {
+          if (focusLock) { if (gesture.moved > 4) { releaseFocus(); panBy(dx, dy); } }   // panning releases the lock
+          else panBy(dx, dy);
+        } else orbitBy(dx, dy, gesture.touch ? 0.0075 : 0.0065);
       });
+      // v0.6.7: double-tap focus (touch). The first tap still selects at once (no added latency); the second tap on the same object focuses.
+      let lastTap = null;
+      function pickEntityAt(cx, cy) {
+        planeHit(cx, cy);   // sets the raycaster
+        const hits = raycaster.intersectObjects(pickableMeshes.filter(m => m.parent && m.parent.visible), false);
+        return hits.length ? hits[0].object.userData.entityId : null;
+      }
+      function focusPickedEntity(entId) {
+        if (!entId) return;
+        selectEntity(entId, true);
+        focusOnEntity(entId);
+      }
+      function noteTap(cx, cy, knownId) {
+        if (activeMode !== 'orbit') { lastTap = null; return; }
+        const id = knownId || pickEntityAt(cx, cy), now = performance.now();
+        if (id && lastTap && lastTap.id === id && now - lastTap.t < 500 && Math.hypot(cx - lastTap.x, cy - lastTap.y) < 36) {
+          lastTap = null; dblTapGuardUntil = now + 600;
+          focusPickedEntity(id);
+        } else lastTap = id ? { id, t: now, x: cx, y: cy } : null;
+      }
       function endPointer(e, cancelled) {
         if (!activePointers.has(e.pointerId)) return;
+        applyTwoFinger();   // flush a pending pinch step before a finger lifts
         activePointers.delete(e.pointerId);
         if (gesture && gesture.type === 'one' && !cancelled && activePointers.size === 0) {
           const tapSlop = gesture.touch ? 12 : 6;
-          if (gesture.moved < tapSlop && performance.now() - gesture.t0 < 700) handleCanvasClick(e.clientX, e.clientY);
+          if (gesture.moved < tapSlop && performance.now() - gesture.t0 < 700) {
+            if (gesture.button === 1 && !gesture.touch) { if (activeMode === 'orbit') focusPickedEntity(pickEntityAt(e.clientX, e.clientY)); }   // middle-click = focus
+            else if (gesture.touch) {
+              // Stamp the tap time BEFORE select work (opening the inspector can take hundreds of ms).
+              const tapId = gesture.labelId || pickEntityAt(e.clientX, e.clientY);
+              const now = gesture.labelTapTime || e.timeStamp || performance.now();
+              const dbl = !!(tapId && lastTap && lastTap.id === tapId && now - lastTap.t < 500 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36);
+              lastTap = (dbl || !tapId) ? null : { id: tapId, t: now, x: e.clientX, y: e.clientY };
+              const cx = e.clientX, cy = e.clientY, fromLabel = !!gesture.labelId;
+              // Defer the select / focus so the touchend can finish (keeps a following double-tap in the window, and the map stays responsive).
+              if (dbl) { dblTapGuardUntil = now + 600; setTimeout(() => focusPickedEntity(tapId), 0); }
+              else if (fromLabel) setTimeout(() => handleEntityPicked(tapId), 0);
+              else setTimeout(() => handleCanvasClick(cx, cy), 0);
+            } else {
+              handleCanvasClick(e.clientX, e.clientY);
+            }
+          }
         }
         if (activePointers.size === 1) {
           // lifting one finger of a pinch: continue as a fresh one-finger orbit (no jump, no tap)
@@ -5742,8 +6099,59 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       cv.addEventListener('pointercancel', e => endPointer(e, true));
       cv.addEventListener('wheel', (e) => {
         e.preventDefault();
-        zoomTo(goalRadius * (e.deltaY > 0 ? 1.09 : 0.92));
+        zoomAt(e.deltaY > 0 ? 1.09 : 0.92, e.clientX, e.clientY);   // v0.6.7: toward the pointer (same function the pinch uses)
       }, { passive: false });
+      // Entity labels are clickable DOM boxes over the map (pointer-events:auto), so the wheel would stop working over one: forward it.
+      { const lblLayer = document.getElementById('labels-layer'); if (lblLayer) lblLayer.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.09 : 0.92, e.clientX, e.clientY); }, { passive: false }); }
+      // v0.6.7: a touch that starts on an entity name label must still pinch and orbit. Labels are pointer-events:auto
+      // boxes over the map, so we retarget touch pointers to the canvas and only treat a still, one-finger touchend as a
+      // select (or a second tap on the same label as focus). A desktop click still selects; a desktop double-click still opens the interior.
+      let _retargeting = false;
+      function retargetPointer(src, type, target) {
+        _retargeting = true;
+        try {
+          target.dispatchEvent(new PointerEvent(type, {
+            bubbles: true, cancelable: true, view: window,
+            clientX: src.clientX, clientY: src.clientY, screenX: src.screenX, screenY: src.screenY,
+            pageX: src.pageX, pageY: src.pageY, movementX: src.movementX, movementY: src.movementY,
+            pointerId: src.pointerId, pointerType: src.pointerType, isPrimary: src.isPrimary,
+            button: src.button, buttons: src.buttons, width: src.width, height: src.height,
+            pressure: src.pressure, tiltX: src.tiltX, tiltY: src.tiltY, twist: src.twist,
+            ctrlKey: src.ctrlKey, shiftKey: src.shiftKey, altKey: src.altKey, metaKey: src.metaKey
+          }));
+        } finally { _retargeting = false; }
+      }
+      function bindEntityLabel(lbl, entId) {
+        lbl.dataset.entityId = entId;
+        lbl.addEventListener('click', (ev) => {
+          if (ev.pointerType === 'touch') return;   // touch select/focus is handled on pointerup (see endPointer + noteTap)
+          ev.stopPropagation(); handleEntityPicked(entId);
+        });
+        lbl.addEventListener('dblclick', (ev) => { ev.stopPropagation(); openScope(entId); });
+      }
+      { const layer = document.getElementById('labels-layer');
+        if (layer) layer.addEventListener('pointerdown', (ev) => {
+          if (ev.pointerType !== 'touch') return;
+          const lbl = ev.target.closest && ev.target.closest('.entity-label');
+          if (!lbl) return;
+          ev.preventDefault(); ev.stopPropagation();
+          retargetPointer(ev, 'pointerdown', cv);
+          if (gesture && gesture.type === 'one') gesture.labelId = lbl.dataset.entityId;
+          const pid = ev.pointerId;
+          const onMove = (e) => { if (_retargeting || e.pointerId !== pid) return; if (e.cancelable) e.preventDefault(); retargetPointer(e, 'pointermove', cv); };
+          const onEnd = (e) => {
+            if (_retargeting || e.pointerId !== pid) return;
+            window.removeEventListener('pointermove', onMove, true);
+            window.removeEventListener('pointerup', onEnd, true);
+            window.removeEventListener('pointercancel', onEnd, true);
+            if (gesture && gesture.type === 'one' && gesture.labelId) gesture.labelTapTime = e.timeStamp || performance.now();
+            retargetPointer(e, e.type, cv);
+          };
+          window.addEventListener('pointermove', onMove, true);
+          window.addEventListener('pointerup', onEnd, true);
+          window.addEventListener('pointercancel', onEnd, true);
+        }, true);
+      }
 
       function planeHit(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
@@ -5780,7 +6188,12 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         planeHit(clientX, clientY); // sets raycaster
         const visibleHits = pickableMeshes.filter(m => m.parent && m.parent.visible);
         const hits = raycaster.intersectObjects(visibleHits, false);
-        if (hits.length > 0) handleEntityPicked(hits[0].object.userData.entityId);
+        if (hits.length > 0) { handleEntityPicked(hits[0].object.userData.entityId); return; }
+        // v0.6.7 pick order: landmark, then aether node ring. Never pick a ring when a landmark is within 22 px of the tap.
+        const ids = new Set(visibleHits.map(m => m.userData.entityId));
+        const lm = nearestLandmarkPx(clientX, clientY, 22, ids);
+        if (lm) { handleEntityPicked(lm); return; }
+        if (activeMode === 'orbit') { const nid = pickNodeAt(clientX, clientY); if (nid) selectAetherNodeOnMap(nid); }
       }
 
       function handleEntityPicked(entId) {
@@ -6047,9 +6460,11 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const already = entId === selectedEntityId;
         flushEditForm();
         selectedEntityId = entId;
+        if (selectedNodeId) { selectedNodeId = null; syncNodeSelection(); }
         updateSelectionVisual();
         renderEntityList();
         populateInspector();
+        syncFocusButton();
         if (!already) agPlay('ui_click');
         if (openInspector && activeTab !== 'distance' && activeTab !== 'aether') switchTab('inspector');
       }
@@ -6057,13 +6472,36 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const ent = entById(entId);
         if (!ent) return;
         if ((ent.parentId || '') !== currentScopeId) {
+          releaseFocus(true);
           camGoalTarget.set(0, 0, 0);
           return;
         }
-        const wp = currentScopeId ? childToSystemWorld(ent, scopeMeta(currentScopeId)) : entityToWorld(ent);
-        camGoalTarget.set(wp.x, wp.y * 0.5, wp.z);
-        goalRadius = Math.min(goalRadius, currentScopeId ? 28 : 46);
+        // v0.6.7: Homeworld-style focus. Ease the orbit target onto the object (0.5 s), then keep it locked on.
+        const scale = ent.scale || 1;
+        const frame = (currentScopeId ? 28 : 46) * Math.max(0.85, Math.min(1.5, 0.85 + 0.15 * scale));   // a sensible framing radius from the object scale
+        goalRadius = Math.max(CAM_MIN_R, Math.min(goalRadius, frame));   // only ever moves in, and through the normal damping
+        focusLock = { id: entId, ease: true, t0: performance.now(), dur: 500, from: camTarget.clone() };
+        syncFocusButton();
         agPlay('sfx_whoosh');
+        focusHintToast(CAMERA_HINTS.focusToast);
+      }
+      function releaseFocus(silent) {
+        if (!focusLock) return;
+        focusLock = null;
+        syncFocusButton();
+        if (!silent) focusHintToast(CAMERA_HINTS.releaseToast);
+      }
+      let _focusHintCount = 0;
+      function focusHintToast(msg) { if (_focusHintCount < 4) { _focusHintCount++; showToast(msg); } }   // a few times per page load, then quiet
+      function syncFocusButton() {
+        const b = document.getElementById('btn-focus-entity');
+        if (!b) return;
+        const on = !!(focusLock && focusLock.id === selectedEntityId);
+        b.classList.toggle('is-focus-locked', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.title = CAMERA_HINTS.focusButtonTitle;
+        const none = !selectedEntityId || !entById(selectedEntityId);   // disabled when nothing is selected
+        b.disabled = none; b.setAttribute('aria-disabled', none ? 'true' : 'false');
       }
 
       // =========================================================================
@@ -6079,6 +6517,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         return '<option value="">— always —</option>' + state.eras.map(e => '<option value="' + escapeHtml(e.id) + '">' + escapeHtml(e.name) + '</option>').join('');
       }
       function populateInspector() {
+        syncFocusButton();
         const ent = entById(selectedEntityId);
         const emptyEl = document.getElementById('inspector-empty');
         const formEl = document.getElementById('inspector-form');
@@ -6704,6 +7143,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           });
         });
         lucide.createIcons();
+        syncNodeSelection();
       }
 
       // =========================================================================
@@ -7070,15 +7510,16 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       $('btn-mode-measure').addEventListener('click', () => setMode(activeMode === 'measure' ? 'orbit' : 'measure'));
       $('btn-cancel-mode').addEventListener('click', () => setMode('orbit'));
 
-      $('btn-cam-astrolabe').addEventListener('click', () => { camGoalTarget.set(0, 0, 0); goalTheta = 0.62; goalPhi = 1.18; goalRadius = 92; agPlay('sfx_whoosh'); });
+      $('btn-cam-astrolabe').addEventListener('click', () => { releaseFocus(true); camGoalTarget.set(0, 0, 0); goalTheta = 0.62; goalPhi = 1.18; goalRadius = 92; agPlay('sfx_whoosh'); });
       $('btn-cam-top').addEventListener('click', () => {
+        releaseFocus(true);
         camGoalTarget.set(0, 0, 0);
         goalTheta = Math.round(camTheta / (Math.PI * 2)) * Math.PI * 2; // north (000) up
-        goalPhi = MIN_PHI;
+        goalPhi = TOP_PHI;
         goalRadius = 122;
         agPlay('sfx_whoosh');
       });
-      $('btn-cam-core').addEventListener('click', () => { camGoalTarget.set(0, 1.5, 0); goalPhi = 1.12; goalRadius = 38; agPlay('sfx_whoosh'); });
+      $('btn-cam-core').addEventListener('click', () => { releaseFocus(true); camGoalTarget.set(0, 1.5, 0); goalPhi = 1.12; goalRadius = 38; agPlay('sfx_whoosh'); });
 
       $('btn-undo').addEventListener('click', undo);
       $('btn-redo').addEventListener('click', redo);
@@ -7664,6 +8105,22 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
    Current HELP_DATA.v066.js is left untouched; this is the v066b paste-in.
    See HELP-SPEC.md, v0.6.6 changelog §8.8–§8.9.
    ========================================================================== */
+/* ==========================================================================
+   Atlas Galacticus — HELP_DATA for v0.6.7 (Sea of Souls default galaxy)
+   Paste-in replacement for the existing HELP_DATA constant (same shape, same ids).
+   Plain text only: the drawer escapes every string, so no markup or HTML.
+   Use ’ for apostrophes. Based on HELP_DATA.v066b.js (16 default Aether flow
+   nodes; AS01 is a baked 360° belt, not a physics-emitting point node), which
+   is the Help already embedded in Code Monkey’s newest local v0.6.6
+   (atlas_galacticus_v0.6.6.html, 16:37 America/Chicago) and in the v0.6.7
+   build (atlas_galacticus_v0.6.7.html, 8:59 PM America/Chicago), which still
+   ships v066b Help. Camera copy was checked against that v0.6.7 build.
+   v0.6.7 camera: focus with middle-click, double-tap, or the Lore Focus button
+   (0.5 s ease, then locked; pan releases; empty-space middle-click / double-tap
+   does nothing); zoom toward the pointer (wheel / trackpad / pinch); orbit
+   below the ecliptic, clamped 3°–177° (3° short of the poles). Right-drag /
+   Shift-drag pan is unchanged. See HELP-SPEC.md §8.10.
+   ========================================================================== */
 const HELP_DATA = {
   tour: [
     {
@@ -7681,7 +8138,7 @@ const HELP_DATA = {
     {
       id: 'tour-3',
       title: 'Touch Navigation',
-      body: 'Drag with one finger to orbit, pinch or drag with two fingers to zoom and pan, and tap any star or label to inspect it. Use 3D, TOP, and CORE above to snap the camera—CORE flies straight to the Well of Souls.',
+      body: 'Drag with one finger to orbit—you can go under the disc; the camera stops 3° short of the poles. Pinch zooms toward your fingers, and a two-finger drag pans the chart. Double-tap an object to focus on it, or use Focus in the Lore tab. Pan to release the lock. 3D, TOP, and CORE above snap the camera—CORE flies straight to the Well of Souls.',
       targetId: null
     },
     {
@@ -7768,6 +8225,13 @@ const HELP_DATA = {
       body: 'Eras hide or reveal places that have not appeared yet. Snapshots are named backups of the current atlas in this browser. Export JSON Backup regularly if you want a real file.',
       topicId: 'eras-snapshots'
     },
+    // NEW in v0.6.7 — place data-help-tip="focus-camera" on a ? beside #btn-focus-entity
+    // in the Lore / selection panel, not on the Focus button itself (a click must focus).
+    'focus-camera': {
+      title: 'Focus',
+      body: 'Frames the selected place in the camera and keeps it centred. Use this button, middle-click the object, or double-tap it. Pan to release the lock. The camera can pass below the ecliptic and stops 3° short of the poles. Disabled when nothing is selected.',
+      topicId: 'navigation-camera'
+    },
     // NEW in v0.6.5 — needs a new "?" button (data-help-tip="factions-add") beside the
     // Factions heading in the Atlas tab. Harmless if the button is not added yet.
     'factions-add': {
@@ -7793,10 +8257,12 @@ const HELP_DATA = {
       id: 'navigation-camera',
       group: 'Getting Started',
       title: 'Moving the Camera & Snap Views',
-      summary: 'Orbit, pan, zoom, and the 3D, TOP, CORE, and Focus buttons.',
-      keywords: ['camera', 'orbit', 'pan', 'zoom', 'pinch', '3D', 'TOP', 'CORE', 'Focus', 'bearing', 'compass', 'north'],
+      summary: 'Orbit, pan, zoom-to-pointer, Focus, and the 3D, TOP, and CORE snaps.',
+      keywords: ['camera', 'orbit', 'pan', 'zoom', 'pinch', 'wheel', 'trackpad', 'pointer', 'cursor', '3D', 'TOP', 'CORE', 'Focus', 'middle-click', 'middle mouse', 'double-tap', 'ecliptic', 'poles', 'below', 'clamp', '3 degrees', 'lock', 'release', 'bearing', 'compass', 'north', 'focus button'],
       body: [
-        'Drag to orbit, scroll or pinch to zoom, and use two-finger drag (or the pan tool) to slide the chart. 3D is the oblique astrolabe view; TOP is true top-down with 000° galactic north at the top; CORE flies to the Well of Souls and the Boiling Core; Focus in the Lore tab frames the selected place.',
+        'Drag with one finger, or left-drag, to orbit. You can pass below the ecliptic (the galaxy mid-plane) to look up at the disc; the camera stops 3° short of the poles so it never flips over. Two-finger drag, or right-drag / Shift-drag, pans the chart. The wheel, a trackpad, or a pinch zooms toward the pointer (or toward your fingers).',
+        'To frame a selected place, tap Focus in the Lore tab, middle-click the object, or double-tap it. The camera eases onto the place in about half a second and stays locked there; pan to release. Middle-click or double-tap on empty space does nothing.',
+        '3D is the oblique astrolabe view; TOP is true top-down with 000° galactic north at the top; CORE flies to the Well of Souls and the Boiling Core. Those snaps also release the lock.',
         'The compass bearing band along the top shows galactic heading in galaxy scope. It hides when you dive into a system or a 2D site map.'
       ]
     },
@@ -8103,9 +8569,10 @@ const HELP_DATA = {
   ],
   gestures: {
     touch: [
-      { input: '1-finger drag', action: 'Orbit camera around focus' },
-      { input: '2-finger pinch', action: 'Zoom in or out' },
-      { input: '2-finger drag', action: 'Pan across galactic plane' },
+      { input: '1-finger drag', action: 'Orbit (including below the ecliptic; stops 3° short of the poles)' },
+      { input: '2-finger pinch', action: 'Zoom toward your fingers' },
+      { input: '2-finger drag', action: 'Pan across the chart (releases Focus)' },
+      { input: 'Double-tap an object', action: 'Focus the camera on it' },
       { input: 'Tap star / label', action: 'Select & open Lore tab' },
       { input: 'Tap "N inside ›"', action: 'Enter 3D System / Detail view' },
       { input: 'Tap breadcrumb', action: 'Climb back up hierarchy' },
@@ -8113,9 +8580,10 @@ const HELP_DATA = {
       { input: 'Tap 3D / TOP / CORE', action: 'Snap to oblique, top-down, or the Well of Souls' }
     ],
     desktop: [
-      { input: 'Left-drag', action: 'Orbit camera' },
-      { input: 'Right-drag / Shift+drag', action: 'Pan across plane' },
-      { input: 'Scroll wheel', action: 'Zoom in / out' },
+      { input: 'Left-drag', action: 'Orbit (including below the ecliptic; stops 3° short of the poles)' },
+      { input: 'Right-drag / Shift+drag', action: 'Pan across the chart (releases Focus)' },
+      { input: 'Scroll wheel / trackpad', action: 'Zoom toward the cursor' },
+      { input: 'Middle-click an object', action: 'Focus the camera on it' },
       { input: 'Double-click label', action: 'Go inside that object' },
       { input: 'Ctrl/Cmd + Z', action: 'Undo edit' },
       { input: 'Ctrl/Cmd + Shift + Z', action: 'Redo edit' },
@@ -8153,6 +8621,8 @@ const HELP_DATA = {
     { term: 'Ghost Node / Warp Gate', short: 'Ancient anchor supporting instant, monodirectional (one-way) Tier 2 FTL transit.' },
     { term: 'Aetherium Trade Winds (Tier 1)', short: 'FTL that rides charted aether currents (~10,000 c on the Rim Stream), slowed by tacking, turbulence, and stalled in voids.' },
     { term: 'Astrolabe View', short: 'The default 3D oblique camera, with optional spiral contours, volumetric arms, and degree rings.' },
+    { term: 'Focus', short: 'Frames the selected place in the camera and keeps it centred. Use Focus in the Lore tab, middle-click an object, or double-tap one. Pan to release the lock. The button is disabled when nothing is selected.' },
+    { term: 'Ecliptic', short: 'The galaxy mid-plane. You can orbit under it to look up at the disc; the camera stops 3° short of the poles so it never flips over.' },
     { term: 'Canon vs. Placeholder', short: 'Canon is approved setting fact. Placeholder rules (travel times, void days) are tools you may edit until canon lands.' },
     { term: 'Crumpled Space', short: 'In setting canon, Forerunner “crumpled space” leaves scars in the fabric of space. The map charts none yet; precursor features are kept for a later layer.' },
     { term: 'Era', short: 'A campaign year or age used to hide or reveal places that have not appeared yet on the timeline.' },
@@ -8408,12 +8878,27 @@ const HELP_DATA = {
           const pw = helpPopover.offsetWidth || 328;
           const ph = helpPopover.offsetHeight || 200;
           const minTop = chromeClear();
-          let left = r.right + 10;
-          if (left + pw > window.innerWidth - 12) left = Math.max(12, r.left - pw - 10);
-          if (left + pw > window.innerWidth - 12) left = Math.max(12, window.innerWidth - pw - 12);
-          let top = Math.min(Math.max(minTop, r.top - 12), window.innerHeight - ph - 12);
-          helpPopover.style.left = Math.round(left) + 'px';
-          helpPopover.style.top = Math.round(top) + 'px';
+          const margin = 12, gap = 10;
+          // If the trigger sits in the Lore action row, keep the whole Open / Focus / Delete row clear, not just the ? button.
+          const rowEl = triggerEl && triggerEl.closest && (triggerEl.closest('.ag-action-row') || triggerEl.closest('.ag-focus-row'));
+          const box = rowEl ? rowEl.getBoundingClientRect() : r;
+          const keep = { left: Math.min(r.left, box.left), right: Math.max(r.right, box.right), top: Math.min(r.top, box.top), bottom: Math.max(r.bottom, box.bottom) };
+          const overlapsTrigger = (l, t) => !(l + pw < keep.left || l > keep.right || t + ph < keep.top || t > keep.bottom);
+          const clampPos = (l, t) => ({ left: Math.max(margin, Math.min(l, window.innerWidth - pw - margin)), top: Math.max(minTop, Math.min(t, window.innerHeight - ph - margin)) });
+          // Prefer left of the row, then below, then above, then right — never sit on the control the tip describes.
+          const cands = [
+            { left: keep.left - pw - gap, top: keep.top },
+            { left: keep.left - pw - gap, top: keep.bottom - ph },
+            { left: keep.left, top: keep.bottom + gap },
+            { left: keep.right - pw, top: keep.bottom + gap },
+            { left: keep.left, top: keep.top - ph - gap },
+            { left: keep.right + gap, top: keep.top }
+          ];
+          let placed = null;
+          for (const c of cands) { const p = clampPos(c.left, c.top); if (!overlapsTrigger(p.left, p.top)) { placed = p; break; } }
+          if (!placed) placed = clampPos(r.left - pw - gap, r.bottom + gap);
+          helpPopover.style.left = Math.round(placed.left) + 'px';
+          helpPopover.style.top = Math.round(placed.top) + 'px';
         }
         function showTourStep(idx) {
           closePopover();
@@ -8708,9 +9193,20 @@ const HELP_DATA = {
         fps: () => fpsNow, loadReport: () => loadReport, renderInfo: () => Object.assign({}, renderer.info.render), ObjectLooks: () => window.AtlasObjectLooks, SCHEMA_VERSION,
         isWebGL2: () => renderer.capabilities.isWebGL2, pixelRatio: () => renderer.getPixelRatio(), rendererMemory: () => Object.assign({}, renderer.info.memory, { programs: (renderer.info.programs || []).length }),
         screenPos: (id) => { const e = entById(id); if (!e) return null; const v = entityToWorld(e).project(camera); return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight }; },
-        camState: () => ({ theta: goalTheta, phi: goalPhi, radius: goalRadius, tx: camGoalTarget.x, tz: camGoalTarget.z }),
+        camState: () => ({ theta: goalTheta, phi: goalPhi, radius: goalRadius, tx: camGoalTarget.x, ty: camGoalTarget.y, tz: camGoalTarget.z }),
+        // v0.6.7 camera test hooks
+        camPose: () => { camera.updateMatrixWorld(true); const e = camera.matrixWorld.elements; return { pos: [camera.position.x, camera.position.y, camera.position.z], up: [e[4], e[5], e[6]], theta: camTheta, phi: camPhi, radius: camRadius, target: [camTarget.x, camTarget.y, camTarget.z] }; },
+        focusState: () => focusLock ? { id: focusLock.id, easing: focusLock.ease } : null,
+        releaseFocus: () => releaseFocus(true), CAMERA_HINTS, POLAR_MIN, POLAR_MAX,
+        planePointAt: (cx, cy) => { const r = renderer.domElement.getBoundingClientRect(); pointerNDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); raycaster.setFromCamera(pointerNDC, camera); const p = new THREE.Vector3(); return raycaster.ray.intersectPlane(galacticPlane, p) ? [p.x, p.y, p.z] : null; },
+        pickAt: (x, y) => pickEntityAt(x, y),
+        worldToScreen: (x, y, z) => { camera.updateMatrixWorld(true); const q = {}; return ringProj(x, y, z, q) ? { x: q.x, y: q.y } : null; },
+        rebuildNodeMarkers, pixelsAt: (x, y, w, h) => { renderer.render(scene, camera); const gl = renderer.getContext(), dpr = renderer.getPixelRatio(), W = Math.round(w * dpr), H = Math.round(h * dpr), X = Math.round(x * dpr), Y = renderer.domElement.height - Math.round(y * dpr) - H, buf = new Uint8Array(W * H * 4); gl.readPixels(X, Y, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); return { W, H, data: Array.from(buf) }; },
+        nodeRings: () => nodeRingInfoAll(), pickNodeAt: (x, y) => pickNodeAt(x, y), selectedNode: () => selectedNodeId,
+        ringUniforms: () => nodeRingMat ? { res: nodeRingMat.uniforms.uRes.value.toArray(), halfW: nodeRingMat.uniforms.uHalfW.value, minR: nodeRingMat.uniforms.uMinR.value, sel: nodeRingMat.uniforms.uSel.value, a: nodeRingMat.uniforms.uA.value, aSel: nodeRingMat.uniforms.uASel.value, aSmall: nodeRingMat.uniforms.uASmall.value, halo: nodeRingMat.uniforms.uHalo.value, dpr: renderer.getPixelRatio() } : null,
+        entityWorld: (id) => { const e = entById(id); if (!e) return null; const p = focusWorldPos(e, new THREE.Vector3()); return [p.x, p.y, p.z]; },
         selected: () => selectedEntityId,
-        camera: (t, p, r, x, z) => { goalTheta = t; goalPhi = p; goalRadius = r; camGoalTarget.set(x || 0, 0, z || 0); },
+        camera: (t, p, r, x, z) => { releaseFocus(true); goalTheta = t; goalPhi = p; goalRadius = r; camGoalTarget.set(x || 0, 0, z || 0); },
         openScope, getScopeId: () => currentScopeId, getDirectChildren, getAncestors, placeholders: Placeholders
       };
 
@@ -8720,6 +9216,8 @@ const HELP_DATA = {
         requestAnimationFrame(animate);
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
+        applyTwoFinger();
+        ringUniformsTick();
         updateCameraTransform(false);
         const t = now * 0.001;
         if (coreSpriteOuter) {
