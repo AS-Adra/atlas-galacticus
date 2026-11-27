@@ -1,16 +1,18 @@
 # Roadmap
 
-Atlas Galacticus is in development. This is the public plan from the next release through 1.0. It does not promise dates; the order and details can change as the work proceeds.
+Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.6.7](CHANGELOG.md) (November 27, 2026, America/Chicago). The Sea of Souls natural galaxy is in place, with Homeworld-style camera focus, and is the baseline for the work below.
+Current version: [v0.7](CHANGELOG.md) (November 27, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, and level soundscapes are in place, built on the Sea of Souls natural galaxy.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
-## 0.7 — Generation
+## 0.7 — Generation (shipped November 27, 2026)
 
-Seeded spiral-galaxy generation, so the same seed always rebuilds the same galaxy. At startup you will be able to load an existing galaxy, generate a new one, or open the SWOLEQuest galaxy (that last option may be removed later). Generated detail is marked as placeholder until you make it canon.
+Seeded spiral-galaxy generation is in: the same seed always gives the same galaxy. On first visit, and anytime from Tools → New / Switch Galaxy…, you can open the Sea of Souls, generate a new spiral galaxy, or load an existing one from JSON. Generated galaxies vary in arm count, bar, rotation, and warp. Fill Random Detail, under Tools, adds placeholder objects that stay clearly marked until you edit them into canon.
 
-This version also adds a **Diffuse ISM / Galactic Cirrus** haze between the arms — dim baryonic dust and scattered starlight. Aether itself is invisible, so this layer is not an aether overlay. The aether stream will flow around stellar voids, with sparkle on Medium and High quality only, and the 3D stream itself becomes the direction cue instead of arrows everywhere.
+This version also added a **Diffuse ISM / Galactic Cirrus** haze between the arms — dim baryonic dust and scattered starlight. Aether itself is invisible, so this layer is not an aether overlay. You can toggle the haze under Advanced; it hides in System view. Animated 3D aether streams hug the disk and flow around stellar voids, with sparkle on Medium and High quality only. The default Currents preset uses streamlines as the main direction cue; current arrows are off by default, but you can still turn them on under Advanced.
+
+Level soundscapes — galaxy, system, and surface themes — crossfade as you navigate. Sound still starts muted, with music off.
 
 Spiral galaxies only for now.
 
