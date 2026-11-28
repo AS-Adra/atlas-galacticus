@@ -16,6 +16,10 @@ Level soundscapes — galaxy, system, and surface themes — crossfade as you na
 
 Spiral galaxies only for now.
 
+## 0.7.x — Post-0.7 polish (planned next)
+
+Smarter labels on smaller screens: show labels for what is near the camera first, always keep major landmarks labeled, and fade labels in and out smoothly so they do not flicker.
+
 ## 0.8 — Factions, groups, and characters
 
 Factions, organizations and groups, and characters, each with descriptions and relationship maps on their pages.
