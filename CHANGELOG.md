@@ -6,9 +6,20 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.7, published November 27, 2026 (America/Chicago).
+Current version: v0.7.1, published December 2, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.7.1] — December 2, 2026 (America/Chicago)
+
+Smarter name labels on smaller screens.
+
+### Changed
+
+- On screens smaller than full HD, such as an iPad, the map now shows name labels for the objects nearest the camera first, instead of every label at once. The smaller the screen, the fewer labels show at a time. Zoom in or move around and the labels for what is close fade in.
+- The Well of Souls, the satellite galaxies, the supernova remnants, and the object you have selected always keep their labels, whatever the screen size.
+- Labels fade in and out smoothly, so they no longer pop on and off as you orbit or zoom.
+- Full-HD desktop windows are unchanged: every label still shows. Resize the window and the label count adjusts.
 
 ## [0.7] — November 27, 2026 (America/Chicago)
 

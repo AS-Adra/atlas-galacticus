@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.7](CHANGELOG.md) (November 27, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, and level soundscapes are in place, built on the Sea of Souls natural galaxy.
+Current version: [v0.7.1](CHANGELOG.md) (December 2, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, and smarter labels on smaller screens are in place, built on the Sea of Souls natural galaxy.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -16,9 +16,9 @@ Level soundscapes — galaxy, system, and surface themes — crossfade as you na
 
 Spiral galaxies only for now.
 
-## 0.7.x — Post-0.7 polish (planned next)
+## 0.7.1 — Smarter labels (shipped December 2, 2026)
 
-Smarter labels on smaller screens: show labels for what is near the camera first, always keep major landmarks labeled, and fade labels in and out smoothly so they do not flicker.
+On screens smaller than full HD, the map shows name labels for what is nearest the camera first. The Well of Souls, the satellite galaxies, the supernova remnants, and your selected object always keep their labels, and labels fade in and out smoothly so they do not flicker. Full-HD desktop windows still show every label.
 
 ## 0.8 — Factions, groups, and characters
 
