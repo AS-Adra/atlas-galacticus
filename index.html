@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.7.1 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.8.0 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -430,6 +430,32 @@
       border-color: rgba(251, 191, 36, 0.7);
       color: #fde68a;
     }
+    /* v0.8.0 People tab: every control is at least 44 px tall */
+    .ppl-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+    .ppl-segbtn,.ppl-btn{min-height:44px;min-width:44px;border-radius:8px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.8);color:#cbd5e1;font-size:12px;padding:0 10px}
+    .ppl-btn:disabled{opacity:.4}
+    .ppl-segbtn.active{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.68);color:#fde68a}
+    .ppl-add{font-size:20px;color:#fde68a;padding:0}
+    .ppl-primary{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.68);color:#fde68a}
+    .ppl-danger{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.45);color:#fda4af}
+    .ppl-back{padding:0 12px}
+    .ppl-input{min-height:44px;border-radius:8px;background:#070c18;border:1px solid #334155;color:#f1f5f9;padding:0 10px;font-size:13px;width:100%}
+    textarea.ppl-input{min-height:96px;padding:8px 10px;line-height:1.5}
+    .ppl-rowwrap{display:flex;gap:4px}
+    .ppl-row{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;text-align:left;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.7);border:1px solid #1e293b}
+    .ppl-eye{flex:none;width:44px;padding:0;font-size:16px}
+    .ppl-av{width:32px;height:32px;border-radius:6px;flex:none}
+    .ppl-plus{display:flex;align-items:center;justify-content:center;background:#1e293b;color:#fde68a;font-size:18px}
+    .ppl-av44{width:44px;height:44px;border-radius:8px;flex:none}
+    .ppl-av64{width:64px;height:64px;border-radius:10px;flex:none}
+    .ppl-lbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:4px}
+    .ppl-sw{width:44px;height:44px;border-radius:8px;border:2px solid transparent;padding:0}
+    .ppl-sw.on{border-color:#f8fafc}
+    .ppl-chip{display:inline-flex;align-items:center;min-height:44px;border-radius:9999px;background:rgba(30,41,59,.85);border:1px solid #334155;color:#e2e8f0;font-size:12px}
+    .ppl-chipgo{min-height:44px;padding:0 12px;text-align:left}
+    .ppl-chipx{min-height:44px;min-width:44px;color:#94a3b8;font-size:16px;border-left:1px solid #334155}
+    .ppl-relbox{padding:8px;border-radius:10px;border:1px solid rgba(251,191,36,.35);background:rgba(15,23,42,.6)}
+    .ppl-link{min-height:44px;font-size:11px;color:#fcd34d;padding:0 2px}
   </style>
 <style>
     /* ===== v2 additions ===== */
@@ -808,7 +834,7 @@ body.quality-low .ag-btn-focus {
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.7.1</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.8.0</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -987,12 +1013,13 @@ body.quality-low .ag-btn-focus {
 
   <!-- Right Atlas Drawer -->
   <aside id="right-drawer" class="fixed top-[86px] bottom-3 right-3 z-20 w-[calc(100vw-24px)] sm:w-[370px] glass-panel rounded-xl flex flex-col overflow-hidden transition-transform duration-200">
-    <div class="grid grid-cols-5 border-b border-slate-800/90 text-[11px] font-medium text-slate-400 shrink-0">
+    <div class="grid grid-cols-6 border-b border-slate-800/90 text-[11px] font-medium text-slate-400 shrink-0">
       <button data-tab="entities" class="tab-btn active py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Entities</span></button>
       <button data-tab="inspector" class="tab-btn py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>Lore</span></button>
       <button data-tab="distance" class="tab-btn py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="route" class="w-3.5 h-3.5"></i><span>Routes</span></button>
       <button data-tab="aether" class="tab-btn py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="flame" class="w-3.5 h-3.5"></i><span>Aether</span></button>
       <button data-tab="atlas" class="tab-btn py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="library" class="w-3.5 h-3.5"></i><span>Atlas</span></button>
+      <button data-tab="people" class="tab-btn py-2.5 flex flex-col items-center gap-0.5 hover:text-slate-200 transition"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>People</span></button>
     </div>
 
     <!-- TAB: Entities -->
@@ -1076,6 +1103,7 @@ body.quality-low .ag-btn-focus {
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Faction</label>
             <input id="edit-faction" type="text" list="faction-datalist" placeholder="Pick or type a new one" class="edit-field w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 focus:outline-none focus:border-amber-500">
             <datalist id="faction-datalist"></datalist>
+            <button id="btn-open-faction" type="button" class="ppl-link">Open in People ›</button>
           </div>
           <div>
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Subtype / Spec</label>
@@ -1292,6 +1320,23 @@ body.quality-low .ag-btn-focus {
     </div>
 
     <!-- TAB: Atlas (factions, eras, snapshots) -->
+    <!-- TAB: People (v0.8.0) -->
+    <div id="tab-people" class="tab-pane hidden flex-1 flex flex-col overflow-hidden text-xs">
+      <div id="ppl-head" class="p-2 space-y-2 border-b border-slate-800/90 shrink-0">
+        <div class="ppl-seg" role="group" aria-label="People type">
+          <button type="button" data-pk="faction" class="ppl-segbtn active">Factions</button>
+          <button type="button" data-pk="org" class="ppl-segbtn">Orgs</button>
+          <button type="button" data-pk="character" class="ppl-segbtn">Characters</button>
+        </div>
+        <div class="flex gap-2 items-center">
+          <input id="ppl-search" type="search" placeholder="Search" aria-label="Search people" class="ppl-input flex-1">
+          <button type="button" class="ag-help-btn is-unseen" data-help-tip="factions-add" aria-label="Help: Add your first faction" aria-expanded="false" aria-controls="help-popover"><span class="ag-help-glyph">?</span></button>
+          <button id="ppl-add" type="button" class="ppl-btn ppl-add" aria-label="Add">+</button>
+        </div>
+      </div>
+      <div id="ppl-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+      <div id="ppl-detail" class="hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-3"></div>
+    </div>
     <div id="tab-atlas" class="tab-pane hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-4 text-xs">
       <section class="space-y-2">
         <span class="text-[10px] font-mono-tech uppercase tracking-wider text-amber-300 flex items-center gap-1">Display (this device only) <button type="button" class="ag-help-btn is-unseen" data-help-tip="quality-device" aria-label="Help: Display quality on this device" aria-expanded="false" aria-controls="help-popover"><span class="ag-help-glyph">?</span></button></span>
@@ -1310,15 +1355,6 @@ body.quality-low .ag-btn-focus {
         </div>
         <p class="text-[10px] text-slate-500">A snapshot is a named copy of the whole atlas you can roll back to. They live in this browser only, so still Export JSON for a real backup.</p>
         <div id="snapshot-list" class="space-y-1.5"></div>
-      </section>
-      <section class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono-tech uppercase tracking-wider text-amber-300">Factions</span>
-          <span class="flex items-center gap-1.5"><button type="button" class="ag-help-btn is-unseen" data-help-tip="factions-add" aria-label="Help: Add your first faction" aria-expanded="false" aria-controls="help-popover"><span class="ag-help-glyph">?</span></button>
-          <button id="btn-add-faction" class="px-2 py-1 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[10px]">Add Faction</button></span>
-        </div>
-        <p class="text-[10px] text-slate-500">Colour drives the territory halos. The eye hides a faction's places from the map.</p>
-        <div id="faction-list" class="space-y-1.5"></div>
       </section>
       <section class="space-y-2">
         <div class="flex items-center justify-between">
@@ -1392,7 +1428,7 @@ body.quality-low .ag-btn-focus {
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.7.1 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.8.0 • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1430,7 +1466,7 @@ body.quality-low .ag-btn-focus {
     <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-amber-500/35 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.7.1</div>
+          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.8.0</div>
           <h2 id="startup-modal-title" class="text-lg font-semibold text-amber-100 mt-0.5">Choose Your Galaxy</h2>
           <p class="text-xs text-slate-400 mt-1">Open the canonical SWOLEQuest Sea of Souls atlas, generate a deterministic seeded spiral galaxy, or load a saved JSON backup.</p>
         </div>
@@ -1504,7 +1540,7 @@ body.quality-low .ag-btn-focus {
       const ELEV_VISUAL_SCALE = 1.65; // Slight vertical exaggeration for cartographic clarity
 
       const DEFAULT_STATE = {
-  "version": 5,
+  "version": 6,
   "entities": [
     {
       "id": "sos-well-of-souls",
@@ -2655,7 +2691,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // =========================================================================
       // 2. STATE, MIGRATION, VALIDATION, AUTOSAVE, UNDO/REDO, SNAPSHOTS (v2; data format 3 since v0.4)
       // =========================================================================
-      const SCHEMA_VERSION = 5; // v0.6.6: natural kinds smbh/cluster/rift/hazard/satellite/remnant + form/spanKly/headingDeg (v0.5: nested tree, schema 4)
+      const SCHEMA_VERSION = 6; // v0.8.0: factions get ids/lore + orgs, characters, relations, networks (Hypergrid, reserved). Before: v0.6.6: natural kinds smbh/cluster/rift/hazard/satellite/remnant + form/spanKly/headingDeg (v0.5: nested tree, schema 4)
       const SNAP_KEY = STORAGE_KEY + '_snapshots';
       const META_KEY = STORAGE_KEY + '_meta';
       const ID_RE = /^[A-Za-z0-9_\-:.]{1,80}$/;
@@ -2675,6 +2711,42 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       function str(v, max) { if (v == null) return ''; return String(v).slice(0, max || 50000); }
       function uid(prefix) { return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
       function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      // v0.8.0 (schema 6): People records, typed relations, reserved Hypergrid fields
+      const POLITICAL_PALETTE = ['#f59e0b', '#0ea5e9', '#8b5cf6', '#e11d48', '#c026d3', '#10b981', '#ea580c', '#14b8a6', '#3b82f6', '#ec4899'];   // design-system politicalPalette
+      const POLITICAL_EMBLEMS = [['sunburst', 'solid'], ['chevron', 'solid'], ['diamond', 'dashed'], ['hex', 'solid'], ['gate', 'dotted'], ['shield', 'solid'], ['trident', 'dashed'], ['ring', 'double'], ['cross', 'solid'], ['crescent', 'dotted']];
+      const PORTRAIT_MAX = 16384;   // uploaded portrait cap: 16 KB of data-URL text
+      const REC_KINDS = ['faction', 'org', 'character', 'place'];
+      const FOC = 'faction|org|character';
+      // Agreed relationship types (Art Director 0.8.0 spec). Symmetric types are stored once; one-way types are stored a -> b.
+      const REL_TYPES = {
+        'ally':         { sym: true, label: 'Ally', pairs: [[FOC, FOC]] },
+        'rival':        { sym: true, label: 'Rival', pairs: [[FOC, FOC]] },
+        'at-war':       { sym: true, label: 'At war', pairs: [[FOC, FOC]] },
+        'kin':          { sym: true, label: 'Kin', pairs: [['character', 'character']] },
+        'related-to':   { sym: true, label: 'Related to', pairs: [[FOC, FOC + '|place']] },
+        'member-of':    { a: 'Member of', b: 'Has member', pairs: [['character|org', 'faction|org']] },
+        'leads':        { a: 'Leads', b: 'Led by', pairs: [['character', 'org|faction']] },
+        'reports-to':   { a: 'Reports to', b: 'Has report', pairs: [['org|character', 'org|character']] },
+        'vassal-of':    { a: 'Vassal of', b: 'Overlord of', pairs: [['faction', 'faction']] },
+        'stationed-at': { a: 'Stationed at', b: 'Hosts', pairs: [['character|org', 'place']] }
+      };
+      function relValid(type, ka, kb) {
+        const T = REL_TYPES[type]; if (!T) return false;
+        return T.pairs.some(([A, B]) => (A.split('|').includes(ka) && B.split('|').includes(kb)) || (T.sym && A.split('|').includes(kb) && B.split('|').includes(ka)));
+      }
+      function defaultEmblem(color) {
+        const i = POLITICAL_PALETTE.indexOf(String(color || '').toLowerCase());
+        const p = POLITICAL_EMBLEMS[i >= 0 ? i : 0];
+        return { glyph: i >= 0 ? p[0] : 'ring', frame: 'circle', border: i >= 0 ? p[1] : 'solid' };
+      }
+      function normEmblem(e, color) {
+        const A = window.AtlasEmblem || {}, d = defaultEmblem(color);
+        e = (e && typeof e === 'object') ? e : {};
+        return { glyph: A.GLYPHS && A.GLYPHS[e.glyph] ? e.glyph : d.glyph, frame: A.FRAMES && A.FRAMES[e.frame] ? e.frame : d.frame, border: A.BORDERS && A.BORDERS[e.border] ? e.border : d.border };
+      }
+      // Keep keys this version does not know (a newer build's fields) so import/export round-trips them.
+      function unknownKeys(o, known) { const c = {}; Object.keys(o).forEach(k => { if (!known.includes(k)) c[k] = o[k]; }); return c; }
+      function hgOf(o) { return (o.hg && typeof o.hg === 'object') ? o.hg : null; }
 
       // Turns any v1/v2 object (localStorage or imported file) into a clean v2 state.
       // Throws only if there is no entities list at all.
@@ -2837,25 +2909,81 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
         const factions = [];
         const seen = new Set();
+        const rawFac = {};
+        const facPal = (opts && opts.legacyProbe) ? PALETTE : POLITICAL_PALETTE;
         (Array.isArray(raw.factions) ? raw.factions : []).forEach(f => {
           if (!f || typeof f !== 'object') return;
           const name = str(f.name, 200).trim();
           if (!name || seen.has(name)) return;
           seen.add(name);
-          factions.push({ name, color: HEX_RE.test(f.color) ? f.color : PALETTE[factions.length % PALETTE.length], hidden: !!f.hidden });
+          rawFac[name] = f;
+          factions.push({ name, color: HEX_RE.test(f.color) ? f.color : facPal[factions.length % facPal.length], hidden: !!f.hidden });
         });
         entities.forEach(e => {
           if (e.faction && !seen.has(e.faction)) {
             seen.add(e.faction);
-            factions.push({ name: e.faction, color: PALETTE[factions.length % PALETTE.length], hidden: false });
+            factions.push({ name: e.faction, color: facPal[factions.length % facPal.length], hidden: false });
           }
         });
+        // v0.8.0 (schema 6): factions gain ids and lore; orgs, characters, relations; reserved Hypergrid list.
+        // The legacy fingerprint probe keeps the old faction shape so the v0.6.5 default check still matches.
+        let orgs = [], characters = [], relations = [], networks = [];
+        if (!(opts && opts.legacyProbe)) {
+          const entIds = new Set(entities.map(e => e.id));
+          const placeRef = v => { v = remap(str(v, 80)); return entIds.has(v) ? v : null; };
+          factions.forEach((f, i) => {
+            const r = rawFac[f.name] || {};
+            factions[i] = Object.assign(unknownKeys(r, ['id', 'name', 'color', 'hidden', 'desc', 'emblem', 'capitalId', 'hg']), {
+              id: safeId(r.id, 'fac'), name: f.name, color: f.color, hidden: f.hidden, desc: str(r.desc, 20000),
+              emblem: normEmblem(r.emblem, f.color), capitalId: placeRef(r.capitalId), hg: hgOf(r) });
+          });
+          const rawOrgs = (Array.isArray(raw.orgs) ? raw.orgs : []).filter(o => { if (o && typeof o === 'object') return true; report.dropped++; return false; });
+          const rawChars = (Array.isArray(raw.characters) ? raw.characters : []).filter(o => { if (o && typeof o === 'object') return true; report.dropped++; return false; });
+          rawOrgs.forEach(o => orgs.push(Object.assign(unknownKeys(o, ['id', 'name', 'desc', 'factionId', 'baseId', 'emblem', 'hg']), {
+            id: safeId(o.id, 'org'), name: str(o.name, 200).trim() || 'Unnamed Org', desc: str(o.desc, 20000), factionId: null, baseId: placeRef(o.baseId), emblem: normEmblem(o.emblem, null), hg: hgOf(o) })));
+          rawChars.forEach(c => {
+            const p = (c.portrait && typeof c.portrait === 'object') ? c.portrait : {};
+            const portrait = { seed: str(p.seed, 120), locked: !!p.locked };
+            if (typeof p.img === 'string' && p.img.startsWith('data:image/')) { if (p.img.length <= PORTRAIT_MAX) portrait.img = p.img; else report.fixed++; }
+            const tr = Array.isArray(c.traits) ? c.traits : (typeof c.traits === 'string' ? c.traits.split(',') : []);
+            characters.push(Object.assign(unknownKeys(c, ['id', 'name', 'role', 'desc', 'factionId', 'orgId', 'placeId', 'traits', 'portrait', 'hg']), {
+              id: safeId(c.id, 'chr'), name: str(c.name, 200).trim() || 'Unnamed Character', role: str(c.role, 200), desc: str(c.desc, 20000),
+              factionId: null, orgId: null, placeId: placeRef(c.placeId),
+              traits: [...new Set(tr.map(t => str(t, 60).trim()).filter(Boolean))].slice(0, 40), portrait, hg: hgOf(c) }));
+          });
+          const facIds = new Set(factions.map(f => f.id)), orgIds = new Set(orgs.map(o => o.id));
+          const ref = (set, v) => { v = remap(str(v, 80)); return set.has(v) ? v : null; };
+          orgs.forEach((o, i) => { o.factionId = ref(facIds, rawOrgs[i].factionId); });
+          characters.forEach((c, i) => { c.factionId = ref(facIds, rawChars[i].factionId); c.orgId = ref(orgIds, rawChars[i].orgId); });
+          const kindOf = new Map();
+          entities.forEach(e => kindOf.set(e.id, 'place'));
+          factions.forEach(f => kindOf.set(f.id, 'faction')); orgs.forEach(o => kindOf.set(o.id, 'org')); characters.forEach(c => kindOf.set(c.id, 'character'));
+          const relSeen = new Set();
+          (Array.isArray(raw.relations) ? raw.relations : []).forEach(r => {
+            if (!r || typeof r !== 'object') { report.dropped++; return; }
+            const end = x => { const id = remap(str(x && x.id, 80)); const k = kindOf.get(id); return k ? { k, id } : null; };
+            const a = end(r.a), b = end(r.b);
+            if (!a || !b || a.id === b.id) { report.dropped++; return; }
+            let type = REL_TYPES[r.type] ? r.type : 'related-to';
+            if (!relValid(type, a.k, b.k)) { if (relValid('related-to', a.k, b.k)) { type = 'related-to'; report.fixed++; } else { report.dropped++; return; } }
+            const key = REL_TYPES[type].sym ? type + '|' + [a.id, b.id].sort().join('|') : type + '|' + a.id + '|' + b.id;
+            if (relSeen.has(key)) { report.dropped++; return; }
+            relSeen.add(key);
+            const rel = Object.assign(unknownKeys(r, ['id', 'a', 'b', 'type', 'note', 'hg', 'layer', 'weight']), { id: safeId(r.id, 'rel'), a, b, type, note: str(r.note, 2000), hg: hgOf(r) });
+            if (typeof r.layer === 'string' && r.layer) rel.layer = str(r.layer, 80);   // reserved for the Hypergrid
+            if (r.weight != null && isFinite(Number(r.weight))) rel.weight = Number(r.weight);   // reserved for the Hypergrid
+            relations.push(rel);
+          });
+          networks = (Array.isArray(raw.networks) ? raw.networks : []).filter(n => n && typeof n === 'object');   // reserved, no UI yet
+        }
+        if (report.fromVersion > SCHEMA_VERSION) report.newerVersion = true;
+
 
         const ship = raw.ship || {};
         const ui = raw.ui || {};
         return {
           version: SCHEMA_VERSION,
-          entities, routes, aetherNodes, aetherSettings, overlays, factions, eras,
+          entities, routes, aetherNodes, aetherSettings, overlays, factions, eras, orgs, characters, relations, networks,
           ship: { rating: num(ship.rating, 1, 0.1, 10), hopLy: num(ship.hopLy, 3500, 500, 20000), voidDays: num(ship.voidDays, 3, 0.1, 100), upCurrentPct: num(ship.upCurrentPct, 25, 5, 100) },
           viewMode: raw.viewMode === 'player' ? 'player' : 'gm',
           eraIndex: Math.round(num(raw.eraIndex, 0, 0, eras.length)),
@@ -2921,6 +3049,17 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       function loadState() {
         const raw = readJSON(STORAGE_KEY, null);
         if (!raw) isFirstVisitNoSave = true;
+        if (raw && typeof raw === 'object') {
+          // v0.8.0: keep the pre-schema-6 save before migrating it (never replace a backup of the same or newer schema)
+          const rv = Number(raw.version) || 1;
+          const bkKey = rv < SCHEMA_VERSION ? STORAGE_KEY + '_backup_pre_v08' : rv > SCHEMA_VERSION ? STORAGE_KEY + '_backup_newer_schema' : null;
+          if (bkKey) {
+            try {
+              const old = readJSON(bkKey, null);
+              if (!old || rv > SCHEMA_VERSION || (Number(old.version) || 1) < rv) { localStorage.setItem(bkKey, JSON.stringify(raw)); loadReport.backupKey = bkKey; }
+            } catch (e) { loadReport.backupFailed = true; }
+          }
+        }
         if (raw) {
           try {
             const loaded = normalizeState(raw, loadReport);
@@ -3072,7 +3211,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.7';
+      const APP_VERSION = '0.8.0';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -4943,25 +5082,49 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       }
 
       // Faction territory: stacked translucent discs (depth) + a crisp rim ring on the plane.
+      // v0.8.0: territories are batched. Every faction place adds quads to one merged mesh per sheet and
+      // segments to one merged rim, so the Politics layer costs 1 + sheets draw calls however many places are owned
+      // (Low: 2). Before, each place added 1-3 meshes and a line.
+      let terrBatch = null;
       function addTerritory(ent, wp, sc) {
+        if (!terrBatch) terrBatch = { sheets: [], rim: [], rimCol: [] };
         const col = new THREE.Color(factionColor(ent.faction));
         const size = 9 + sc * 3;
         const n = QP().territorySheets;
         const ys = n === 1 ? [0.08] : n === 2 ? [0.08, 0.9] : [0.08, 0.75, 1.5];
-        const ops = n === 1 ? [0.3] : n === 2 ? [0.26, 0.12] : [0.24, 0.13, 0.07];
         ys.forEach((y, i) => {
-          const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-            new THREE.MeshBasicMaterial({ map: softDotTex, color: col, transparent: true, opacity: ops[i], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-          halo.rotation.x = -Math.PI / 2;
-          const s = size * (1 - i * 0.12);
-          halo.scale.set(s, s, 1);
-          halo.position.set(wp.x, y, wp.z);
-          layers.factions.add(halo);
+          const b = terrBatch.sheets[i] || (terrBatch.sheets[i] = { pos: [], uv: [], col: [] });
+          const h = size * (1 - i * 0.12) / 2;
+          const x0 = wp.x - h, x1 = wp.x + h, z0 = wp.z - h, z1 = wp.z + h;
+          b.pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1);
+          b.uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+          for (let v = 0; v < 6; v++) b.col.push(col.r, col.g, col.b);
         });
-        const pts = [];
         const rr = size * 0.36;
-        for (let i = 0; i <= 56; i++) { const a = i / 56 * Math.PI * 2; pts.push(new THREE.Vector3(wp.x + Math.cos(a) * rr, 0.09, wp.z + Math.sin(a) * rr)); }
-        layers.factions.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.35 })));
+        for (let i = 0; i < 56; i++) {
+          const a0 = i / 56 * Math.PI * 2, a1 = (i + 1) / 56 * Math.PI * 2;
+          terrBatch.rim.push(wp.x + Math.cos(a0) * rr, 0.09, wp.z + Math.sin(a0) * rr, wp.x + Math.cos(a1) * rr, 0.09, wp.z + Math.sin(a1) * rr);
+          terrBatch.rimCol.push(col.r, col.g, col.b, col.r, col.g, col.b);
+        }
+      }
+      function flushTerritories() {
+        const tb = terrBatch; terrBatch = null;
+        if (!tb) return;
+        const n = tb.sheets.length;
+        const ops = n === 1 ? [0.3] : n === 2 ? [0.26, 0.12] : [0.24, 0.13, 0.07];
+        tb.sheets.forEach((b, i) => {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+          geo.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+          layers.factions.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: softDotTex, vertexColors: true, transparent: true, opacity: ops[i], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
+        });
+        if (tb.rim.length) {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(tb.rim, 3));
+          geo.setAttribute('color', new THREE.Float32BufferAttribute(tb.rimCol, 3));
+          layers.factions.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35 })));
+        }
       }
 
       // =========================================================================
@@ -6002,6 +6165,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         clearGroup(layers.stalks);
         const stalkBatches = {};   // v0.6.6: one LineSegments per entity type
         clearGroup(layers.factions);
+        terrBatch = null;
         pickableMeshes.length = 0;
         labelsLayer.innerHTML = '';
         entityLabelEls.clear();
@@ -6112,6 +6276,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           labelsLayer.appendChild(lbl);
           entityLabelEls.set(ent.id, { el: lbl, w: 0, h: 0, ent });
         });
+        flushTerritories();   // v0.8.0: one merged territory batch
         Object.keys(stalkBatches).forEach(et => {
           const b = stalkBatches[et];
           if (!b.pts.length) return;
@@ -6796,6 +6961,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (tabName === 'distance') syncDistanceUI();
         if (tabName === 'aether') renderAetherNodesList();
         if (tabName === 'atlas') renderAtlasTab();
+        if (tabName === 'people') renderPeople();
       }
 
       function updateStatsBar() {
@@ -7193,7 +7359,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const newFaction = vals.faction && !state.factions.some(f => f.name === vals.faction);
         mutate('Edit ' + vals.name, () => {
           Object.assign(ent, vals);
-          if (newFaction) state.factions.push({ name: vals.faction, color: PALETTE[state.factions.length % PALETTE.length], hidden: false });
+          if (newFaction) state.factions.push(makeFaction(vals.faction));
         }, { coalesceKey: 'edit:' + ent.id });
         rebuildEntities3D();
         if (posChanged) { rebuildRoutes3D(); rebuildMeasure3D(); computeDistanceReadout(); }
@@ -7680,46 +7846,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         }, { input: true, defaultValue: def, safe: true, confirmLabel: 'Save' });
       }
 
-      function renderFactions() {
-        const el = document.getElementById('faction-list');
-        el.innerHTML = state.factions.length ? state.factions.map((f, i) => {
-          const count = state.entities.filter(e => e.faction === f.name).length;
-          return '<div class="p-1.5 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center gap-1.5" data-fac="' + i + '">' +
-            '<input type="color" class="fac-color w-7 h-6 rounded bg-transparent border border-slate-700" value="' + escapeHtml(f.color) + '">' +
-            '<input type="text" class="fac-name flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-amber-400 focus:outline-none text-[11px] text-slate-200" value="' + escapeHtml(f.name) + '">' +
-            '<span class="text-[10px] text-slate-500 font-mono-tech">' + count + '</span>' +
-            '<button class="fac-eye p-1 ' + (f.hidden ? 'text-slate-600' : 'text-emerald-300') + '" title="' + (f.hidden ? 'Show on map' : 'Hide from map') + '"><i data-lucide="' + (f.hidden ? 'eye-off' : 'eye') + '" class="w-3.5 h-3.5"></i></button>' +
-            '<button class="fac-del p-1 text-slate-500 hover:text-rose-400" title="' + (count ? 'Still used by ' + count + ' places' : 'Delete') + '"' + (count ? ' disabled style="opacity:.3"' : '') + '><i data-lucide="x" class="w-3.5 h-3.5"></i></button>' +
-          '</div>';
-        }).join('') : '<div class="text-[10px] text-slate-500">No factions yet. The Sea of Souls starts factionless—tap Add Faction to create one.</div>';
-        el.querySelectorAll('[data-fac]').forEach(row => {
-          const f = state.factions[Number(row.dataset.fac)];
-          row.querySelector('.fac-color').addEventListener('input', e => {
-            mutate('Faction colour', () => { f.color = HEX_RE.test(e.target.value) ? e.target.value : f.color; }, { coalesceKey: 'faccol:' + f.name });
-            rebuildEntities3D(); renderEntityList();
-          });
-          row.querySelector('.fac-name').addEventListener('change', e => {
-            const nn = e.target.value.trim().slice(0, 200);
-            if (!nn || nn === f.name) { e.target.value = f.name; return; }
-            if (state.factions.some(x => x.name === nn)) { showToast('A faction with that name already exists.'); e.target.value = f.name; return; }
-            const old = f.name;
-            mutate('Rename faction', () => { state.entities.forEach(en => { if (en.faction === old) en.faction = nn; }); f.name = nn; });
-            if (factionFilter === old) factionFilter = nn;
-            renderFactionFilter(); renderEntityList(); populateInspector(); renderFactions();
-          });
-          row.querySelector('.fac-eye').addEventListener('click', () => {
-            f.hidden = !f.hidden;
-            persistView();
-            refreshViewDependent();
-            renderFactions();
-          });
-          row.querySelector('.fac-del').addEventListener('click', () => {
-            mutate('Delete faction', () => { state.factions = state.factions.filter(x => x !== f); });
-            renderFactions(); renderFactionFilter();
-          });
-        });
-        lucide.createIcons();
-      }
+      // v0.8.0: the faction list moved from Atlas to the People tab.
+      function renderFactions() { if (activeTab === 'people') renderPeople(); }
 
       function renderEras() {
         const el = document.getElementById('era-list');
@@ -7945,7 +8073,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       function exportJSON() {
         flushEditForm();
-        downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), 'atlas_galacticus_' + new Date().toISOString().slice(0, 10) + '.json');
+        downloadBlob(new Blob([JSON.stringify(Object.assign({ _about: 'Atlas Galacticus v' + APP_VERSION + ' save (schema ' + SCHEMA_VERSION + '). Open it in v0.8.0 or newer. v0.7.1 and older load the map, places and faction colours but drop orgs, characters, relationships and faction details.' }, state), null, 2)], { type: 'application/json' }), 'atlas_galacticus_' + new Date().toISOString().slice(0, 10) + '.json');
         meta.lastExportAt = Date.now();
         meta.changesSinceExport = 0;
         writeMeta();
@@ -7968,6 +8096,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         fullRefresh();
         const bits = ['Imported ' + state.entities.length + ' entities'];
         if (report.fromVersion < SCHEMA_VERSION) bits.push('upgraded from v' + report.fromVersion);
+        if (report.newerVersion) bits.push('made by a newer version, some details may be missing');
         if (report.kindsMigrated) bits.push(report.kindsMigrated + ' objects moved to their new map symbols');
         if (report.fixed) bits.push(report.fixed + ' ids fixed');
         if (report.dropped) bits.push(report.dropped + ' broken items skipped');
@@ -7976,6 +8105,426 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         agPlay('mus_stinger_discovery');
         return true;
       }
+
+      // =========================================================================
+      // 21b. PEOPLE (v0.8.0): factions, orgs, characters and typed relations
+      // Lists only, no map layer (the faction map layer is 0.8.1).
+      // =========================================================================
+      let pplKind = 'faction';   // which segment is showing
+      let pplOpen = null;        // id of the record whose detail is open
+      let pplPicker = false;     // faction preset picker is open
+      let pplRel = null;         // + Relation steps: {step, type, side, target}
+      let pplQuery = '';
+      const pplImgCache = new Map();
+      function pplList(k) { return k === 'faction' ? state.factions : k === 'org' ? state.orgs : state.characters; }
+      function pplFind(id) {
+        if (!id) return null;
+        for (const k of ['faction', 'org', 'character']) { const r = pplList(k).find(x => x.id === id); if (r) return { k, rec: r }; }
+        const e = entById(id);
+        return e ? { k: 'place', rec: e } : null;
+      }
+      function pplName(id) { const f = pplFind(id); return f ? f.rec.name : '(missing)'; }
+      function factionById(id) { return id ? state.factions.find(f => f.id === id) || null : null; }
+      function factionByName(n) { return n ? state.factions.find(f => f.name === n) || null : null; }
+      function nextPoliticalColor() {
+        const used = new Set(state.factions.map(f => f.color.toLowerCase()));
+        return POLITICAL_PALETTE.find(c => !used.has(c)) || POLITICAL_PALETTE[state.factions.length % POLITICAL_PALETTE.length];
+      }
+      // Builds a new faction record (used by People, the Lore faction field and the old Add Faction path).
+      function makeFaction(name, preset) {
+        const color = preset && HEX_RE.test(preset.color) ? preset.color : nextPoliticalColor();
+        return { id: uid('fac'), name, color, hidden: false, desc: '',
+          emblem: preset ? { glyph: preset.glyph, frame: preset.frame, border: preset.border } : defaultEmblem(color), capitalId: null, hg: null };
+      }
+      function uniqueFactionName(n) { let s = n, i = 2; while (state.factions.some(f => f.name === s)) s = n + ' ' + (i++); return s; }
+      // Cleans every reference to a deleted record. Always call inside the same mutate() as the delete, so one Undo restores all.
+      function purgeRefs(kind, id) {
+        state.relations = state.relations.filter(r => r.a.id !== id && r.b.id !== id);
+        if (kind === 'place') {
+          state.factions.forEach(f => { if (f.capitalId === id) f.capitalId = null; });
+          state.orgs.forEach(o => { if (o.baseId === id) o.baseId = null; });
+          state.characters.forEach(c => { if (c.placeId === id) c.placeId = null; });
+        } else if (kind === 'faction') {
+          const f = factionById(id);
+          if (f) state.entities.forEach(e => { if (e.faction === f.name) e.faction = ''; });
+          state.orgs.forEach(o => { if (o.factionId === id) o.factionId = null; });
+          state.characters.forEach(c => { if (c.factionId === id) c.factionId = null; });
+        } else if (kind === 'org') {
+          state.characters.forEach(c => { if (c.orgId === id) c.orgId = null; });
+        }
+      }
+      function emblemURL(em, color) {
+        const key = 'e|' + em.glyph + em.frame + em.border + color;
+        if (!pplImgCache.has(key)) {
+          let svg = '';
+          try { svg = window.AtlasEmblem.buildEmblemSVG({ glyph: em.glyph, frame: em.frame, border: em.border, color, size: 32 }); } catch (e) { svg = ''; }
+          if (svg && svg.indexOf('xmlns') < 0) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+          pplImgCache.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+        }
+        return pplImgCache.get(key);
+      }
+      function seedRng(s) {
+        let h = 2166136261;
+        s = String(s);
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return () => { h = (h + 0x6D2B79F5) | 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      }
+      function portraitSeed(c) { return c.portrait.seed || (c.name + '|' + c.traits.join(',')); }
+      // Procedural 64x64 portrait: deterministic from the seed, tinted by the faction colour.
+      function drawPortrait(seed, color) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+        const g = cv.getContext('2d'); const r = seedRng(seed);
+        const bg = g.createLinearGradient(0, 0, 0, 64); bg.addColorStop(0, color); bg.addColorStop(1, '#0b1020');
+        g.fillStyle = bg; g.fillRect(0, 0, 64, 64);
+        const skins = ['#f1c9a5', '#d9a47c', '#a8714c', '#6b4430', '#9ad0c2', '#b9a7e0', '#8fb3e8', '#c9d1a0'];
+        const cloth = ['#1e293b', '#334155', '#3f1d38', '#14352e', '#3b2a12', '#1f2a44'];
+        const skin = skins[Math.floor(r() * skins.length)], suit = cloth[Math.floor(r() * cloth.length)];
+        g.fillStyle = suit; g.beginPath(); g.ellipse(32, 66, 26, 18, 0, Math.PI, 0); g.fill();
+        g.fillStyle = color; g.fillRect(30, 48, 4, 16);
+        const hw = 11 + r() * 4, hh = 13 + r() * 3;
+        g.fillStyle = skin; g.beginPath(); g.ellipse(32, 30, hw, hh, 0, 0, Math.PI * 2); g.fill();
+        const style = Math.floor(r() * 4);
+        g.fillStyle = ['#1c1917', '#78350f', '#e5e7eb', '#7c2d12', '#312e81'][Math.floor(r() * 5)];
+        if (style === 0) { g.beginPath(); g.ellipse(32, 22, hw + 1, 9, 0, Math.PI, 0); g.fill(); }
+        else if (style === 1) { g.fillStyle = suit; g.beginPath(); g.ellipse(32, 30, hw + 4, hh + 5, 0, Math.PI * 1.05, Math.PI * 1.95); g.lineTo(32, 10); g.fill(); }
+        else if (style === 2) { g.fillStyle = '#94a3b8'; g.beginPath(); g.ellipse(32, 26, hw + 2, hh, 0, Math.PI, 0); g.fill(); g.fillStyle = color; g.fillRect(32 - hw, 28, hw * 2, 3); }
+        const ey = 30 + r() * 3, ex = 4 + r() * 2;
+        g.fillStyle = r() < 0.2 ? color : '#0f172a';
+        g.fillRect(32 - ex - 2, ey, 3, 2); g.fillRect(32 + ex - 1, ey, 3, 2);
+        if (r() < 0.35) { g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath(); g.moveTo(32 - hw + 2, 36 + r() * 4); g.lineTo(32 - 3, 40); g.stroke(); }
+        return cv.toDataURL('image/png');
+      }
+      function charColor(c) { const f = factionById(c.factionId); return f ? f.color : '#64748b'; }
+      function portraitURL(c) {
+        if (c.portrait.img) return c.portrait.img;
+        const key = 'p|' + portraitSeed(c) + '|' + charColor(c);
+        if (!pplImgCache.has(key)) { if (pplImgCache.size > 400) pplImgCache.clear(); pplImgCache.set(key, drawPortrait(portraitSeed(c), charColor(c))); }
+        return pplImgCache.get(key);
+      }
+      // Uploaded portraits are shrunk to 64x64 JPEG and must fit in PORTRAIT_MAX characters of data URL (16 KB).
+      function acceptPortraitDataURL(charId, url) {
+        if (typeof url !== 'string' || !url.startsWith('data:image/') || url.length > PORTRAIT_MAX) return false;
+        const c = state.characters.find(x => x.id === charId); if (!c) return false;
+        mutate('Portrait for ' + c.name, () => { c.portrait.img = url; });
+        return true;
+      }
+      function uploadPortrait(charId, file) {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+            const s = Math.min(im.width, im.height);
+            cv.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 64, 64);
+            let url = '';
+            for (const q of [0.85, 0.7, 0.5, 0.35]) { url = cv.toDataURL('image/jpeg', q); if (url.length <= PORTRAIT_MAX) break; }
+            if (acceptPortraitDataURL(charId, url)) { renderPeople(); showToast('Portrait added.'); }
+            else { showToast('That picture is too large even at 64×64 (16 KB limit).'); agPlay('ui_error'); }
+          };
+          im.onerror = () => { showToast('Could not read that picture.'); agPlay('ui_error'); };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      }
+      function recIcon(k, rec) {
+        if (k === 'faction') return emblemURL(rec.emblem, rec.color);
+        if (k === 'org') { const f = factionById(rec.factionId); return emblemURL(rec.emblem, f ? f.color : '#94a3b8'); }
+        return portraitURL(rec);
+      }
+      function recSub(k, rec) {
+        if (k === 'faction') {
+          const n = state.entities.filter(e => e.faction === rec.name).length;
+          const m = state.orgs.filter(o => o.factionId === rec.id).length + state.characters.filter(c => c.factionId === rec.id).length;
+          return n + ' place' + (n === 1 ? '' : 's') + ' • ' + m + ' member' + (m === 1 ? '' : 's') + (rec.hidden ? ' • hidden on map' : '');
+        }
+        if (k === 'org') { const f = factionById(rec.factionId); return [f ? f.name : 'No faction', rec.baseId ? 'Base: ' + pplName(rec.baseId) : ''].filter(Boolean).join(' • '); }
+        const f = factionById(rec.factionId);
+        return [rec.role || 'No role', f ? f.name : ''].filter(Boolean).join(' • ');
+      }
+      const PPL_SEG = { faction: 'Factions', org: 'Orgs', character: 'Characters' };
+      function pplOpenRecord(id) {
+        const f = pplFind(id);
+        if (!f) return;
+        if (f.k === 'place') { selectEntity(id, true); return; }
+        pplKind = f.k; pplOpen = id; pplPicker = false; pplRel = null;
+        if (activeTab !== 'people') switchTab('people'); else renderPeople();
+      }
+      function renderPeople() {
+        const listEl = document.getElementById('ppl-list'), detEl = document.getElementById('ppl-detail');
+        if (!listEl) return;
+        document.querySelectorAll('.ppl-segbtn').forEach(b => b.classList.toggle('active', b.dataset.pk === pplKind));
+        if (pplOpen && !pplFind(pplOpen)) { pplOpen = null; pplRel = null; }
+        const showDetail = !!pplOpen || pplPicker;
+        listEl.classList.toggle('hidden', showDetail);
+        detEl.classList.toggle('hidden', !showDetail);
+        document.getElementById('ppl-head').classList.toggle('hidden', showDetail);
+        if (pplPicker) return renderFactionPicker(detEl);
+        if (pplOpen) return renderPeopleDetail(detEl);
+        const q = pplQuery.toLowerCase();
+        const all = pplList(pplKind).filter(r => !q || r.name.toLowerCase().includes(q));
+        const rows = all.slice(0, 300);
+        let html = rows.map(r =>
+          '<div class="ppl-rowwrap"><button type="button" class="ppl-row" data-open="' + escapeHtml(r.id) + '">' +
+            '<img class="ppl-av" alt="" src="' + recIcon(pplKind, r) + '">' +
+            '<span class="flex-1 min-w-0"><span class="block truncate text-[13px] text-slate-100">' + escapeHtml(r.name) + '</span>' +
+            '<span class="block truncate text-[11px] text-slate-400">' + escapeHtml(recSub(pplKind, r)) + '</span></span>' +
+            '<span class="text-slate-500 text-lg" aria-hidden="true">›</span></button>' +
+            (pplKind === 'faction' ? '<button type="button" class="ppl-btn ppl-eye" data-eye="' + escapeHtml(r.id) + '" title="' + (r.hidden ? 'Show on map' : 'Hide from map') + '" aria-label="' + (r.hidden ? 'Show on map' : 'Hide from map') + '">' + (r.hidden ? '◌' : '◉') + '</button>' : '') +
+          '</div>').join('');
+        if (all.length > rows.length) html += '<div class="text-[11px] text-slate-500 p-2">Showing the first 300. Search to narrow the list.</div>';
+        if (!all.length) html = '<div class="text-[12px] text-slate-400 p-2 leading-relaxed">' + (q ? 'Nothing matches that search.' :
+          pplKind === 'faction' ? 'No factions yet. The Sea of Souls starts factionless. Tap + to add one, blank or from a preset.' :
+          pplKind === 'org' ? 'No orgs yet. Tap + to add a guild, fleet, house or company.' : 'No characters yet. Tap + to add one.') + '</div>';
+        listEl.innerHTML = html;
+      }
+      function renderFactionPicker(el) {
+        const presets = window.AtlasEmblem.PRESET_FACTIONS.filter(p => !state.factions.some(f => f.name === p.name));
+        el.innerHTML = '<button type="button" class="ppl-btn ppl-back" data-back="1">‹ Factions</button>' +
+          '<div class="text-[13px] text-amber-100 font-semibold">New faction</div>' +
+          '<button type="button" class="ppl-row" data-preset="-1"><span class="ppl-av ppl-plus">+</span><span class="flex-1 text-[13px] text-slate-100">Blank faction</span></button>' +
+          '<span class="ppl-lbl">Or start from a preset</span>' +
+          presets.map(p => '<button type="button" class="ppl-row" data-preset="' + window.AtlasEmblem.PRESET_FACTIONS.indexOf(p) + '"><img class="ppl-av" alt="" src="' +
+            emblemURL(p, p.color) + '"><span class="flex-1 truncate text-[13px] text-slate-100">' + escapeHtml(p.name) + '</span></button>').join('');
+      }
+      function placeOptions(sel) {
+        const ents = state.entities.filter(e => !(isPlayer() && e.secret)).slice().sort((a, b) => a.name.localeCompare(b.name));
+        return '<option value="">— none —</option>' + ents.map(e => '<option value="' + escapeHtml(e.id) + '"' + (e.id === sel ? ' selected' : '') + '>' + escapeHtml(e.name) + '</option>').join('');
+      }
+      function recOptions(list, sel, none) {
+        return '<option value="">' + none + '</option>' + list.map(r => '<option value="' + escapeHtml(r.id) + '"' + (r.id === sel ? ' selected' : '') + '>' + escapeHtml(r.name) + '</option>').join('');
+      }
+      function emblemFields(em) {
+        const opt = (obj, v) => Object.keys(obj).map(k => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + k + '</option>').join('');
+        const A = window.AtlasEmblem;
+        return '<div class="grid grid-cols-3 gap-2"><select class="ppl-input" data-em="glyph" aria-label="Emblem symbol">' + opt(A.GLYPHS, em.glyph) + '</select>' +
+          '<select class="ppl-input" data-em="frame" aria-label="Emblem frame">' + opt(A.FRAMES, em.frame) + '</select>' +
+          '<select class="ppl-input" data-em="border" aria-label="Emblem border">' + opt(A.BORDERS, em.border) + '</select></div>';
+      }
+      function chip(id, extra, relId) {
+        return '<span class="ppl-chip"><button type="button" class="ppl-chipgo" data-go="' + escapeHtml(id) + '">' + escapeHtml(pplName(id)) + (extra ? ' <span class="text-slate-400">' + escapeHtml(extra) + '</span>' : '') + '</button>' +
+          (relId ? '<button type="button" class="ppl-chipx" data-delrel="' + escapeHtml(relId) + '" aria-label="Remove relationship">×</button>' : '') + '</span>';
+      }
+      function relLabel(r, side) { const T = REL_TYPES[r.type]; return T.sym ? T.label : side === 'a' ? T.a : T.b; }
+      function relationsHtml(k, rec) {
+        const groups = {};
+        state.relations.forEach(r => {
+          const side = r.a.id === rec.id ? 'a' : r.b.id === rec.id ? 'b' : null;
+          if (!side) return;
+          const lab = relLabel(r, side);
+          (groups[lab] = groups[lab] || []).push(chip(side === 'a' ? r.b.id : r.a.id, r.note ? '· ' + r.note.slice(0, 40) : '', r.id));
+        });
+        let h = '<div class="flex items-center justify-between"><span class="ppl-lbl">Relationships</span>' +
+          (pplRel ? '' : '<button type="button" class="ppl-btn" data-addrel="1">+ Relation</button>') + '</div>';
+        if (pplRel) h += relStepHtml(k, rec);
+        const keys = Object.keys(groups);
+        h += keys.length ? keys.map(lab => '<div><div class="text-[11px] text-slate-400 mb-1">' + escapeHtml(lab) + '</div><div class="flex flex-wrap gap-1.5">' + groups[lab].join('') + '</div></div>').join('')
+          : '<div class="text-[11px] text-slate-500">None yet.</div>';
+        return h;
+      }
+      // Options for step 1: every type this record can take part in, on either end.
+      function relChoices(k) {
+        const out = [];
+        Object.keys(REL_TYPES).forEach(t => {
+          const T = REL_TYPES[t];
+          if (T.sym) { if (REC_KINDS.some(o => relValid(t, k, o))) out.push({ type: t, side: 'a', label: T.label }); return; }
+          if (REC_KINDS.some(o => relValid(t, k, o))) out.push({ type: t, side: 'a', label: T.a });
+          if (REC_KINDS.some(o => relValid(t, o, k))) out.push({ type: t, side: 'b', label: T.b });
+        });
+        return out;
+      }
+      function relTargets(k, rec) {
+        const out = [];
+        const ok = (ok2, id) => {
+          if (id === rec.id) return false;
+          const a = pplRel.side === 'a' ? { k, id: rec.id } : { k: ok2, id }, b = pplRel.side === 'a' ? { k: ok2, id } : { k, id: rec.id };
+          return relValid(pplRel.type, a.k, b.k) && !relDuplicate(pplRel.type, a.id, b.id);
+        };
+        ['faction', 'org', 'character'].forEach(kk => pplList(kk).forEach(r => { if (ok(kk, r.id)) out.push({ k: kk, id: r.id, name: r.name }); }));
+        state.entities.forEach(e => { if (!(isPlayer() && e.secret) && ok('place', e.id)) out.push({ k: 'place', id: e.id, name: e.name }); });
+        return out;
+      }
+      function relDuplicate(type, aId, bId) {
+        const sym = REL_TYPES[type].sym;
+        return state.relations.some(r => r.type === type && ((r.a.id === aId && r.b.id === bId) || (sym && r.a.id === bId && r.b.id === aId)));
+      }
+      function relStepHtml(k, rec) {
+        let h = '<div class="ppl-relbox space-y-2">';
+        if (pplRel.step === 1) {
+          h += '<div class="text-[12px] text-slate-300">1 of 3 · Pick a type</div><div class="grid grid-cols-2 gap-1.5">' +
+            relChoices(k).map(c => '<button type="button" class="ppl-btn" data-reltype="' + c.type + '" data-relside="' + c.side + '">' + escapeHtml(c.label) + '</button>').join('') + '</div>';
+        } else if (pplRel.step === 2) {
+          const q = (pplRel.q || '').toLowerCase();
+          const all = relTargets(k, rec).filter(t => !q || t.name.toLowerCase().includes(q));
+          h += '<div class="text-[12px] text-slate-300">2 of 3 · ' + escapeHtml(pplRel.side === 'a' ? REL_TYPES[pplRel.type].a || REL_TYPES[pplRel.type].label : REL_TYPES[pplRel.type].b) + ' who?</div>' +
+            '<input type="search" class="ppl-input" id="ppl-relq" placeholder="Search" value="' + escapeHtml(pplRel.q || '') + '">' +
+            '<div class="space-y-1 max-h-64 overflow-y-auto custom-scroll" id="ppl-reltargets">' + relTargetRows(all) + '</div>';
+        } else {
+          h += '<div class="text-[12px] text-slate-300">3 of 3 · ' + escapeHtml(pplName(pplRel.target)) + ' · optional note</div>' +
+            '<input type="text" class="ppl-input" id="ppl-relnote" maxlength="2000" placeholder="Note (optional)">' +
+            '<button type="button" class="ppl-btn ppl-primary w-full" data-relsave="1">Save relationship</button>';
+        }
+        return h + '<button type="button" class="ppl-btn w-full" data-relcancel="1">Cancel</button></div>';
+      }
+      function relTargetRows(all) {
+        const KL = { faction: 'Faction', org: 'Org', character: 'Character', place: 'Place' };
+        return all.slice(0, 60).map(t => '<button type="button" class="ppl-row" data-reltarget="' + escapeHtml(t.id) + '"><span class="flex-1 truncate text-[13px] text-slate-100">' + escapeHtml(t.name) +
+          '</span><span class="text-[10px] text-slate-500 uppercase">' + KL[t.k] + '</span></button>').join('') || '<div class="text-[11px] text-slate-500">No valid targets.</div>';
+      }
+      function renderPeopleDetail(el) {
+        const { k, rec } = pplFind(pplOpen);
+        const F = (label, inner) => '<div><span class="ppl-lbl">' + label + '</span>' + inner + '</div>';
+        const chips = arr => arr.length ? '<div class="flex flex-wrap gap-1.5">' + arr.join('') + '</div>' : '<div class="text-[11px] text-slate-500">None.</div>';
+        let h = '<button type="button" class="ppl-btn ppl-back" data-back="1">‹ ' + PPL_SEG[k] + '</button>';
+        h += F('Name', '<input type="text" class="ppl-input" data-f="name" maxlength="200" value="' + escapeHtml(rec.name) + '">');
+        if (k === 'faction') {
+          h += F('Colour', '<div class="flex flex-wrap gap-1.5">' + POLITICAL_PALETTE.map(c => '<button type="button" class="ppl-sw' + (c === rec.color ? ' on' : '') + '" data-col="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '"></button>').join('') +
+            '<input type="color" class="ppl-sw ppl-colin" data-colin="1" value="' + escapeHtml(rec.color) + '" aria-label="Custom colour"></div>');
+          h += F('Emblem', '<div class="flex items-center gap-2"><img class="ppl-av44" alt="" src="' + emblemURL(rec.emblem, rec.color) + '"><div class="flex-1">' + emblemFields(rec.emblem) + '</div></div>');
+          h += F('Capital (HQ)', '<select class="ppl-input" data-ref="capitalId">' + placeOptions(rec.capitalId) + '</select>');
+          h += '<button type="button" class="ppl-btn w-full" data-eye="' + escapeHtml(rec.id) + '">' + (rec.hidden ? 'Hidden on map · tap to show' : 'Shown on map · tap to hide') + '</button>';
+        } else if (k === 'org') {
+          const f = factionById(rec.factionId);
+          h += F('Emblem', '<div class="flex items-center gap-2"><img class="ppl-av44" alt="" src="' + emblemURL(rec.emblem, f ? f.color : '#94a3b8') + '"><div class="flex-1">' + emblemFields(rec.emblem) + '</div></div>');
+          h += F('Faction', '<select class="ppl-input" data-ref="factionId">' + recOptions(state.factions, rec.factionId, '— none —') + '</select>');
+          h += F('Base', '<select class="ppl-input" data-ref="baseId">' + placeOptions(rec.baseId) + '</select>');
+        } else {
+          h += F('Portrait', '<div class="flex items-center gap-2"><img class="ppl-av64" alt="" src="' + portraitURL(rec) + '">' +
+            '<div class="grid grid-cols-2 gap-1.5 flex-1"><button type="button" class="ppl-btn" data-reroll="1"' + (rec.portrait.locked || rec.portrait.img ? ' disabled' : '') + '>Reroll</button>' +
+            '<button type="button" class="ppl-btn" data-lock="1">' + (rec.portrait.locked ? 'Unlock' : 'Lock') + '</button>' +
+            '<label class="ppl-btn flex items-center justify-center cursor-pointer">Upload<input type="file" accept="image/*" class="hidden" data-upload="1"></label>' +
+            '<button type="button" class="ppl-btn" data-clearimg="1"' + (rec.portrait.img ? '' : ' disabled') + '>Use generated</button></div></div>');
+          h += F('Role', '<input type="text" class="ppl-input" data-f="role" maxlength="200" value="' + escapeHtml(rec.role) + '">');
+          h += F('Faction', '<select class="ppl-input" data-ref="factionId">' + recOptions(state.factions, rec.factionId, '— none —') + '</select>');
+          h += F('Org', '<select class="ppl-input" data-ref="orgId">' + recOptions(state.orgs, rec.orgId, '— none —') + '</select>');
+          h += F('Home or location', '<select class="ppl-input" data-ref="placeId">' + placeOptions(rec.placeId) + '</select>');
+          h += F('Traits (comma separated)', '<input type="text" class="ppl-input" data-f="traits" value="' + escapeHtml(rec.traits.join(', ')) + '">');
+        }
+        h += F('Description', '<textarea class="ppl-input" data-f="desc" rows="4">' + escapeHtml(rec.desc) + '</textarea>');
+        if (k === 'faction') {
+          h += F('Places', chips(state.entities.filter(e => e.faction === rec.name).slice(0, 24).map(e => chip(e.id))));
+          h += F('Orgs', chips(state.orgs.filter(o => o.factionId === rec.id).map(o => chip(o.id))));
+          h += F('Characters', chips(state.characters.filter(c => c.factionId === rec.id).map(c => chip(c.id))));
+        } else if (k === 'org') {
+          h += F('Members', chips(state.characters.filter(c => c.orgId === rec.id).map(c => chip(c.id, c.role ? '· ' + c.role : ''))));
+        }
+        h += '<div class="space-y-2">' + relationsHtml(k, rec) + '</div>';
+        h += '<button type="button" class="ppl-btn ppl-danger w-full" data-del="1">Delete ' + PPL_SEG[k].slice(0, -1).toLowerCase() + '</button>';
+        el.innerHTML = h;
+      }
+      function pplRefreshMap() { rebuildEntities3D(); renderEntityList(); renderFactionFilter(); }
+      function pplEdit(label, fn, key) { mutate(label, fn, key ? { coalesceKey: key } : undefined); }
+      function bindPeople() {
+        const pane = document.getElementById('tab-people');
+        if (!pane) return;
+        pane.querySelectorAll('.ppl-segbtn').forEach(b => b.addEventListener('click', () => { pplKind = b.dataset.pk; pplOpen = null; pplPicker = false; pplRel = null; renderPeople(); }));
+        document.getElementById('ppl-search').addEventListener('input', e => { pplQuery = e.target.value; renderPeople(); });
+        document.getElementById('ppl-add').addEventListener('click', () => {
+          if (pplKind === 'faction') { pplPicker = true; renderPeople(); return; }
+          const id = uid(pplKind === 'org' ? 'org' : 'chr');
+          if (pplKind === 'org') mutate('Add org', () => { state.orgs.push({ id, name: 'New Org', desc: '', factionId: null, baseId: null, emblem: defaultEmblem('#94a3b8'), hg: null }); });
+          else mutate('Add character', () => { state.characters.push({ id, name: 'New Character', role: '', desc: '', factionId: null, orgId: null, placeId: null, traits: [], portrait: { seed: id, locked: false }, hg: null }); });
+          pplOpen = id; renderPeople();
+        });
+        pane.addEventListener('click', e => {
+          const t = e.target.closest('button,[data-go]'); if (!t || !pane.contains(t)) return;
+          const d = t.dataset;
+          const cur = pplOpen ? pplFind(pplOpen) : null;
+          if (d.back) { pplOpen = null; pplPicker = false; pplRel = null; renderPeople(); return; }
+          if (d.open) { pplOpen = d.open; pplRel = null; renderPeople(); return; }
+          if (d.go) { pplOpenRecord(d.go); return; }
+          if (d.preset !== undefined) {
+            const p = Number(d.preset) >= 0 ? window.AtlasEmblem.PRESET_FACTIONS[Number(d.preset)] : null;
+            const f = makeFaction(uniqueFactionName(p ? p.name : 'New Faction'), p);
+            mutate('Add faction', () => { state.factions.push(f); });
+            pplPicker = false; pplOpen = f.id; renderPeople(); renderFactionFilter(); return;
+          }
+          if (d.eye) {
+            const f = factionById(d.eye); if (!f) return;
+            f.hidden = !f.hidden; persistView(); refreshViewDependent(); renderPeople(); return;
+          }
+          if (!cur) return;
+          const rec = cur.rec, k = cur.k;
+          if (d.col) { pplEdit('Faction colour', () => { rec.color = d.col; }, 'faccol:' + rec.id); pplRefreshMap(); renderPeople(); return; }
+          if (d.reroll) { pplEdit('Reroll portrait', () => { rec.portrait.seed = uid('pt'); }); renderPeople(); return; }
+          if (d.lock) { pplEdit(rec.portrait.locked ? 'Unlock portrait' : 'Lock portrait', () => { rec.portrait.locked = !rec.portrait.locked; if (rec.portrait.locked && !rec.portrait.seed) rec.portrait.seed = portraitSeed(rec); }); renderPeople(); return; }
+          if (d.clearimg) { pplEdit('Use generated portrait', () => { delete rec.portrait.img; }); renderPeople(); return; }
+          if (d.addrel) { pplRel = { step: 1 }; renderPeople(); return; }
+          if (d.relcancel) { pplRel = null; renderPeople(); return; }
+          if (d.reltype) { pplRel = { step: 2, type: d.reltype, side: d.relside, q: '' }; renderPeople(); return; }
+          if (d.reltarget) { pplRel.step = 3; pplRel.target = d.reltarget; renderPeople(); return; }
+          if (d.relsave) {
+            const other = pplFind(pplRel.target); if (!other) { pplRel = null; renderPeople(); return; }
+            const me = { k, id: rec.id }, them = { k: other.k, id: other.rec.id };
+            const a = pplRel.side === 'a' ? me : them, b = pplRel.side === 'a' ? them : me;
+            if (a.id === b.id || !relValid(pplRel.type, a.k, b.k) || relDuplicate(pplRel.type, a.id, b.id)) { showToast('That relationship is not allowed or already exists.'); pplRel = null; renderPeople(); return; }
+            const note = (document.getElementById('ppl-relnote').value || '').trim().slice(0, 2000);
+            const type = pplRel.type;
+            mutate('Add relationship', () => { state.relations.push({ id: uid('rel'), a, b, type, note, hg: null }); });
+            pplRel = null; renderPeople(); return;
+          }
+          if (d.delrel) { const r = state.relations.find(x => x.id === d.delrel); if (r) { mutate('Remove relationship', () => { state.relations = state.relations.filter(x => x.id !== r.id); }); renderPeople(); } return; }
+          if (d.del) {
+            const what = PPL_SEG[k].slice(0, -1).toLowerCase();
+            const nPlaces = k === 'faction' ? state.entities.filter(x => x.faction === rec.name).length : 0;
+            showConfirmModal('Delete ' + what, 'Delete "' + rec.name + '"' + (nPlaces ? ' and clear the owner of ' + nPlaces + ' place' + (nPlaces === 1 ? '' : 's') : '') + '? Its relationships go too. You can Undo this.', () => {
+              const id = rec.id, name = rec.name;
+              mutate('Delete ' + name, () => {
+                purgeRefs(k, id);
+                if (k === 'faction') state.factions = state.factions.filter(x => x.id !== id);
+                else if (k === 'org') state.orgs = state.orgs.filter(x => x.id !== id);
+                else state.characters = state.characters.filter(x => x.id !== id);
+              });
+              if (k === 'faction' && factionFilter === name) factionFilter = '';
+              pplOpen = null; pplRel = null;
+              if (k === 'faction') pplRefreshMap();
+              renderPeople();
+            });
+          }
+        });
+        pane.addEventListener('input', e => {
+          const t = e.target;
+          if (t.id === 'ppl-relq' && pplRel) { pplRel.q = t.value; const cur = pplFind(pplOpen); const box = document.getElementById('ppl-reltargets'); if (cur && box) box.innerHTML = relTargetRows(relTargets(cur.k, cur.rec).filter(x => !t.value || x.name.toLowerCase().includes(t.value.toLowerCase()))); return; }
+          const cur = pplOpen ? pplFind(pplOpen) : null; if (!cur) return;
+          const rec = cur.rec, f = t.dataset.f;
+          if (f === 'desc') pplEdit('Edit description', () => { rec.desc = t.value.slice(0, 20000); }, 'ppl:' + rec.id + ':desc');
+          else if (f === 'role') pplEdit('Edit role', () => { rec.role = t.value.slice(0, 200); }, 'ppl:' + rec.id + ':role');
+          else if (f === 'traits') pplEdit('Edit traits', () => { rec.traits = [...new Set(t.value.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 40); }, 'ppl:' + rec.id + ':traits');
+          else if (f === 'name' && cur.k !== 'faction') pplEdit('Rename', () => { rec.name = t.value.trim().slice(0, 200) || rec.name; }, 'ppl:' + rec.id + ':name');
+          else if (t.dataset.colin && HEX_RE.test(t.value)) { pplEdit('Faction colour', () => { rec.color = t.value; }, 'faccol:' + rec.id); pplRefreshMap(); }
+        });
+        pane.addEventListener('change', e => {
+          const t = e.target;
+          const cur = pplOpen ? pplFind(pplOpen) : null; if (!cur) return;
+          const rec = cur.rec, k = cur.k;
+          if (t.dataset.f === 'name' && k === 'faction') {
+            const nn = t.value.trim().slice(0, 200), old = rec.name;
+            if (!nn || nn === old) { t.value = old; return; }
+            if (state.factions.some(x => x.name === nn)) { showToast('A faction with that name already exists.'); t.value = old; return; }
+            mutate('Rename faction', () => { state.entities.forEach(en => { if (en.faction === old) en.faction = nn; }); rec.name = nn; });
+            if (factionFilter === old) factionFilter = nn;
+            renderFactionFilter(); renderEntityList(); populateInspector();
+          } else if (t.dataset.ref) {
+            const field = t.dataset.ref, v = t.value || null;
+            pplEdit('Edit ' + rec.name, () => { rec[field] = v; });
+            renderPeople();
+          } else if (t.dataset.em) {
+            const part = t.dataset.em;
+            pplEdit('Edit emblem', () => { rec.emblem[part] = t.value; });
+            renderPeople();
+          } else if (t.dataset.upload && t.files && t.files[0]) {
+            uploadPortrait(rec.id, t.files[0]);
+          } else if (t.dataset.f === 'name' || t.dataset.f === 'traits') {
+            renderPeople();
+          }
+        });
+        const openBtn = document.getElementById('btn-open-faction');
+        if (openBtn) openBtn.addEventListener('click', () => {
+          const f = factionByName(document.getElementById('edit-faction').value.trim());
+          if (!f) { showToast('Pick a faction first. Type a new name to create one.'); return; }
+          flushEditForm(); pplOpenRecord(f.id);
+        });
+      }
+      bindPeople();
 
       // =========================================================================
       // 22. EVENT LISTENERS
@@ -8221,6 +8770,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           mutate('Delete ' + ent.name, () => {
             const parentOfDeleted = ent.parentId || '';
             state.entities = state.entities.filter(x => x.id !== ent.id);
+            purgeRefs('place', ent.id);   // v0.8.0: capitals, bases, character homes and relationships
             state.routes = state.routes.filter(r => !routePathIds(r).includes(ent.id));
             state.entities.forEach(x => {
               x.links = x.links.filter(l => l !== ent.id);
@@ -8331,12 +8881,12 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       // Atlas tab
       $('btn-save-snapshot').addEventListener('click', saveSnapshot);
-      $('btn-add-faction').addEventListener('click', () => {
+      if ($('btn-add-faction')) $('btn-add-faction').addEventListener('click', () => {
         showConfirmModal('Add faction', 'Faction name:', (name) => {
           name = (name || '').trim().slice(0, 200);
           if (!name) return;
           if (state.factions.some(f => f.name === name)) { showToast('That faction already exists.'); return; }
-          mutate('Add faction', () => { state.factions.push({ name, color: PALETTE[state.factions.length % PALETTE.length], hidden: false }); });
+          mutate('Add faction', () => { state.factions.push(makeFaction(name)); });
           renderFactions(); renderFactionFilter();
         }, { input: true, safe: true, confirmLabel: 'Add' });
       });
@@ -8478,6 +9028,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         syncOverlayVisibility();
         renderFactionFilter();
         renderEntityList();
+        if (activeTab === 'people') renderPeople();
         populateInspector();
         syncDistanceUI();
         renderAetherNodesList();
@@ -8560,7 +9111,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       layoutHud();
       if (!storageOK) $('storage-warning').classList.remove('hidden');
       else saveState(); // writes the migrated v2 shape back under the same key
-      if (loadReport.fromVersion && loadReport.fromVersion < SCHEMA_VERSION) {
+      if (loadReport.newerVersion) { showToast('This atlas was saved by a newer version of Atlas Galacticus. Some newer details may not show here; a backup copy is kept on this device.', null, null, 8000); }
+      else if (loadReport.backupFailed && loadReport.fromVersion < SCHEMA_VERSION) { showToast('Could not keep a backup of your old save (storage full). Export JSON now to be safe.', 'Export now', exportJSON, 8000); }
+      else if (loadReport.fromVersion && loadReport.fromVersion < SCHEMA_VERSION) {
         showToast(loadReport.fromVersion >= 3
           ? 'Upgraded your saved atlas to v' + APP_VERSION + (loadReport.kindsMigrated ? ': ' + loadReport.kindsMigrated + ' objects now use their own map symbols (black hole, clusters, rifts, hazards, satellite galaxies, remnant).' : '.')
           : 'Upgraded your saved atlas to v' + APP_VERSION + ': aether nodes now use temperature / flow / heading (colder = faster).', null, null, 5600);
@@ -8714,7 +9267,7 @@ const HELP_DATA = {
     // Factions heading in the Atlas tab. Harmless if the button is not added yet.
     'factions-add': {
       title: 'Adding a Faction',
-      body: 'The Sea of Souls has no factions yet. Tap Add Faction and name one, then open any place in the Lore tab and pick that faction. Switch to the Politics preset and the place glows with its territory.',
+      body: 'The Sea of Souls has no factions yet. Open the People tab, tap + and pick a blank faction or a preset. Then open any place in the Lore tab and pick that faction. Switch to the Politics preset and the place glows with its territory. Orgs and characters live in People too, with typed relationships.',
       topicId: 'add-first-faction'
     }
   },
@@ -8964,12 +9517,12 @@ const HELP_DATA = {
       group: 'Building Your Galaxy',
       title: 'Add Your First Faction',
       summary: 'Create a faction, give it places, and see its territory in Politics view.',
-      keywords: ['add faction', 'new faction', 'create faction', 'faction list', 'politics', 'territory', 'colour', 'eye', 'rename', 'delete faction'],
+      keywords: ['add faction', 'new faction', 'create faction', 'faction list', 'politics', 'territory', 'colour', 'eye', 'rename', 'delete faction', 'people', 'org', 'character', 'relationship', 'emblem', 'portrait'],
       body: [
-        '1. Tap Atlas to open the drawer, go to the Atlas tab and find Factions. Tap Add Faction, type a name, and tap Add. It gets a colour automatically; tap its colour swatch to change it.',
+        '1. Tap Atlas to open the drawer and go to the People tab (Factions). Tap +, then pick Blank faction or one of the presets. It gets a colour and emblem automatically; open it to change the colour, emblem, capital and description.',
         '2. Tap a place on the map, open the Lore tab, and pick the faction in the Faction box. You can also type a brand-new name there and the faction is created for you.',
         '3. Tap Politics under Map Overlays. Every place you gave to that faction now glows with its territory halo. Repeat for more places.',
-        'In the faction list, the eye hides or shows a faction on the map, the number is how many places it owns, and the X deletes it once no place uses it. You can rename a faction any time.'
+        'In the faction list, the eye hides or shows a faction on the map and the line under the name counts its places and members. Delete is at the bottom of a faction\u2019s page; its places become unclaimed, and Undo brings everything back. Orgs and Characters sit beside Factions, each with typed relationships. You can rename a faction any time.'
       ],
       callout: 'The Faction menu in the Entities tab shows one faction’s places at a time. Reset removes any factions you add, so Export first.'
     },
@@ -9957,6 +10510,7 @@ const HELP_DATA = {
       if (loadReport && loadReport.replacedLegacyDefault) { try { showToast('Loaded the new Sea of Souls galaxy. Your old saved atlas was the untouched default; a backup copy is kept on this device.'); } catch (e) { /* ignore */ } }
 
             window.__atlas = {
+        people: { acceptPortraitDataURL, relValid, REL_TYPES, PORTRAIT_MAX, purgeRefs, openRecord: pplOpenRecord, render: () => renderPeople() }, exportJSON,
         getState: () => state, importJSONText, exportPNG, setViewMode, toggleChartPlate, selectEntity, switchTab, undo, redo, normalizeState,
         layoutHud, markOverlaysCustomized, adoptCleanOverlaysIfNeeded, DEFAULT_OVERLAYS, LAYER_PRESETS, applyLayerPreset, overlaysCustomized: () => !!devicePrefs.overlaysCustomized, AtlasHelp: () => window.AtlasHelp, helpPrefs: () => devicePrefs.help, HELP_DATA,
         AGAudio: () => window.AGAudio, audioPrefs: () => ({ muted: devicePrefs.audioMuted, musicOn: devicePrefs.musicOn }),
