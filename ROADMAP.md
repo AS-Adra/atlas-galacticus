@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.7.1](CHANGELOG.md) (December 2, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, and smarter labels on smaller screens are in place, built on the Sea of Souls natural galaxy.
+Current version: [v0.8.0](CHANGELOG.md) (December 2, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, and a People tab for factions, orgs, and characters are in place, built on the Sea of Souls natural galaxy.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -20,11 +20,13 @@ Spiral galaxies only for now.
 
 On screens smaller than full HD, the map shows name labels for what is nearest the camera first. The Well of Souls, the satellite galaxies, the supernova remnants, and your selected object always keep their labels, and labels fade in and out smoothly so they do not flicker. Full-HD desktop windows still show every label.
 
-## 0.8 — Factions, groups, and characters
+## 0.8.0 — Factions, groups, and characters (shipped December 2, 2026)
 
-Factions, organizations and groups, and characters, each with descriptions and relationship maps on their pages.
+A People tab holds factions, organizations and groups, and characters, each with descriptions and relationships — allies, rivals, war, members, leaders, kin, and so on. Characters have generated portraits, with an optional small picture upload. New factions are picked from presets or started blank; the Sea of Souls stays factionless until you add one. Existing saves upgrade automatically, and a backup of the old save is kept in this browser.
 
-An information-network layer (the Hypergrid — communication channels that set how fast news travels) is under consideration for this version.
+## 0.8.1 — Faction territories and secrets (next)
+
+Map territory visuals: faction territory on the Politics layer, emblems at owned places, and titles at a faction's headquarters. You can also mark factions as secret so they stay hidden until revealed.
 
 ## 0.9 — Equipment, vehicles, and inventory
 

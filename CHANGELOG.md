@@ -6,9 +6,23 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.7.1, published December 2, 2026 (America/Chicago).
+Current version: v0.8.0, published December 2, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.0] — December 2, 2026 (America/Chicago)
+
+A People tab for factions, organizations, and characters. Map territory visuals — faction halos, emblems, and titles — are coming next.
+
+### Added
+
+- A new People tab with Factions, Orgs, and Characters. Each has a description, and you can record relationships between them — allies, rivals, war, members, leaders, kin, and so on.
+- Generated portraits for characters, with an optional small picture upload if you want to use your own.
+- When you add a faction, you can start from a preset or a blank one. The Sea of Souls is still factionless until you add one.
+
+### Changed
+
+- Existing saves and exported files still load. They upgrade automatically, and a backup of the old save is kept in this browser.
 
 ## [0.7.1] — December 2, 2026 (America/Chicago)
 
