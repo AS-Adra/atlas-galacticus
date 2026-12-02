@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.7 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.7.1 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -334,9 +334,13 @@
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s, opacity 0.2s ease;
       backdrop-filter: blur(4px);
+      animation: lblFadeIn 0.2s ease-out;   /* v0.7.1: plays each time a label goes from hidden to shown */
     }
+    @keyframes lblFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    /* v0.7.1 adaptive label density: a label that is over the budget (or crowded out) fades away and cannot catch touches while it does */
+    .entity-label.lbl-off { opacity: 0; pointer-events: none; }
     .entity-label:hover,
     .entity-label.selected {
       background: rgba(15, 23, 42, 0.94);
@@ -804,7 +808,7 @@ body.quality-low .ag-btn-focus {
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.7</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.7.1</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -1388,7 +1392,7 @@ body.quality-low .ag-btn-focus {
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.7 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.7.1 • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1426,7 +1430,7 @@ body.quality-low .ag-btn-focus {
     <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-amber-500/35 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.7</div>
+          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.7.1</div>
           <h2 id="startup-modal-title" class="text-lg font-semibold text-amber-100 mt-0.5">Choose Your Galaxy</h2>
           <p class="text-xs text-slate-400 mt-1">Open the canonical SWOLEQuest Sea of Souls atlas, generate a deterministic seeded spiral galaxy, or load a saved JSON backup.</p>
         </div>
@@ -6280,6 +6284,56 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         obstacleCache = obstacles; obstacleAt = now;
         return obstacles;
       }
+      // ---- v0.7.1 ADAPTIVE LABEL DENSITY ----
+      // On displays smaller than full HD, only the labels nearest the camera are shown. The budget scales with the CSS viewport
+      // (window.innerWidth x innerHeight, never devicePixelRatio: a 2017 iPad is 1024x768 CSS px). At or above ~FHD (LABEL_FULL_AREA)
+      // every label is allowed, exactly as in v0.7. The core (smbh), satellite galaxies, megastructures, supernova remnants,
+      // origin/major-tagged landmarks, the selected / focused object and whatever the finger or pointer is on are pinned: they never count.
+      // Fades: a label that drops out fades over ~200 ms with pointer-events off; hysteresis (nearer-wins bias for labels already shown
+      // + a minimum dwell) stops labels from flickering while the camera moves.
+      const LABEL_FULL_AREA = Math.round(1920 * 1080 * 0.8);   // 1,658,880 CSS px^2: about a 1080p desktop browser window (viewport is shorter than the screen)
+      const LABEL_BUDGET_AT_FULL = 40, LABEL_BUDGET_MIN = 14;  // the budget ramps linearly with viewport area up to 40 at full size (iPad 1024x768 = 19, phone = 14)
+      const LABEL_SHOWN_BIAS = 0.85, LABEL_DWELL_MS = 400, LABEL_FADE_MS = 200;
+      function labelBudget(w, h) {
+        const area = (w || window.innerWidth) * (h || window.innerHeight);
+        if (area >= LABEL_FULL_AREA) return Infinity;
+        return Math.max(LABEL_BUDGET_MIN, Math.round(LABEL_BUDGET_AT_FULL * area / LABEL_FULL_AREA));
+      }
+      const labelStats = { budget: Infinity, total: 0, shown: 0, pinned: 0 };
+      let labelHoldId = '';   // label under a mouse pointer or a finger: always stays
+      { const layer = document.getElementById('labels-layer');
+        if (layer) {
+          layer.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const l = ev.target.closest && ev.target.closest('.entity-label'); if (l && l.dataset.entityId !== labelHoldId) { labelHoldId = l.dataset.entityId; labelsDirty = true; } });
+          layer.addEventListener('pointerout', (ev) => { if (ev.pointerType === 'touch') return; if (labelHoldId) { labelHoldId = ''; labelsDirty = true; } });
+          layer.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'touch') return; const l = ev.target.closest && ev.target.closest('.entity-label'); if (l) labelHoldId = l.dataset.entityId; }, true);
+          const rel = (ev) => { if (ev.pointerType === 'touch' && labelHoldId) { labelHoldId = ''; labelsDirty = true; } };
+          window.addEventListener('pointerup', rel, true); window.addEventListener('pointercancel', rel, true);
+        } }
+      // (the label under a pointer / finger is exempt from the budget separately, see updateProjectedLabels, so hovering it never re-shuffles the layout)
+      function labelIsPinned(ent, id) {
+        return id === selectedEntityId || (focusLock && focusLock.id === id) ||
+          ent.type === 'smbh' || ent.type === 'satellite' || ent.type === 'megastructure' || ent.type === 'remnant' ||
+          (!!currentScopeId && ent.type === 'star') ||
+          (!!ent.tags && (ent.tags.indexOf('origin') >= 0 || ent.tags.indexOf('major') >= 0 || ent.tags.indexOf('landmark') >= 0));
+      }
+      // label visibility states: 0 = display:none, 1 = shown, 2 = fading out (pointer-events off, then display:none)
+      function labelHardHide(rec) {
+        if (rec.state === 0) return;
+        if (rec.timer) { clearTimeout(rec.timer); rec.timer = 0; }
+        rec.el.classList.remove('lbl-off'); rec.el.style.display = 'none'; rec.state = 0;
+      }
+      function labelFadeOut(rec, now) {
+        if (rec.state === 2) return;
+        if (rec.state !== 1) { labelHardHide(rec); return; }   // never shown yet (or already hidden): just keep it hidden
+        rec.state = 2; rec.since = now; rec.el.classList.add('lbl-off');
+        rec.timer = setTimeout(() => { rec.timer = 0; if (rec.state === 2) { rec.el.style.display = 'none'; rec.el.classList.remove('lbl-off'); rec.state = 0; } }, LABEL_FADE_MS + 80);
+      }
+      function labelShow(rec, now) {
+        if (rec.state === 1) return;
+        if (rec.state === 2) { clearTimeout(rec.timer); rec.timer = 0; rec.el.classList.remove('lbl-off'); }   // fades back in (CSS transition)
+        else rec.el.style.display = 'block';                                                                  // hidden -> shown (CSS keyframe fade-in)
+        rec.state = 1; rec.since = now;
+      }
       function updateProjectedLabels(force) {
         const showLabels = state.overlays.labels;
         labelsLayer.style.display = showLabels ? 'block' : 'none';
@@ -6298,22 +6352,36 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         entityLabelEls.forEach((rec, id) => {
           const ent = rec.ent;
           const typeVisible = currentScopeId ? true : typeOverlayOn(ent.type);
-          if (!typeVisible) { rec.el.style.display = 'none'; return; }
-          projVec.copy(rec.wp ? rec.wp : entityToWorld(ent)).project(camera);
-          if (projVec.z > 1 || projVec.z < -1) { rec.el.style.display = 'none'; return; }
+          if (!typeVisible) { labelHardHide(rec); return; }
+          projVec.copy(rec.wp ? rec.wp : entityToWorld(ent));
+          const d2 = projVec.distanceToSquared(camera.position);   // v0.7.1: distance to the camera, for the label budget
+          projVec.project(camera);
+          if (projVec.z > 1 || projVec.z < -1) { labelHardHide(rec); return; }
           const sx = (projVec.x * 0.5 + 0.5) * w;
           const sy = (-projVec.y * 0.5 + 0.5) * h;
-          if (sx < -60 || sx > w + 60 || sy < -30 || sy > h + 30) { rec.el.style.display = 'none'; return; }
+          if (sx < -60 || sx > w + 60 || sy < -30 || sy > h + 30) { labelHardHide(rec); return; }
           const isKindLook = AtlasObjectLooks.isKind(ent.type);   // v0.6.6
           let pri = isKindLook ? AtlasObjectLooks.label(ent).pri : (ent.type === 'megastructure' ? 3 : (ent.type === 'star' || ent.type === 'nebula') ? 2 : 1) + (ent.scale || 1);
           if (isKindLook) AtlasObjectLooks.measure(id, rec.wp || entityToWorld(ent), camera, h);
           if (id === selectedEntityId) pri += 1000;
           else if (linked.has(id)) pri += 100;
-          cands.push({ rec, sx, sy, pri, id });
+          const pinned = labelIsPinned(ent, id);
+          cands.push({ rec, sx, sy, pri, id, pinned, key: pinned ? 0 : Math.sqrt(d2) * (rec.state === 1 ? LABEL_SHOWN_BIAS : 1) });
         });
-        cands.sort((a, b) => b.pri - a.pri);
+        const budget = labelBudget(w, h), limited = budget !== Infinity, tnow = performance.now();
+        if (limited) cands.sort((a, b) => (a.pinned !== b.pinned) ? (a.pinned ? -1 : 1) : a.pinned ? b.pri - a.pri : a.key - b.key);   // pinned first, then nearest first
+        else cands.sort((a, b) => b.pri - a.pri);   // full size: all labels, same order as v0.7
+        labelStats.budget = budget; labelStats.total = cands.length;
         const placed = [];
+        let free = 0, again = false;
         cands.forEach(c => {
+          if (limited && !c.pinned && c.id !== labelHoldId) {
+            const rs = c.rec;
+            if (free >= budget) {
+              if (rs.state === 1 && tnow - rs.since < LABEL_DWELL_MS) { again = true; }   // just appeared: keep it a moment (no flicker); re-checked next frame
+              else { labelFadeOut(rs, tnow); return; }
+            } else if (rs.state !== 1 && rs.since && tnow - rs.since < LABEL_DWELL_MS) { again = true; return; }   // just dropped: wait before it comes back
+          }
           const lw = c.rec.w || 60, lh = c.rec.h || 16;
           const gap = AtlasObjectLooks.labelGapPx(c.id, 14), gapS = gap - 2;   // v0.6.6: 14 / 12 px for ordinary kinds, marker radius + 6 px for big markers
           const options = [
@@ -6330,12 +6398,15 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             chosen = r; break;
           }
           if (!chosen && c.id === selectedEntityId) chosen = { x: options[0].x, y: options[0].y, w: lw, h: lh };
-          if (!chosen) { c.rec.el.style.display = 'none'; return; }
+          if (!chosen) { labelFadeOut(c.rec, tnow); return; }
           placed.push(chosen);
-          c.rec.el.style.display = 'block';
+          if (limited && !c.pinned) free++;
           c.rec.el.style.left = chosen.x.toFixed(1) + 'px';
           c.rec.el.style.top = chosen.y.toFixed(1) + 'px';
+          labelShow(c.rec, tnow);
         });
+        labelStats.shown = placed.length; labelStats.pinned = cands.filter(c => c.pinned).length;
+        if (again) labelsDirty = true;
       }
 
       // =========================================================================
@@ -9908,6 +9979,7 @@ const HELP_DATA = {
         selected: () => selectedEntityId,
         camera: (t, p, r, x, z) => { releaseFocus(true); goalTheta = t; goalPhi = p; goalRadius = r; camGoalTarget.set(x || 0, 0, z || 0); },
         openScope, getScopeId: () => currentScopeId, getDirectChildren, getAncestors, placeholders: Placeholders,
+        labelBudget, labelStats: () => Object.assign({}, labelStats), labelHold: () => labelHoldId,
         generateSpiralGalaxy, fillRandomDetail, getGalaxyConfig, buildDiffuseIsmHaze, openStartupModal, closeStartupModal
       };
 
