@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.8.0 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.8.1 — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -17,7 +17,7 @@
 */
 (function (root) {
   'use strict';
-  var SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n  <symbol id=\"ag-icon-galaxy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 10.2C14.8 6.6 19.6 7.8 19.6 12C19.6 16.8 14.4 20.2 8.6 18.6\"/><path d=\"M12 13.8C9.2 17.4 4.4 16.2 4.4 12C4.4 7.2 9.6 3.8 15.4 5.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-star\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8Z\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-black-hole\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.4\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.8\" ry=\"3.2\" transform=\"rotate(-24 12 12)\"/><path d=\"M7.2 7.4A6.8 6.8 0 0 1 16.8 7.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-remnant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8L15.8 3M12 14.2L8.2 21\"/><path d=\"M9.6 9.5C5.2 8.2 4.2 13.8 8.8 14.8\"/><path d=\"M14.4 14.5C18.8 15.8 19.8 10.2 15.2 9.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nebula\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7.4 17.8C4.2 17.8 2.6 15.1 3.6 12.2C4.3 10.1 6.2 9.2 7.9 9.4C9.0 6.1 13.0 5.0 15.9 7.0C17.9 6.0 20.7 7.8 20.5 10.5C22.0 12.6 20.7 17.8 17.1 17.8Z\"/><circle cx=\"9.6\" cy=\"13.2\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.3\" cy=\"11.6\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.6\"/><path d=\"M5.6 9.2C9.2 11.2 14.8 11.2 18.4 9.2\"/><path d=\"M6.4 15.3C9.6 13.8 14.4 13.8 17.6 15.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-gas-giant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"5.5\"/><path d=\"M7.2 10.5H16.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10.2\" ry=\"3.0\" transform=\"rotate(-24 12 12)\"/>\n  </symbol>\n  <symbol id=\"ag-icon-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"11.5\" cy=\"12.5\" r=\"6.0\"/><circle cx=\"9.8\" cy=\"10.8\" r=\"1.4\"/><circle cx=\"13.6\" cy=\"14.3\" r=\"1.0\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.2 4.5A9.5 9.5 0 0 1 20.2 15.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rogue-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"14.5\" cy=\"12\" r=\"5.2\"/><path d=\"M14.5 8.8A3.2 3.2 0 0 0 14.5 15.2\"/><path d=\"M3 9H7.2M4 12H6.8M3 15H7.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-asteroid-belt\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 18.2Q11.5 9.5 20.5 6.0\" stroke-dasharray=\"2.5 2.5\"/><polygon points=\"6.5,14.5 9,13 10.2,15.5 8,17.2\"/><polygon points=\"12.2,9.2 14.8,8.5 15.6,11 13,11.8\"/><polygon points=\"17.2,5.6 19.6,5 20.2,7.4 17.8,8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-station\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"6.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 2.6V9.8M12 14.2V21.4M2.6 12H9.8M14.2 12H21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-city\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3 19.5Q12 16.5 21 19.5\"/><path d=\"M6 18.3V11.2L7.8 9.4V18.3\"/><path d=\"M10.2 17.6V6.8L12 4.5L13.8 6.8V17.6\"/><path d=\"M16.2 18.3V10.4L18 11.8V18.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-ship\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L19.2 19.2L12 15.6L4.8 19.2Z\"/><path d=\"M12 3.2V15.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-fleet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L15.4 10.8L12 9.4L8.6 10.8Z\"/><path d=\"M6.5 13.2L9.5 20.2L6.5 18.8L3.5 20.2Z\"/><path d=\"M17.5 13.2L20.5 20.2L17.5 18.8L14.5 20.2Z\"/>\n  </symbol>\n  <symbol id=\"ag-icon-megastructure\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,2.6 21.4,12 12,21.4 2.6,12\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"3.2\"/><polygon points=\"12,8.3 15.7,12 12,15.7 8.3,12\"/>\n  </symbol>\n  <symbol id=\"ag-icon-warp-gate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.4\"/><path d=\"M12 2.6V6.4M12 17.6V21.4M2.6 12H6.4M17.6 12H21.4\"/><path d=\"M10.4 9.4L13.2 12L10.4 14.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-wyrmway\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M4.2 17.8C6.6 11.2 10.4 11.2 12 13.2C13.6 15.2 17.4 15.2 19.8 8.6\"/><path d=\"M4.2 13.4C6.6 6.8 10.4 6.8 12 8.8C13.6 10.8 17.4 10.8 19.8 4.2\"/><circle cx=\"4.2\" cy=\"15.6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.8\" cy=\"6.4\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-currents\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 8.5C6.5 6.5 10.5 6.5 13.5 8.5C15.5 9.8 18 9.8 20.5 8.5\"/><path d=\"M3.5 12.5H19.5M16.5 9.8L19.8 12.5L16.5 15.2\"/><path d=\"M3.5 16.5C6.5 18.2 10.5 18.2 13.5 16.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-astrolabe\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.2\"/><circle cx=\"12\" cy=\"12\" r=\"4.0\"/><path d=\"M12 2.2V5.2M12 18.8V21.8M2.2 12H5.2M18.8 12H21.8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-politics\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,3 19.5,7.2 19.5,15.2 12,21 4.5,15.2 4.5,7.2\"/><path d=\"M9.5 11.5L12 9L14.5 11.5L12 14Z\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-handout\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M7.5 15.5C9.5 11 14.5 13 16.5 8.5\"/><circle cx=\"9.5\" cy=\"9.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nest-inside\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/><path d=\"M12 8.6V5.5M15.4 12H18.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-breadcrumb-up\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M9 14L4.5 9.5L9 5\"/><path d=\"M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H11\"/>\n  </symbol>\n  <symbol id=\"ag-icon-stellar-void\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8\" stroke-dasharray=\"3.2 2.4\"/><circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-aether-node\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3V6.5M12 17.5V21M3 12H6.5M17.5 12H21\"/><path d=\"M5.6 5.6L8.2 8.2M15.8 15.8L18.4 18.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-smbh\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 1.8V4.4M12 19.6V22.2M1.8 12H4.4M19.6 12H22.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"7.2\" cy=\"7.6\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"5.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.4\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.6\" cy=\"12.2\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"6\" cy=\"16.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.4\" cy=\"18\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.6\" cy=\"18.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-globular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.2\" cy=\"9.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9.8\" cy=\"14.8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"14.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"7.4\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rift\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M2.8 11.6C7 10.8 9.4 5.8 13.4 6.8C16.6 7.6 18.6 5.6 21.2 4.6\"/><path d=\"M2.8 19.4C7 18.6 9.4 13.6 13.4 14.6C16.6 15.4 18.6 13.4 21.2 12.4\"/><path d=\"M8.2 12.4L9.4 16.6M13 9.6L14.2 13.4M17.6 8.2L18.8 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L21.8 20.2H2.2Z\"/><path d=\"M12 9.6V14.2\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-magnetar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8C6 3.6 2.8 7.6 2.8 12S6 20.4 12 14.2\"/><path d=\"M12 9.8C18 3.6 21.2 7.6 21.2 12S18 20.4 12 14.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-microquasar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"6.2\" ry=\"1.9\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.8 9.8L8.4 2.6M13.2 9.8L15.6 2.6M10.8 14.2L8.4 21.4M13.2 14.2L15.6 21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-pulsar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"rotate(-28 12 12)\"><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 10.8L21.8 6M13.6 13.2L21.8 18M10.4 10.8L2.2 6M10.4 13.2L2.2 18\"/></g><path d=\"M16.4 20.6A9.4 9.4 0 0 0 20.6 16.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9.2\" stroke-dasharray=\"2.4 2.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"6.7\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-ce\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"10\" cy=\"11\" r=\"4.4\"/><circle cx=\"10\" cy=\"11\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 14.4C16.2 18 19.6 19 22 17.4\"/><path d=\"M14.4 12C17.4 13.2 20 13 22 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-irregular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"4.2\" transform=\"rotate(-24 12 12)\"/><circle cx=\"7.4\" cy=\"14.6\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.8\" cy=\"9.4\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-dsph\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"0.01 3.7\"/><circle cx=\"9.4\" cy=\"10.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"13.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.2\" cy=\"9.2\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-focus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n      <circle cx=\"12\" cy=\"12\" r=\"7.2\"/>\n      <circle cx=\"12\" cy=\"12\" r=\"1.55\" fill=\"currentColor\" stroke=\"none\"/>\n      <path d=\"M12 3.2V6.6M12 17.4V20.8M3.2 12H6.6M17.4 12H20.8\"/>\n    </symbol>\n</svg>";
+  var SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\">\n  <symbol id=\"ag-icon-galaxy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 10.2C14.8 6.6 19.6 7.8 19.6 12C19.6 16.8 14.4 20.2 8.6 18.6\"/><path d=\"M12 13.8C9.2 17.4 4.4 16.2 4.4 12C4.4 7.2 9.6 3.8 15.4 5.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-star\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 2.5L14.2 9.8L21.5 12L14.2 14.2L12 21.5L9.8 14.2L2.5 12L9.8 9.8Z\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-black-hole\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.4\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.8\" ry=\"3.2\" transform=\"rotate(-24 12 12)\"/><path d=\"M7.2 7.4A6.8 6.8 0 0 1 16.8 7.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-remnant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8L15.8 3M12 14.2L8.2 21\"/><path d=\"M9.6 9.5C5.2 8.2 4.2 13.8 8.8 14.8\"/><path d=\"M14.4 14.5C18.8 15.8 19.8 10.2 15.2 9.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nebula\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M7.4 17.8C4.2 17.8 2.6 15.1 3.6 12.2C4.3 10.1 6.2 9.2 7.9 9.4C9.0 6.1 13.0 5.0 15.9 7.0C17.9 6.0 20.7 7.8 20.5 10.5C22.0 12.6 20.7 17.8 17.1 17.8Z\"/><circle cx=\"9.6\" cy=\"13.2\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.3\" cy=\"11.6\" r=\"1.15\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.6\"/><path d=\"M5.6 9.2C9.2 11.2 14.8 11.2 18.4 9.2\"/><path d=\"M6.4 15.3C9.6 13.8 14.4 13.8 17.6 15.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-gas-giant\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"5.5\"/><path d=\"M7.2 10.5H16.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10.2\" ry=\"3.0\" transform=\"rotate(-24 12 12)\"/>\n  </symbol>\n  <symbol id=\"ag-icon-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"11.5\" cy=\"12.5\" r=\"6.0\"/><circle cx=\"9.8\" cy=\"10.8\" r=\"1.4\"/><circle cx=\"13.6\" cy=\"14.3\" r=\"1.0\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.2 4.5A9.5 9.5 0 0 1 20.2 15.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rogue-planet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"14.5\" cy=\"12\" r=\"5.2\"/><path d=\"M14.5 8.8A3.2 3.2 0 0 0 14.5 15.2\"/><path d=\"M3 9H7.2M4 12H6.8M3 15H7.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-asteroid-belt\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 18.2Q11.5 9.5 20.5 6.0\" stroke-dasharray=\"2.5 2.5\"/><polygon points=\"6.5,14.5 9,13 10.2,15.5 8,17.2\"/><polygon points=\"12.2,9.2 14.8,8.5 15.6,11 13,11.8\"/><polygon points=\"17.2,5.6 19.6,5 20.2,7.4 17.8,8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-station\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"6.8\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 2.6V9.8M12 14.2V21.4M2.6 12H9.8M14.2 12H21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-city\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3 19.5Q12 16.5 21 19.5\"/><path d=\"M6 18.3V11.2L7.8 9.4V18.3\"/><path d=\"M10.2 17.6V6.8L12 4.5L13.8 6.8V17.6\"/><path d=\"M16.2 18.3V10.4L18 11.8V18.3\"/>\n  </symbol>\n  <symbol id=\"ag-icon-ship\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L19.2 19.2L12 15.6L4.8 19.2Z\"/><path d=\"M12 3.2V15.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-fleet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L15.4 10.8L12 9.4L8.6 10.8Z\"/><path d=\"M6.5 13.2L9.5 20.2L6.5 18.8L3.5 20.2Z\"/><path d=\"M17.5 13.2L20.5 20.2L17.5 18.8L14.5 20.2Z\"/>\n  </symbol>\n  <symbol id=\"ag-icon-megastructure\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,2.6 21.4,12 12,21.4 2.6,12\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"3.2\"/><polygon points=\"12,8.3 15.7,12 12,15.7 8.3,12\"/>\n  </symbol>\n  <symbol id=\"ag-icon-warp-gate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"7.4\"/><path d=\"M12 2.6V6.4M12 17.6V21.4M2.6 12H6.4M17.6 12H21.4\"/><path d=\"M10.4 9.4L13.2 12L10.4 14.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-wyrmway\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M4.2 17.8C6.6 11.2 10.4 11.2 12 13.2C13.6 15.2 17.4 15.2 19.8 8.6\"/><path d=\"M4.2 13.4C6.6 6.8 10.4 6.8 12 8.8C13.6 10.8 17.4 10.8 19.8 4.2\"/><circle cx=\"4.2\" cy=\"15.6\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.8\" cy=\"6.4\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-currents\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M3.5 8.5C6.5 6.5 10.5 6.5 13.5 8.5C15.5 9.8 18 9.8 20.5 8.5\"/><path d=\"M3.5 12.5H19.5M16.5 9.8L19.8 12.5L16.5 15.2\"/><path d=\"M3.5 16.5C6.5 18.2 10.5 18.2 13.5 16.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-astrolabe\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.2\"/><circle cx=\"12\" cy=\"12\" r=\"4.0\"/><path d=\"M12 2.2V5.2M12 18.8V21.8M2.2 12H5.2M18.8 12H21.8\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-politics\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polygon points=\"12,3 19.5,7.2 19.5,15.2 12,21 4.5,15.2 4.5,7.2\"/><path d=\"M9.5 11.5L12 9L14.5 11.5L12 14Z\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-layer-handout\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M7.5 15.5C9.5 11 14.5 13 16.5 8.5\"/><circle cx=\"9.5\" cy=\"9.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-nest-inside\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/><path d=\"M12 8.6V5.5M15.4 12H18.5\"/>\n  </symbol>\n  <symbol id=\"ag-icon-breadcrumb-up\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M9 14L4.5 9.5L9 5\"/><path d=\"M4.5 9.5H14.5A5 5 0 0 1 14.5 19.5H11\"/>\n  </symbol>\n  <symbol id=\"ag-icon-stellar-void\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8\" stroke-dasharray=\"3.2 2.4\"/><circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-aether-node\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3V6.5M12 17.5V21M3 12H6.5M17.5 12H21\"/><path d=\"M5.6 5.6L8.2 8.2M15.8 15.8L18.4 18.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-smbh\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 1.8V4.4M12 19.6V22.2M1.8 12H4.4M19.6 12H22.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"7.2\" cy=\"7.6\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"5.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"11.4\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"10.6\" cy=\"12.2\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"6\" cy=\"16.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.4\" cy=\"18\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.6\" cy=\"18.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-cluster-globular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9\" cy=\"10\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.2\" cy=\"9.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9.8\" cy=\"14.8\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"14.6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"7.4\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-rift\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M2.8 11.6C7 10.8 9.4 5.8 13.4 6.8C16.6 7.6 18.6 5.6 21.2 4.6\"/><path d=\"M2.8 19.4C7 18.6 9.4 13.6 13.4 14.6C16.6 15.4 18.6 13.4 21.2 12.4\"/><path d=\"M8.2 12.4L9.4 16.6M13 9.6L14.2 13.4M17.6 8.2L18.8 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 3.2L21.8 20.2H2.2Z\"/><path d=\"M12 9.6V14.2\"/><circle cx=\"12\" cy=\"17.2\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-magnetar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"2.1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.8C6 3.6 2.8 7.6 2.8 12S6 20.4 12 14.2\"/><path d=\"M12 9.8C18 3.6 21.2 7.6 21.2 12S18 20.4 12 14.2\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-microquasar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"6.2\" ry=\"1.9\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10.8 9.8L8.4 2.6M13.2 9.8L15.6 2.6M10.8 14.2L8.4 21.4M13.2 14.2L15.6 21.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-hazard-pulsar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"rotate(-28 12 12)\"><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 10.8L21.8 6M13.6 13.2L21.8 18M10.4 10.8L2.2 6M10.4 13.2L2.2 18\"/></g><path d=\"M16.4 20.6A9.4 9.4 0 0 0 20.6 16.4\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"9.2\" stroke-dasharray=\"2.4 2.8\"/><circle cx=\"12\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"19.5\" cy=\"6.7\" r=\"2.3\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-ce\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"10\" cy=\"11\" r=\"4.4\"/><circle cx=\"10\" cy=\"11\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M13.6 14.4C16.2 18 19.6 19 22 17.4\"/><path d=\"M14.4 12C17.4 13.2 20 13 22 11.6\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-irregular\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <ellipse cx=\"12\" cy=\"12\" rx=\"9.4\" ry=\"4.2\" transform=\"rotate(-24 12 12)\"/><circle cx=\"7.4\" cy=\"14.6\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.8\" cy=\"9.4\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-satellite-dsph\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <circle cx=\"12\" cy=\"12\" r=\"8.6\" stroke-dasharray=\"0.01 3.7\"/><circle cx=\"9.4\" cy=\"10.6\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.6\" cy=\"13.8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"13.2\" cy=\"9.2\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-focus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n      <circle cx=\"12\" cy=\"12\" r=\"7.2\"/>\n      <circle cx=\"12\" cy=\"12\" r=\"1.55\" fill=\"currentColor\" stroke=\"none\"/>\n      <path d=\"M12 3.2V6.6M12 17.4V20.8M3.2 12H6.6M17.4 12H20.8\"/>\n    </symbol>\n  <symbol id=\"ag-icon-rumor\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M4 5.5h16v10H11l-4.5 3.8V15.5H4z\" stroke-dasharray=\"2.6 2\"/><path d=\"M10.2 8.6a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.7-.8 1.3\"/><circle cx=\"12\" cy=\"13.4\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>\n  </symbol>\n  <symbol id=\"ag-icon-gm-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9\"/><circle cx=\"12\" cy=\"15.2\" r=\"1.3\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 16.4v1.8\"/>\n  </symbol>\n</svg>";
 
   var NAMES = [];
   SPRITE.replace(/id="ag-icon-([^"]+)"/g, function (_, n) { NAMES.push(n); return _; });
@@ -456,6 +456,63 @@
     .ppl-chipx{min-height:44px;min-width:44px;color:#94a3b8;font-size:16px;border-left:1px solid #334155}
     .ppl-relbox{padding:8px;border-radius:10px;border:1px solid rgba(251,191,36,.35);background:rgba(15,23,42,.6)}
     .ppl-link{min-height:44px;font-size:11px;color:#fcd34d;padding:0 2px}
+    .ppl-present{border:1px solid #1e293b;border-radius:10px;padding:0 8px 8px;background:rgba(15,23,42,.45)}
+    .ppl-present > summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#fcd34d}
+    /* v0.8.1 secrecy, filters, tags, grouped chips, dossier */
+    .ppl-seg2{grid-template-columns:repeat(2,1fr)}
+    .ppl-ico{width:14px;height:14px;flex:none;display:inline-block;vertical-align:-2px;margin-right:4px}
+    .ppl-s-rumor > .ppl-row,.ppl-rowwrap.ppl-s-rumor{opacity:.85}
+    .ppl-s-rumor > .ppl-row{border:1px dashed rgba(196,181,253,.7)}
+    .ppl-rowwrap.ppl-s-hidden{opacity:.55}
+    .ppl-sec{display:inline-flex;align-items:center;flex:none;font-size:10px;line-height:1;padding:3px 6px;border-radius:9999px;border:1px solid}
+    .ppl-sec-rumor{color:#ddd6fe;border-color:rgba(196,181,253,.6);border-style:dashed}
+    .ppl-sec-hidden{color:#fda4af;border-color:rgba(244,63,94,.5)}
+    .ppl-reveal .ppl-segbtn{display:flex;align-items:center;justify-content:center}
+    .ppl-pop{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;margin:2px 0 6px;border-radius:10px;border:1px solid rgba(251,191,36,.45);background:#0b1222;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    .ppl-popbtn{display:flex;align-items:center;justify-content:center;font-size:12px}
+    .ppl-popbtn.on{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.68);color:#fde68a}
+    .ppl-filterbtn{display:inline-flex;align-items:center;gap:6px}
+    .ppl-badge{min-width:18px;height:18px;border-radius:9999px;background:#f59e0b;color:#0f172a;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+    .ppl-fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;background:none;border:0;color:#e2e8f0;font-size:12px}
+    .ppl-fchip > span:first-child{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:9999px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.5)}
+    .ppl-fchip > span:last-child{margin-left:-4px;color:#fcd34d}
+    .ppl-tag{display:inline-flex;align-items:center;min-height:44px;border-radius:9999px;background:rgba(51,65,85,.55);border:1px solid #475569;color:#cbd5e1;font-size:12px}
+    .ppl-tagbtn{min-height:44px;padding:0 12px}
+    .ppl-chip.ppl-cs-rumor{border-style:dashed;border-color:rgba(196,181,253,.7)}
+    .ppl-chip.ppl-cs-hidden{opacity:.7}
+    .ppl-chip.ppl-rs-rumor{border-style:dashed}
+    .ppl-chip.ppl-rs-hidden{box-shadow:inset 0 0 0 1px rgba(244,63,94,.45)}
+    .ppl-chipgo{display:inline-flex;align-items:center}
+    .ppl-grphead{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 8px;border-radius:8px;color:#cbd5e1;font-size:12px;background:rgba(15,23,42,.5)}
+    .ppl-gmbox{border:1px dashed rgba(244,63,94,.45);border-radius:10px;padding:0 10px 10px}
+    .ppl-gmbox > summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:#fda4af;font-size:12px;list-style:none}
+    .ppl-gmbox > summary::-webkit-details-marker{display:none}
+    .ppl-dethead{padding:8px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid #1e293b}
+    .ppl-dethead.ppl-s-rumor{border-style:dashed;border-color:rgba(196,181,253,.6)}
+    .ppl-dethead.ppl-s-hidden{border-color:rgba(244,63,94,.45)}
+    .ppl-focus{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .ppl-focus .ppl-ico{width:16px;height:16px;margin:0}
+    .ppl-role{display:inline-flex;align-items:center;font-size:11px;padding:3px 8px;border-radius:9999px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.45);color:#fde68a}
+    .ppl-dname{font-size:18px;font-weight:600;color:#f8fafc;line-height:1.2}
+    .ppl-ddesc{font-size:13px;line-height:1.55;color:#e2e8f0;white-space:pre-wrap}
+    .ppl-dchip{display:inline-flex;align-items:center;font-size:12px;padding:4px 10px;border-radius:9999px;background:rgba(30,41,59,.85);border:1px solid #334155;color:#e2e8f0}
+    .ppl-dlist{list-style:none;padding:0;margin:0;font-size:13px;color:#e2e8f0;line-height:1.6}
+    .ppl-log{list-style:none;padding:0;margin:0;font-size:11px;color:#94a3b8;line-height:1.6;max-height:180px;overflow:auto}
+    #ppl-dossier{position:fixed;inset:0;z-index:70;background:rgba(2,6,14,.82);overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .ppl-dsheet{max-width:640px;margin:0 auto;min-height:100%;background:#0b1020;border-left:1px solid #1e293b;border-right:1px solid #1e293b;padding:12px 16px 32px;color:#e2e8f0}
+    .ppl-dbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:#0b1020;padding:4px 0 10px;z-index:1}
+    #ppl-peek{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;min-height:52px;max-width:92vw;padding:4px 4px 4px 16px;border-radius:14px;background:rgba(11,16,32,.95);border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer}
+    #ppl-peek.hidden{display:none}
+    #ppl-peek span{color:#e2e8f0;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    body.touch-ui #toast-action{min-height:44px;min-width:44px;padding:0 12px}
+    @media print{
+      body.ppl-dossier-open > *:not(#ppl-dossier){display:none !important}
+      body.ppl-dossier-open #ppl-dossier{position:static;background:#fff;overflow:visible}
+      body.ppl-dossier-open .ppl-dsheet{background:#fff;color:#111;border:0;max-width:640px}
+      body.ppl-dossier-open .ppl-dbar{display:none}
+      body.ppl-dossier-open .ppl-dname,body.ppl-dossier-open .ppl-ddesc,body.ppl-dossier-open .ppl-dlist{color:#111}
+      body.ppl-dossier-open .ppl-dchip,body.ppl-dossier-open .ppl-role{background:#fff;color:#111;border-color:#999}
+    }
   </style>
 <style>
     /* ===== v2 additions ===== */
@@ -491,6 +548,8 @@
     body.touch-ui input[type=range] { height: 30px; }
     body.touch-ui select, body.touch-ui input[type=text], body.touch-ui input[type=number] { min-height: 36px; }
     body.touch-ui .entity-label { padding: 4px 9px; font-size: 12px; }
+    .entity-label .ent-cap { display: block; font-size: 12px; font-variant: small-caps; letter-spacing: .08em; color: #cbd5e1; line-height: 1.2; }
+    .entity-label .ent-cap-d { font-variant: normal; }
     body.touch-ui .entity-row { padding-top: 10px; padding-bottom: 10px; }
     body.touch-ui #routes-list button, body.touch-ui #aether-nodes-list button { min-width: 34px; min-height: 34px; }
     /* compact header below 1280 px (iPad landscape is 1024 px wide) */
@@ -834,7 +893,7 @@ body.quality-low .ag-btn-focus {
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.8.0</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.8.1</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -881,6 +940,9 @@ body.quality-low .ag-btn-focus {
           </button>
           <button id="btn-export-json" class="w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5 transition" title="Export Atlas JSON (your backup file)">
             <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export JSON Backup</span>
+          </button>
+          <button id="btn-player-copy" type="button" class="w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5 transition" title="A copy for players: hidden records and GM notes removed">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i><span>Player copy (.json)</span>
           </button>
           <label class="w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5 transition cursor-pointer" title="Import Atlas JSON (v1 and v2 files)">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Import JSON</span>
@@ -1130,6 +1192,7 @@ body.quality-low .ag-btn-focus {
           <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Lore &amp; Atlas Notes</label>
           <textarea id="edit-notes" rows="8" placeholder="History, culture, hazards, rumours, hooks..." class="edit-field lore w-full px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
         </div>
+        <div id="ppl-present"></div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Tags <span class="normal-case text-slate-500">(comma separated)</span></label>
@@ -1219,7 +1282,7 @@ body.quality-low .ag-btn-focus {
           </div>
         </div>
 
-        <div class="gm-only p-2.5 rounded-lg bg-rose-500/5 border border-rose-500/30 space-y-2">
+        <div id="gm-only-box" class="gm-only p-2.5 rounded-lg bg-rose-500/5 border border-rose-500/30 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-mono-tech uppercase text-rose-300 flex items-center gap-1">GM Only <button type="button" class="ag-help-btn is-unseen" data-help-tip="gm-secrets" aria-label="Help: GM only notes and secrets" aria-expanded="false" aria-controls="help-popover"><span class="ag-help-glyph">?</span></button></span>
             <label class="flex items-center gap-1.5 text-[11px] text-rose-200 cursor-pointer"><input id="edit-secret" type="checkbox" class="edit-field accent-rose-500">Secret / unexplored (hidden from players)</label>
@@ -1322,6 +1385,10 @@ body.quality-low .ag-btn-focus {
     <!-- TAB: Atlas (factions, eras, snapshots) -->
     <!-- TAB: People (v0.8.0) -->
     <div id="tab-people" class="tab-pane hidden flex-1 flex flex-col overflow-hidden text-xs">
+      <div id="ppl-viewbar" class="ppl-seg ppl-seg2 px-2 pt-2 shrink-0" role="group" aria-label="GM or Player view">
+        <button type="button" id="ppl-view-gm" data-pview="gm" class="ppl-segbtn active" aria-pressed="true">GM view</button>
+        <button type="button" id="ppl-view-player" data-pview="player" class="ppl-segbtn" aria-pressed="false">Player view</button>
+      </div>
       <div id="ppl-head" class="p-2 space-y-2 border-b border-slate-800/90 shrink-0">
         <div class="ppl-seg" role="group" aria-label="People type">
           <button type="button" data-pk="faction" class="ppl-segbtn active">Factions</button>
@@ -1329,11 +1396,14 @@ body.quality-low .ag-btn-focus {
           <button type="button" data-pk="character" class="ppl-segbtn">Characters</button>
         </div>
         <div class="flex gap-2 items-center">
-          <input id="ppl-search" type="search" placeholder="Search" aria-label="Search people" class="ppl-input flex-1">
+          <input id="ppl-search" type="search" placeholder="Search names and tags" aria-label="Search people" class="ppl-input flex-1">
+          <button id="ppl-filter" type="button" data-ffilter="1" class="ppl-btn ppl-filterbtn" aria-expanded="false" aria-controls="ppl-fsheet">Filter</button>
           <button type="button" class="ag-help-btn is-unseen" data-help-tip="factions-add" aria-label="Help: Add your first faction" aria-expanded="false" aria-controls="help-popover"><span class="ag-help-glyph">?</span></button>
           <button id="ppl-add" type="button" class="ppl-btn ppl-add" aria-label="Add">+</button>
         </div>
       </div>
+      <div id="ppl-fchips" class="hidden flex flex-wrap gap-1.5 px-2 pt-2"></div>
+      <div id="ppl-fsheet" class="hidden p-2 border-b border-slate-800/90"></div>
       <div id="ppl-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1"></div>
       <div id="ppl-detail" class="hidden flex-1 overflow-y-auto custom-scroll p-3 space-y-3"></div>
     </div>
@@ -1401,6 +1471,8 @@ body.quality-low .ag-btn-focus {
 
   <!-- Toast -->
   <button id="sound-hint" type="button" aria-live="polite"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg><span id="sound-hint-text">Tap for sound</span></button>
+  <div id="ppl-dossier" class="hidden"></div>
+  <div id="ppl-peek" class="hidden" role="button" tabindex="0" aria-label="Back to the People panel"><span></span><b>Back to details ›</b><button type="button" class="ppl-btn" data-peekx="1" aria-label="Close">×</button></div>
   <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 glass-panel px-4 py-2 rounded-full border border-amber-400/40 text-xs text-amber-100 shadow-lg flex items-center gap-3"><span id="toast-text"></span><button id="toast-action" class="hidden px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-semibold text-[11px]"></button></div>
 
   <!-- v0.6.2 In-app Help drawer, tip popover, and first-run tour -->
@@ -1428,7 +1500,7 @@ body.quality-low .ag-btn-focus {
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.8.0 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.8.1 • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1466,7 +1538,7 @@ body.quality-low .ag-btn-focus {
     <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-amber-500/35 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.8.0</div>
+          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.8.1</div>
           <h2 id="startup-modal-title" class="text-lg font-semibold text-amber-100 mt-0.5">Choose Your Galaxy</h2>
           <p class="text-xs text-slate-400 mt-1">Open the canonical SWOLEQuest Sea of Souls atlas, generate a deterministic seeded spiral galaxy, or load a saved JSON backup.</p>
         </div>
@@ -2747,6 +2819,98 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Keep keys this version does not know (a newer build's fields) so import/export round-trips them.
       function unknownKeys(o, known) { const c = {}; Object.keys(o).forEach(k => { if (!known.includes(k)) c[k] = o[k]; }); return c; }
       function hgOf(o) { return (o.hg && typeof o.hg === 'object') ? o.hg : null; }
+      // v0.8.1: secrecy, GM-only fields and tags. All additive inside schema 6 (old saves get the defaults).
+      const SECRECY = ['hidden', 'rumor', 'known'];
+      const SEC_LABEL = { hidden: 'Hidden', rumor: 'Rumor', known: 'Known' };
+      const GM_FIELDS = { character: ['wants', 'fears', 'leverage', 'secret', 'voice', 'knows', 'notes'], faction: ['notes'], org: ['notes'], relation: ['notes'] };
+      const GM_FIELD_LABEL = { wants: 'Wants', fears: 'Fears', leverage: 'Leverage', secret: 'Secret', voice: 'Voice', knows: 'Knows', notes: 'GM notes' };
+      const TAG_MAX = 8, TAG_LEN = 24;
+      const SEC_KEYS = ['secrecy', 'rumorText', 'rumorAlias', 'gm', 'tags'];   // known keys, so a re-load keeps the same key order
+      function normSecrecy(v) { return SECRECY.includes(v) ? v : 'known'; }
+      function normTags(t) {
+        const a = Array.isArray(t) ? t : (typeof t === 'string' ? t.split(',') : []), out = [];
+        a.forEach(x => { x = String(x == null ? '' : x).trim().slice(0, TAG_LEN); if (x && !out.some(y => y.toLowerCase() === x.toLowerCase())) out.push(x); });
+        return out.slice(0, TAG_MAX);
+      }
+      function normGm(g, kind) {
+        g = (g && typeof g === 'object' && !Array.isArray(g)) ? g : {};
+        const o = {};
+        Object.keys(g).forEach(k => { if (typeof g[k] === 'string') o[k] = g[k].slice(0, 20000); });   // keeps keys a newer build may add
+        (GM_FIELDS[kind] || ['notes']).forEach(k => { if (typeof o[k] !== 'string') o[k] = ''; });
+        return o;
+      }
+      function secFields(r, kind, withTags) {
+        const o = { secrecy: normSecrecy(r.secrecy), rumorText: String(r.rumorText == null ? '' : r.rumorText).slice(0, 2000), rumorAlias: String(r.rumorAlias == null ? '' : r.rumorAlias).slice(0, 200).trim(), gm: normGm(r.gm, kind) };
+        if (withTags) o.tags = normTags(r.tags);
+        return o;
+      }
+      function normRevealLog(l) {
+        return (Array.isArray(l) ? l : []).filter(x => x && typeof x === 'object' && typeof x.id === 'string').slice(-200)
+          .map(x => ({ at: Number(x.at) || 0, id: x.id.slice(0, 80), kind: String(x.kind || '').slice(0, 20), name: String(x.name || '').slice(0, 200), from: normSecrecy(x.from), to: normSecrecy(x.to) }));
+      }
+      // The one player projection. Player view, the Dossier and the Player copy all read this, so secrets are
+      // stripped here, never by CSS. Returns a deep copy and counts for the Player copy dialog.
+      function playerProjection(src) {
+        const s = JSON.parse(JSON.stringify(src));
+        const n = { hidden: 0, rumor: 0, places: 0, gm: 0 };
+        const ents = s.entities || [];
+        const gone = new Set(ents.filter(e => e.secret).map(e => e.id));
+        let grew = true;   // children of a secret place go with it
+        while (grew) { grew = false; ents.forEach(e => { if (!gone.has(e.id) && e.parentId && gone.has(e.parentId)) { gone.add(e.id); grew = true; } }); }
+        n.places = gone.size;
+        s.entities = ents.filter(e => !gone.has(e.id));
+        s.entities.forEach(e => { if (Array.isArray(e.links)) e.links = e.links.filter(id => !gone.has(id)); });
+        s.routes = (s.routes || []).filter(r => !r.secret && [r.fromId].concat(r.waypoints || [], [r.toId]).every(id => !gone.has(id)));
+        const vis = new Map();
+        s.entities.forEach(e => vis.set(e.id, 'known'));
+        const pub = r => {
+          const sec = normSecrecy(r.secrecy);
+          vis.set(r.id, sec);
+          if (sec === 'rumor') { n.rumor++; if (r.rumorAlias) r.name = r.rumorAlias; r.desc = r.rumorText || ''; }
+          delete r.rumorText; delete r.rumorAlias;
+        };
+        const facRename = {};
+        s.factions = (s.factions || []).filter(f => { if (normSecrecy(f.secrecy) === 'hidden') { n.hidden++; facRename[f.name] = ''; return false; } return true; });
+        s.factions.forEach(f => {
+          const old = f.name; pub(f);
+          if (f.name !== old) { if (s.factions.some(o => o !== f && o.name === f.name)) f.name = f.name + ' (rumor)'; facRename[old] = f.name; }
+        });
+        s.entities.forEach(e => { if (e.faction && Object.prototype.hasOwnProperty.call(facRename, e.faction)) e.faction = facRename[e.faction]; });
+        ['orgs', 'characters'].forEach(L => { s[L] = (s[L] || []).filter(r => { if (normSecrecy(r.secrecy) === 'hidden') { n.hidden++; return false; } return true; }); s[L].forEach(pub); });
+        const has = id => id && vis.has(id) ? id : null;
+        s.factions.forEach(f => { f.capitalId = has(f.capitalId); });
+        s.orgs.forEach(o => { o.factionId = has(o.factionId); o.baseId = has(o.baseId); });
+        s.characters.forEach(c => { c.factionId = has(c.factionId); c.orgId = has(c.orgId); c.placeId = has(c.placeId); });
+        s.relations = (s.relations || []).filter(r => {
+          const va = vis.get(r.a && r.a.id), vb = vis.get(r.b && r.b.id), sec = normSecrecy(r.secrecy);
+          if (sec === 'hidden' || !va || !vb) { n.hidden++; return false; }
+          if ((va === 'rumor' && vb !== 'known') || (vb === 'rumor' && va !== 'known')) { n.rumor++; return false; }   // a rumor shows only links to known records
+          if (sec === 'rumor') { n.rumor++; r.note = r.rumorText || ''; }
+          delete r.rumorText; delete r.rumorAlias;
+          return true;
+        });
+        const strip = o => {   // every GM-only key, anywhere
+          if (Array.isArray(o)) { o.forEach(strip); return; }
+          if (!o || typeof o !== 'object') return;
+          if (typeof o.gmNotes === 'string' && o.gmNotes) n.gm++;
+          if (o.gm && typeof o.gm === 'object' && Object.values(o.gm).some(v => v)) n.gm++;
+          delete o.gmNotes; delete o.gm;
+          Object.keys(o).forEach(k => strip(o[k]));
+        };
+        strip(s);
+        delete s.revealLog; delete s.peoplePrefs;
+        s.viewMode = 'player';
+        return { state: s, counts: n };
+      }
+      // Map and Atlas helpers: what a player may see of a faction name.
+      function factionSecrecy(name) { const f = name ? state.factions.find(x => x.name === name) : null; return f ? normSecrecy(f.secrecy) : 'known'; }
+      function pubFactionName(name) {
+        if (!name || !isPlayer()) return name || '';
+        const f = state.factions.find(x => x.name === name);
+        if (!f) return name;
+        const sec = normSecrecy(f.secrecy);
+        return sec === 'hidden' ? '' : (sec === 'rumor' && f.rumorAlias ? f.rumorAlias : name);
+      }
 
       // Turns any v1/v2 object (localStorage or imported file) into a clean v2 state.
       // Throws only if there is no entities list at all.
@@ -2933,23 +3097,23 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           const placeRef = v => { v = remap(str(v, 80)); return entIds.has(v) ? v : null; };
           factions.forEach((f, i) => {
             const r = rawFac[f.name] || {};
-            factions[i] = Object.assign(unknownKeys(r, ['id', 'name', 'color', 'hidden', 'desc', 'emblem', 'capitalId', 'hg']), {
+            factions[i] = Object.assign(unknownKeys(r, ['id', 'name', 'color', 'hidden', 'desc', 'emblem', 'capitalId', 'hg'].concat(SEC_KEYS)), {
               id: safeId(r.id, 'fac'), name: f.name, color: f.color, hidden: f.hidden, desc: str(r.desc, 20000),
-              emblem: normEmblem(r.emblem, f.color), capitalId: placeRef(r.capitalId), hg: hgOf(r) });
+              emblem: normEmblem(r.emblem, f.color), capitalId: placeRef(r.capitalId), hg: hgOf(r) }, secFields(r, 'faction', true));
           });
           const rawOrgs = (Array.isArray(raw.orgs) ? raw.orgs : []).filter(o => { if (o && typeof o === 'object') return true; report.dropped++; return false; });
           const rawChars = (Array.isArray(raw.characters) ? raw.characters : []).filter(o => { if (o && typeof o === 'object') return true; report.dropped++; return false; });
-          rawOrgs.forEach(o => orgs.push(Object.assign(unknownKeys(o, ['id', 'name', 'desc', 'factionId', 'baseId', 'emblem', 'hg']), {
-            id: safeId(o.id, 'org'), name: str(o.name, 200).trim() || 'Unnamed Org', desc: str(o.desc, 20000), factionId: null, baseId: placeRef(o.baseId), emblem: normEmblem(o.emblem, null), hg: hgOf(o) })));
+          rawOrgs.forEach(o => orgs.push(Object.assign(unknownKeys(o, ['id', 'name', 'desc', 'factionId', 'baseId', 'emblem', 'hg'].concat(SEC_KEYS)), {
+            id: safeId(o.id, 'org'), name: str(o.name, 200).trim() || 'Unnamed Org', desc: str(o.desc, 20000), factionId: null, baseId: placeRef(o.baseId), emblem: normEmblem(o.emblem, null), hg: hgOf(o) }, secFields(o, 'org', true))));
           rawChars.forEach(c => {
             const p = (c.portrait && typeof c.portrait === 'object') ? c.portrait : {};
             const portrait = { seed: str(p.seed, 120), locked: !!p.locked };
             if (typeof p.img === 'string' && p.img.startsWith('data:image/')) { if (p.img.length <= PORTRAIT_MAX) portrait.img = p.img; else report.fixed++; }
             const tr = Array.isArray(c.traits) ? c.traits : (typeof c.traits === 'string' ? c.traits.split(',') : []);
-            characters.push(Object.assign(unknownKeys(c, ['id', 'name', 'role', 'desc', 'factionId', 'orgId', 'placeId', 'traits', 'portrait', 'hg']), {
+            characters.push(Object.assign(unknownKeys(c, ['id', 'name', 'role', 'desc', 'factionId', 'orgId', 'placeId', 'traits', 'portrait', 'hg'].concat(SEC_KEYS)), {
               id: safeId(c.id, 'chr'), name: str(c.name, 200).trim() || 'Unnamed Character', role: str(c.role, 200), desc: str(c.desc, 20000),
               factionId: null, orgId: null, placeId: placeRef(c.placeId),
-              traits: [...new Set(tr.map(t => str(t, 60).trim()).filter(Boolean))].slice(0, 40), portrait, hg: hgOf(c) }));
+              traits: [...new Set(tr.map(t => str(t, 60).trim()).filter(Boolean))].slice(0, 40), portrait, hg: hgOf(c) }, secFields(c, 'character', true)));
           });
           const facIds = new Set(factions.map(f => f.id)), orgIds = new Set(orgs.map(o => o.id));
           const ref = (set, v) => { v = remap(str(v, 80)); return set.has(v) ? v : null; };
@@ -2969,7 +3133,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             const key = REL_TYPES[type].sym ? type + '|' + [a.id, b.id].sort().join('|') : type + '|' + a.id + '|' + b.id;
             if (relSeen.has(key)) { report.dropped++; return; }
             relSeen.add(key);
-            const rel = Object.assign(unknownKeys(r, ['id', 'a', 'b', 'type', 'note', 'hg', 'layer', 'weight']), { id: safeId(r.id, 'rel'), a, b, type, note: str(r.note, 2000), hg: hgOf(r) });
+            const rel = Object.assign(unknownKeys(r, ['id', 'a', 'b', 'type', 'note', 'hg', 'layer', 'weight'].concat(SEC_KEYS)), { id: safeId(r.id, 'rel'), a, b, type, note: str(r.note, 2000), hg: hgOf(r) }, secFields(r, 'relation', false));
             if (typeof r.layer === 'string' && r.layer) rel.layer = str(r.layer, 80);   // reserved for the Hypergrid
             if (r.weight != null && isFinite(Number(r.weight))) rel.weight = Number(r.weight);   // reserved for the Hypergrid
             relations.push(rel);
@@ -2984,6 +3148,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         return {
           version: SCHEMA_VERSION,
           entities, routes, aetherNodes, aetherSettings, overlays, factions, eras, orgs, characters, relations, networks,
+          revealLog: normRevealLog(raw.revealLog),   // v0.8.1
+          peoplePrefs: { defaultSecrecy: normSecrecy(raw.peoplePrefs && raw.peoplePrefs.defaultSecrecy) },   // v0.8.1
+          ...(raw.playerCopy === true ? { playerCopy: true } : {}),
           ship: { rating: num(ship.rating, 1, 0.1, 10), hopLy: num(ship.hopLy, 3500, 500, 20000), voidDays: num(ship.voidDays, 3, 0.1, 100), upCurrentPct: num(ship.upCurrentPct, 25, 5, 100) },
           viewMode: raw.viewMode === 'player' ? 'player' : 'gm',
           eraIndex: Math.round(num(raw.eraIndex, 0, 0, eras.length)),
@@ -3059,6 +3226,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
               if (!old || rv > SCHEMA_VERSION || (Number(old.version) || 1) < rv) { localStorage.setItem(bkKey, JSON.stringify(raw)); loadReport.backupKey = bkKey; }
             } catch (e) { loadReport.backupFailed = true; }
           }
+        }
+        if (raw && typeof raw === 'object' && !raw.peoplePrefs) {
+          try { if (!localStorage.getItem(STORAGE_KEY + '_backup_pre_v081')) { localStorage.setItem(STORAGE_KEY + '_backup_pre_v081', JSON.stringify(raw)); loadReport.backup081 = true; } } catch (e) { /* storage full: the pre-0.8 backup rule still applies */ }
         }
         if (raw) {
           try {
@@ -3151,7 +3321,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         meta.changesSinceExport++;
         saveState();
         fullRefresh();
-        showToast(verb + ': ' + item.label);
+        showToast(isPlayer() ? verb + '.' : verb + ': ' + item.label);
         agPlay('ui_click');
       }
       function undo() { restoreFrom(undoStack, redoStack, 'Undid'); }
@@ -3162,8 +3332,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const r = document.getElementById('btn-redo');
         u.disabled = !undoStack.length;
         r.disabled = !redoStack.length;
-        u.title = undoStack.length ? 'Undo: ' + undoStack[undoStack.length - 1].label + ' (Ctrl+Z)' : 'Nothing to undo';
-        r.title = redoStack.length ? 'Redo: ' + redoStack[redoStack.length - 1].label + ' (Ctrl+Shift+Z)' : 'Nothing to redo';
+        const pv = isPlayer();   // v0.8.1: labels can name hidden records
+        u.title = undoStack.length ? 'Undo' + (pv ? '' : ': ' + undoStack[undoStack.length - 1].label) + ' (Ctrl+Z)' : 'Nothing to undo';
+        r.title = redoStack.length ? 'Redo' + (pv ? '' : ': ' + redoStack[redoStack.length - 1].label) + ' (Ctrl+Shift+Z)' : 'Nothing to redo';
       }
 
       function fmtClock(ts) {
@@ -3211,7 +3382,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.8.0';
+      const APP_VERSION = '0.8.1';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -5085,46 +5256,61 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // v0.8.0: territories are batched. Every faction place adds quads to one merged mesh per sheet and
       // segments to one merged rim, so the Politics layer costs 1 + sheets draw calls however many places are owned
       // (Low: 2). Before, each place added 1-3 meshes and a line.
+      // v0.8.1: all halo sheets merge into ONE mesh (each sheet's strength is baked into its vertex colours, which
+      // additive blending turns into the same look), plus ONE rim: 2 draw calls at every quality. Secrecy: a hidden
+      // faction draws nothing in Player view; a rumoured one gets a quarter-strength halo and a 40% rim.
       let terrBatch = null;
       function addTerritory(ent, wp, sc) {
-        if (!terrBatch) terrBatch = { sheets: [], rim: [], rimCol: [] };
+        const sec = factionSecrecy(ent.faction);
+        if (sec === 'hidden' && isPlayer()) return;
+        if (!terrBatch) terrBatch = { pos: [], uv: [], col: [], rim: [], rimCol: [] };
         const col = new THREE.Color(factionColor(ent.faction));
+        const haloK = sec === 'rumor' ? 0.25 : 1, rimK = sec === 'rumor' ? 0.4 : 1;
         const size = 9 + sc * 3;
         const n = QP().territorySheets;
         const ys = n === 1 ? [0.08] : n === 2 ? [0.08, 0.9] : [0.08, 0.75, 1.5];
+        const ops = n === 1 ? [0.3] : n === 2 ? [0.26, 0.12] : [0.24, 0.13, 0.07];
+        const b = terrBatch;
         ys.forEach((y, i) => {
-          const b = terrBatch.sheets[i] || (terrBatch.sheets[i] = { pos: [], uv: [], col: [] });
-          const h = size * (1 - i * 0.12) / 2;
+          const h = size * (1 - i * 0.12) / 2, k = haloK * ops[i] / 0.3;
           const x0 = wp.x - h, x1 = wp.x + h, z0 = wp.z - h, z1 = wp.z + h;
           b.pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1);
           b.uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
-          for (let v = 0; v < 6; v++) b.col.push(col.r, col.g, col.b);
+          for (let v = 0; v < 6; v++) b.col.push(col.r * k, col.g * k, col.b * k);
         });
         const rr = size * 0.36;
         for (let i = 0; i < 56; i++) {
           const a0 = i / 56 * Math.PI * 2, a1 = (i + 1) / 56 * Math.PI * 2;
-          terrBatch.rim.push(wp.x + Math.cos(a0) * rr, 0.09, wp.z + Math.sin(a0) * rr, wp.x + Math.cos(a1) * rr, 0.09, wp.z + Math.sin(a1) * rr);
-          terrBatch.rimCol.push(col.r, col.g, col.b, col.r, col.g, col.b);
+          b.rim.push(wp.x + Math.cos(a0) * rr, 0.09, wp.z + Math.sin(a0) * rr, wp.x + Math.cos(a1) * rr, 0.09, wp.z + Math.sin(a1) * rr);
+          b.rimCol.push(col.r * rimK, col.g * rimK, col.b * rimK, col.r * rimK, col.g * rimK, col.b * rimK);
         }
       }
       function flushTerritories() {
         const tb = terrBatch; terrBatch = null;
         if (!tb) return;
-        const n = tb.sheets.length;
-        const ops = n === 1 ? [0.3] : n === 2 ? [0.26, 0.12] : [0.24, 0.13, 0.07];
-        tb.sheets.forEach((b, i) => {
+        if (tb.pos.length) {
           const geo = new THREE.BufferGeometry();
-          geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
-          geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-          geo.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
-          layers.factions.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: softDotTex, vertexColors: true, transparent: true, opacity: ops[i], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
-        });
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(tb.pos, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(tb.uv, 2));
+          geo.setAttribute('color', new THREE.Float32BufferAttribute(tb.col, 3));
+          layers.factions.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: softDotTex, vertexColors: true, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
+        }
         if (tb.rim.length) {
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.Float32BufferAttribute(tb.rim, 3));
           geo.setAttribute('color', new THREE.Float32BufferAttribute(tb.rimCol, 3));
           layers.factions.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35 })));
         }
+      }
+      // v0.8.1 capital title: "Capital of {Faction}" / "Seat of {Org}" under the place name (text only, 0 draw calls).
+      function capitalSubtitle(placeId) {
+        const P = isPlayer();
+        const f = state.factions.find(x => x.capitalId === placeId && !x.hidden && !(P && normSecrecy(x.secrecy) === 'hidden'));
+        if (f) return { text: 'Capital of ' + (P ? pubFactionName(f.name) : f.name), color: f.color };
+        const o = state.orgs.find(x => x.baseId === placeId && !(P && normSecrecy(x.secrecy) === 'hidden'));
+        if (!o) return null;
+        const of = state.factions.find(x => x.id === o.factionId && !(P && normSecrecy(x.secrecy) === 'hidden'));
+        return { text: 'Seat of ' + (P && normSecrecy(o.secrecy) === 'rumor' && o.rumorAlias ? o.rumorAlias : o.name), color: of ? of.color : '#94a3b8' };
       }
 
       // =========================================================================
@@ -6137,6 +6323,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             (ent.secret ? ' secret' : '') +
             (linkedIds.has(ent.id) ? ' linked' : '');
           lbl.textContent = (ent.secret ? '\u{1F512} ' : '') + ent.name + (kCount ? ' ' + kCount + ' inside ›' : '');
+          const capSub = capitalSubtitle(ent.id);
+          if (capSub) { const se = document.createElement('span'); se.className = 'ent-cap'; const dm = document.createElement('span'); dm.className = 'ent-cap-d'; dm.style.color = capSub.color; dm.textContent = '◆'; se.appendChild(dm); se.appendChild(document.createTextNode(' ' + capSub.text)); lbl.appendChild(se); }
           bindEntityLabel(lbl, ent.id);
           labelsLayer.appendChild(lbl);
           entityLabelEls.set(ent.id, { el: lbl, w: 0, h: 0, ent, wp });
@@ -6272,6 +6460,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             (linkedIds.has(ent.id) ? ' linked' : '');
           const kCount = countChildren(ent.id);
           lbl.textContent = (ent.secret ? '\u{1F512} ' : '') + ent.name + (kCount ? ' ' + kCount + ' inside ›' : '');
+          const capSub = capitalSubtitle(ent.id);
+          if (capSub) { const se = document.createElement('span'); se.className = 'ent-cap'; const dm = document.createElement('span'); dm.className = 'ent-cap-d'; dm.style.color = capSub.color; dm.textContent = '◆'; se.appendChild(dm); se.appendChild(document.createTextNode(' ' + capSub.text)); lbl.appendChild(se); }
           bindEntityLabel(lbl, ent.id);
           labelsLayer.appendChild(lbl);
           entityLabelEls.set(ent.id, { el: lbl, w: 0, h: 0, ent });
@@ -7014,7 +7204,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // 14. ENTITY LIST + SEARCH (names, lore, tags, chapters; GM notes in GM view)
       // =========================================================================
       function searchHaystack(e) {
-        const parts = [e.name, e.faction, e.subtype, e.notes, e.appearsIn, (e.tags || []).join(' ')];
+        const parts = [e.name, pubFactionName(e.faction), e.subtype, e.notes, e.appearsIn, (e.tags || []).join(' ')];
         if (!isPlayer()) parts.push(e.gmNotes);
         return parts.join(' \n ').toLowerCase();
       }
@@ -7033,8 +7223,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       }
       function renderFactionFilter() {
         const sel = document.getElementById('filter-faction');
-        sel.innerHTML = '<option value="">All factions</option>' + state.factions.map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</option>').join('');
-        if (!state.factions.some(f => f.name === factionFilter)) factionFilter = '';
+        const facs = state.factions.filter(f => !isPlayer() || pubFactionName(f.name) === f.name);   // v0.8.1: Player view lists only names players know
+        sel.innerHTML = '<option value="">All factions</option>' + facs.map(f => '<option value="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</option>').join('');
+        if (!facs.some(f => f.name === factionFilter)) factionFilter = '';
         sel.value = factionFilter;
       }
       function renderEntityList() {
@@ -7074,7 +7265,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
               (pathStr ? '<div class="text-[9px] font-mono-tech text-emerald-300/80 truncate">' + escapeHtml(pathStr) + ' ›</div>' : '') +
               '<div class="flex items-center gap-1.5"><span class="w-2 h-2 shrink-0 ' + dotColor + '"></span>' +
               '<span class="text-xs font-medium text-slate-100 truncate">' + (e.secret ? '\u{1F512} ' : '') + escapeHtml(e.name) + '</span></div>' +
-              '<div class="text-[10px] text-slate-400 truncate mt-0.5">' + escapeHtml(e.subtype || e.type) + ' • <span style="color:' + escapeHtml(factionColor(e.faction)) + '">' + escapeHtml(e.faction || 'Unclaimed') + '</span></div>' +
+              '<div class="text-[10px] text-slate-400 truncate mt-0.5">' + escapeHtml(e.subtype || e.type) + ' • <span style="color:' + escapeHtml(factionColor(pubFactionName(e.faction) ? e.faction : '')) + '">' + escapeHtml(pubFactionName(e.faction) || 'Unclaimed') + '</span></div>' +
               (e.tags && e.tags.length ? '<div class="text-[9px] text-emerald-300/70 truncate mt-0.5">#' + e.tags.map(escapeHtml).join(' #') + '</div>' : '') +
               (snip ? '<div class="snippet text-[10px] text-slate-400 mt-0.5 whitespace-normal">' + snip + '</div>' : '') +
             '</div>' +
@@ -7177,7 +7368,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         syncKindFields(ent.type, ent.form, ent, false);   // v0.6.6
         set('edit-color', ent.color || '#e0e7ff');
         set('edit-scale', ent.scale || 1.2);
-        set('edit-faction', ent.faction || '');
+        set('edit-faction', pubFactionName(ent.faction));
+        document.getElementById('edit-faction').readOnly = isPlayer();   // v0.8.1: Player view shows the player-safe name only
         set('edit-subtype', ent.subtype || '');
         set('edit-x', ent.x);
         set('edit-y', ent.y);
@@ -7186,14 +7378,15 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         set('edit-notes', ent.notes || '');
         set('edit-tags', (ent.tags || []).join(', '));
         set('edit-appears', ent.appearsIn || '');
-        set('edit-gm-notes', ent.gmNotes || '');
-        document.getElementById('edit-secret').checked = !!ent.secret;
+        gmBoxEl.querySelector('#edit-gm-notes').value = ent.gmNotes || '';   // v0.8.1: the box is out of the page in Player view, so reach it directly
+        renderPresentHere(ent);   // v0.8.1
+        gmBoxEl.querySelector('#edit-secret').checked = !!ent.secret;
         document.getElementById('edit-era-start').innerHTML = eraOptions();
         document.getElementById('edit-era-end').innerHTML = eraOptions();
         set('edit-void', ent.voidLy == null ? '' : ent.voidLy);
         set('edit-era-start', ent.eraStart || '');
         set('edit-era-end', ent.eraEnd || '');
-        document.getElementById('faction-datalist').innerHTML = state.factions.map(f => '<option value="' + escapeHtml(f.name) + '"></option>').join('');
+        document.getElementById('faction-datalist').innerHTML = (isPlayer() ? [] : state.factions).map(f => '<option value="' + escapeHtml(f.name) + '"></option>').join('');
         // Parent dropdown (exclude self and descendants to prevent cycles)
         const pSel = document.getElementById('edit-parent');
         pSel.innerHTML = '<option value="">Galaxy (top level)</option>' + state.entities
@@ -7324,7 +7517,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           type: TYPES.includes(g('edit-type').value) ? g('edit-type').value : 'star',
           color: HEX_RE.test(g('edit-color').value) ? g('edit-color').value : '#e0e7ff',
           scale: num(g('edit-scale').value, 1.2, 0.4, 3),
-          faction: g('edit-faction').value.trim().slice(0, 200),
+          faction: isPlayer() ? ((entById(selectedEntityId) || {}).faction || '') : g('edit-faction').value.trim().slice(0, 200),
           subtype: g('edit-subtype').value.trim().slice(0, 200),
           x: Math.round(num(g('edit-x').value, 0, -320000, 320000)),
           y: Math.round(num(g('edit-y').value, 0, -320000, 320000)),
@@ -7332,8 +7525,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           notes: g('edit-notes').value,
           tags: [...new Set(g('edit-tags').value.split(',').map(t => t.trim()).filter(Boolean))].slice(0, 40),
           appearsIn: g('edit-appears').value,
-          gmNotes: g('edit-gm-notes').value,
-          secret: g('edit-secret').checked,
+          gmNotes: isPlayer() ? String((entById(selectedEntityId) || {}).gmNotes || '') : gmBoxEl.querySelector('#edit-gm-notes').value,
+          secret: isPlayer() ? !!(entById(selectedEntityId) || {}).secret : gmBoxEl.querySelector('#edit-secret').checked,
           eraStart: g('edit-era-start').value,
           eraEnd: g('edit-era-end').value,
           voidLy: g('edit-void').value.trim() === '' ? null : Math.round(num(g('edit-void').value, 0, 0, 20000)),
@@ -7907,7 +8100,17 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // =========================================================================
       // 20. GM / PLAYER VIEW, CHART PLATE
       // =========================================================================
+      // v0.8.1: the place "GM Only" box (secret flag + GM notes) is taken out of the page in Player view and put back,
+      // with its text, in GM view. CSS alone left it in the page.
+      const gmBoxEl = document.getElementById('gm-only-box');
+      const gmBoxMark = document.createComment('gm-only');
+      gmBoxEl.parentNode.insertBefore(gmBoxMark, gmBoxEl);
+      function syncGmBox() {
+        if (isPlayer()) { if (gmBoxEl.parentNode) gmBoxEl.remove(); }
+        else if (!gmBoxEl.parentNode) gmBoxMark.parentNode.insertBefore(gmBoxEl, gmBoxMark.nextSibling);
+      }
       function applyViewMode() {
+        syncGmBox();
         document.body.classList.toggle('view-player', isPlayer());
         document.getElementById('btn-view-gm').classList.toggle('active', !isPlayer());
         document.getElementById('btn-view-player').classList.toggle('active', isPlayer());
@@ -7919,6 +8122,10 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         persistView();
         applyViewMode();
         refreshViewDependent();
+        pplPop = null; pplRel = null;
+        updateUndoButtons();
+        renderFactionFilter();
+        if (activeTab === 'people') renderPeople();
         showToast(mode === 'player' ? 'Player view: secrets and GM notes hidden.' : 'GM view: everything visible.');
       }
 
@@ -8027,7 +8234,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           let ly = vh - 16;
           const keys = [];
           if (state.overlays.routes) keys.push(['#ef4444', 'Aether trade route'], ['#38bdf8', 'Ghost Node gate'], ['#c084fc', 'Wyrmway rift']);
-          if (state.overlays.factions) state.factions.filter(f => !f.hidden && state.entities.some(e => e.faction === f.name && isEntityShown(e))).slice(0, 10).forEach(f => keys.push([f.color, f.name]));
+          if (state.overlays.factions) state.factions.filter(f => !f.hidden && pubFactionName(f.name) && state.entities.some(e => e.faction === f.name && isEntityShown(e))).slice(0, 10).forEach(f => keys.push([f.color, pubFactionName(f.name)]));
           const aetherRows = (state.overlays.heatmap ? 34 : 0) + (state.overlays.arrows ? 15 : 0) + (state.overlays.voids ? 15 : 0);
           const boxH = 14 + keys.length * 15 + aetherRows;
           if (keys.length || aetherRows) {
@@ -8073,7 +8280,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       function exportJSON() {
         flushEditForm();
-        downloadBlob(new Blob([JSON.stringify(Object.assign({ _about: 'Atlas Galacticus v' + APP_VERSION + ' save (schema ' + SCHEMA_VERSION + '). Open it in v0.8.0 or newer. v0.7.1 and older load the map, places and faction colours but drop orgs, characters, relationships and faction details.' }, state), null, 2)], { type: 'application/json' }), 'atlas_galacticus_' + new Date().toISOString().slice(0, 10) + '.json');
+        downloadBlob(new Blob([JSON.stringify(Object.assign({ _about: 'Atlas Galacticus v' + APP_VERSION + ' save (schema ' + SCHEMA_VERSION + '). Open it in v0.8.0 or newer (secrecy, GM fields and tags need v0.8.1). v0.7.1 and older load the map, places and faction colours but drop orgs, characters, relationships and faction details.' }, state), null, 2)], { type: 'application/json' }), 'atlas_galacticus_' + new Date().toISOString().slice(0, 10) + '.json');
         meta.lastExportAt = Date.now();
         meta.changesSinceExport = 0;
         writeMeta();
@@ -8100,7 +8307,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (report.kindsMigrated) bits.push(report.kindsMigrated + ' objects moved to their new map symbols');
         if (report.fixed) bits.push(report.fixed + ' ids fixed');
         if (report.dropped) bits.push(report.dropped + ' broken items skipped');
-        showToast(bits.join(' • ') + '.', 'Undo', undo, 6000);
+        const pc = !!(parsed && parsed.playerCopy === true);   // v0.8.1: a Player copy has no hidden records or GM notes
+        showToast((pc ? 'This is a Player copy: hidden records and GM notes are not in it. Undo to get your atlas back. ' : '') + bits.join(' • ') + '.', 'Undo', undo, pc ? 10000 : 6000);
         agPlay('ui_notify');
         agPlay('mus_stinger_discovery');
         return true;
@@ -8115,17 +8323,18 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       let pplPicker = false;     // faction preset picker is open
       let pplRel = null;         // + Relation steps: {step, type, side, target}
       let pplQuery = '';
+      let pplGmOpen = false, pplToolsOpen = false;   // v0.8.1: GM-only sections stay as you left them
       const pplImgCache = new Map();
-      function pplList(k) { return k === 'faction' ? state.factions : k === 'org' ? state.orgs : state.characters; }
+      function pplList(k) { const S = pplS(); return k === 'faction' ? S.factions : k === 'org' ? S.orgs : S.characters; }
       function pplFind(id) {
         if (!id) return null;
         for (const k of ['faction', 'org', 'character']) { const r = pplList(k).find(x => x.id === id); if (r) return { k, rec: r }; }
-        const e = entById(id);
+        const e = pplS().entities.find(x => x.id === id);
         return e ? { k: 'place', rec: e } : null;
       }
       function pplName(id) { const f = pplFind(id); return f ? f.rec.name : '(missing)'; }
-      function factionById(id) { return id ? state.factions.find(f => f.id === id) || null : null; }
-      function factionByName(n) { return n ? state.factions.find(f => f.name === n) || null : null; }
+      function factionById(id) { return id ? pplS().factions.find(f => f.id === id) || null : null; }
+      function factionByName(n) { return n ? pplS().factions.find(f => f.name === n) || null : null; }
       function nextPoliticalColor() {
         const used = new Set(state.factions.map(f => f.color.toLowerCase()));
         return POLITICAL_PALETTE.find(c => !used.has(c)) || POLITICAL_PALETTE[state.factions.length % POLITICAL_PALETTE.length];
@@ -8133,9 +8342,12 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Builds a new faction record (used by People, the Lore faction field and the old Add Faction path).
       function makeFaction(name, preset) {
         const color = preset && HEX_RE.test(preset.color) ? preset.color : nextPoliticalColor();
-        return { id: uid('fac'), name, color, hidden: false, desc: '',
-          emblem: preset ? { glyph: preset.glyph, frame: preset.frame, border: preset.border } : defaultEmblem(color), capitalId: null, hg: null };
+        return Object.assign({ id: uid('fac'), name, color, hidden: false, desc: '',
+          emblem: preset ? { glyph: preset.glyph, frame: preset.frame, border: preset.border } : defaultEmblem(color), capitalId: null, hg: null }, newSecFields('faction'));
       }
+      function defaultSecrecy() { return normSecrecy(state.peoplePrefs && state.peoplePrefs.defaultSecrecy); }
+      function newSecFields(kind) { const o = secFields({ secrecy: defaultSecrecy() }, kind, kind !== 'relation'); return o; }
+      let pplRelSec = null;   // secrecy picked in step 3 of + Relation
       function uniqueFactionName(n) { let s = n, i = 2; while (state.factions.some(f => f.name === s)) s = n + ' ' + (i++); return s; }
       // Cleans every reference to a deleted record. Always call inside the same mutate() as the delete, so one Undo restores all.
       function purgeRefs(kind, id) {
@@ -8232,9 +8444,10 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         return portraitURL(rec);
       }
       function recSub(k, rec) {
+        const S = pplS();
         if (k === 'faction') {
-          const n = state.entities.filter(e => e.faction === rec.name).length;
-          const m = state.orgs.filter(o => o.factionId === rec.id).length + state.characters.filter(c => c.factionId === rec.id).length;
+          const n = S.entities.filter(e => e.faction === rec.name).length;
+          const m = S.orgs.filter(o => o.factionId === rec.id).length + S.characters.filter(c => c.factionId === rec.id).length;
           return n + ' place' + (n === 1 ? '' : 's') + ' • ' + m + ' member' + (m === 1 ? '' : 's') + (rec.hidden ? ' • hidden on map' : '');
         }
         if (k === 'org') { const f = factionById(rec.factionId); return [f ? f.name : 'No faction', rec.baseId ? 'Base: ' + pplName(rec.baseId) : ''].filter(Boolean).join(' • '); }
@@ -8249,11 +8462,268 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         pplKind = f.k; pplOpen = id; pplPicker = false; pplRel = null;
         if (activeTab !== 'people') switchTab('people'); else renderPeople();
       }
+      // ---- v0.8.1: Player view source, secrecy, filters, tags, grouped chips, dossier ----
+      let pplView = null;        // in Player view, the projection the People panel is drawn from
+      let pplPop = null;         // id (or 'rel:'+id) whose "who can see this" popover is open
+      let pplFilterOpen = false;
+      const pplFilter = { faction: '', org: '', place: '', tag: '', role: '', secrecy: '' };
+      const pplCollapsed = new Set(), pplExpanded = new Set();
+      function pplRefreshView() { pplView = isPlayer() ? playerProjection(state).state : null; return pplS(); }
+      function pplS() { return isPlayer() && pplView ? pplView : state; }
+      const icoSvg = (n, c) => '<svg class="' + (c || 'ppl-ico') + '" aria-hidden="true"><use href="#ag-icon-' + n + '"></use></svg>';
+      function secChip(sec) {
+        if (sec === 'rumor') return '<span class="ppl-sec ppl-sec-rumor">' + icoSvg('rumor') + 'Rumor</span>';
+        if (sec === 'hidden') return '<span class="ppl-sec ppl-sec-hidden">' + icoSvg('gm-lock') + 'GM only</span>';
+        return '';
+      }
+      function eyeGlyph(sec) { return sec === 'hidden' ? icoSvg('gm-lock') : sec === 'rumor' ? icoSvg('rumor') : '<span aria-hidden="true">◉</span>'; }
+      function secPopHtml(key, sec, kind) {
+        return '<div class="ppl-pop" role="group" aria-label="Who can see this">' + ['hidden', 'rumor', 'known'].map(v =>
+          '<button type="button" class="ppl-btn ppl-popbtn' + (v === sec ? ' on' : '') + '" data-setsec="' + v + '" data-secid="' + escapeHtml(key) + '" data-seckind="' + kind + '" aria-pressed="' + (v === sec) + '">' +
+          (v === 'hidden' ? icoSvg('gm-lock') + 'Hidden' : v === 'rumor' ? icoSvg('rumor') + 'Rumor' : '◉ Known') + '</button>').join('') + '</div>';
+      }
+      function revealSeg(id, sec, kind) {
+        return '<div class="ppl-seg ppl-reveal" role="group" aria-label="Who can see this">' + ['hidden', 'rumor', 'known'].map(v =>
+          '<button type="button" class="ppl-segbtn' + (v === sec ? ' active' : '') + '" data-setsec="' + v + '" data-secid="' + escapeHtml(id) + '" data-seckind="' + kind + '" aria-pressed="' + (v === sec) + '">' +
+          (v === 'hidden' ? icoSvg('gm-lock') : v === 'rumor' ? icoSvg('rumor') : '') + SEC_LABEL[v] + '</button>').join('') + '</div>';
+      }
+      function setSecrecy(kind, id, to, quiet) {
+        to = normSecrecy(to);
+        let rec = null, name = '';
+        if (kind === 'relation') { rec = state.relations.find(r => r.id === id); if (rec) name = pplName(rec.a.id) + ' – ' + pplName(rec.b.id); }
+        else { for (const k of ['faction', 'org', 'character']) { const L = k === 'faction' ? state.factions : k === 'org' ? state.orgs : state.characters; const x = L.find(o => o.id === id); if (x) { rec = x; kind = k; break; } } if (rec) name = rec.name; }
+        if (!rec) return;
+        const from = normSecrecy(rec.secrecy);
+        if (from === to) return;
+        mutate((to === 'known' ? 'Reveal ' : 'Set ' + SEC_LABEL[to].toLowerCase() + ': ') + name, () => {
+          rec.secrecy = to;
+          state.revealLog.push({ at: Date.now(), id, kind, name: name.slice(0, 200), from, to });
+          if (state.revealLog.length > 200) state.revealLog.splice(0, state.revealLog.length - 200);
+        });
+        agPlay('ui_click');
+        if (kind === 'faction' || kind === 'org') pplRefreshMap();
+        renderPeople();
+        if (activeTab === 'inspector') populateInspector();
+        if (!quiet) showToast(name + ': ' + (to === 'hidden' ? 'Hidden (GM only).' : to === 'rumor' ? 'Rumor for players.' : 'Known to players.'), 'Undo', () => setSecrecy(kind, id, from, true), 6000);
+      }
+      // ---- filters and tags ----
+      const PF_LABEL = { faction: 'Faction', org: 'Org', place: 'Place', tag: 'Tag', role: 'Role', secrecy: 'Visibility' };
+      function pplAllTags() { const m = new Map(); ['faction', 'org', 'character'].forEach(k => pplList(k).forEach(r => (r.tags || []).forEach(t => { if (!m.has(t.toLowerCase())) m.set(t.toLowerCase(), t); }))); return [...m.values()].sort((a, b) => a.localeCompare(b)); }
+      function pplAllRoles() { return [...new Set(pplList('character').map(c => c.role).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
+      function pplFilterPlaces() { const S = pplS(), ids = new Set(); S.factions.forEach(f => f.capitalId && ids.add(f.capitalId)); S.orgs.forEach(o => o.baseId && ids.add(o.baseId)); S.characters.forEach(c => c.placeId && ids.add(c.placeId)); return S.entities.filter(e => ids.has(e.id)).sort((a, b) => a.name.localeCompare(b.name)); }
+      // Drops filters that point at something this view cannot see (so Player view never shows a hidden name in a chip).
+      function pplCleanFilters() {
+        const S = pplS(), has = (L, id) => L.some(x => x.id === id);
+        if (pplFilter.faction && !has(S.factions, pplFilter.faction)) pplFilter.faction = '';
+        if (pplFilter.org && !has(S.orgs, pplFilter.org)) pplFilter.org = '';
+        if (pplFilter.place && !has(S.entities, pplFilter.place)) pplFilter.place = '';
+        if (pplFilter.tag && !pplAllTags().some(t => t.toLowerCase() === pplFilter.tag.toLowerCase())) pplFilter.tag = '';
+        if (pplFilter.role && !pplAllRoles().includes(pplFilter.role)) pplFilter.role = '';
+        if (isPlayer()) pplFilter.secrecy = '';
+      }
+      function pplMatches(k, r) {
+        const F = pplFilter;
+        if (F.secrecy && normSecrecy(r.secrecy) !== F.secrecy) return false;
+        if (F.tag && !(r.tags || []).some(t => t.toLowerCase() === F.tag.toLowerCase())) return false;
+        if (F.role && !(k === 'character' && r.role === F.role)) return false;
+        if (F.faction && !(k === 'faction' ? r.id === F.faction : r.factionId === F.faction)) return false;
+        if (F.org && !(k === 'org' ? r.id === F.org : k === 'character' && r.orgId === F.org)) return false;
+        if (F.place && !(k === 'faction' ? r.capitalId === F.place : k === 'org' ? r.baseId === F.place : r.placeId === F.place)) return false;
+        return true;
+      }
+      function pplFilterCount() { return Object.keys(pplFilter).filter(k => pplFilter[k]).length; }
+      function pplFilterLabel(key, v) {
+        if (key === 'faction' || key === 'org') return pplName(v);
+        if (key === 'place') { const e = pplS().entities.find(x => x.id === v); return e ? e.name : v; }
+        if (key === 'secrecy') return SEC_LABEL[v] || v;
+        return v;
+      }
+      function renderFilterBits() {
+        const btn = document.getElementById('ppl-filter'), sheet = document.getElementById('ppl-fsheet'), chipsEl = document.getElementById('ppl-fchips');
+        if (!btn) return;
+        const n = pplFilterCount();
+        btn.innerHTML = '<span>Filter</span>' + (n ? '<span class="ppl-badge">' + n + '</span>' : '');
+        btn.setAttribute('aria-expanded', pplFilterOpen ? 'true' : 'false');
+        btn.setAttribute('aria-label', 'Filter' + (n ? ' (' + n + ' on)' : ''));
+        chipsEl.innerHTML = Object.keys(pplFilter).filter(k => pplFilter[k]).map(k =>
+          '<button type="button" class="ppl-fchip" data-fdel="' + k + '" aria-label="Remove filter ' + escapeHtml(PF_LABEL[k] + ': ' + pplFilterLabel(k, pplFilter[k])) + '"><span>' + escapeHtml(PF_LABEL[k] + ': ' + pplFilterLabel(k, pplFilter[k])) + '</span><span aria-hidden="true">×</span></button>').join('');
+        chipsEl.classList.toggle('hidden', !n);
+        sheet.classList.toggle('hidden', !pplFilterOpen);
+        if (!pplFilterOpen) { sheet.innerHTML = ''; return; }
+        const S = pplS();
+        const sel = (key, opts) => '<label class="ppl-fl"><span class="ppl-lbl">' + PF_LABEL[key] + '</span><select class="ppl-input" data-fsel="' + key + '"><option value="">Any</option>' +
+          opts.map(o => '<option value="' + escapeHtml(o[0]) + '"' + (o[0] === pplFilter[key] ? ' selected' : '') + '>' + escapeHtml(o[1]) + '</option>').join('') + '</select></label>';
+        let h = '<div class="grid grid-cols-2 gap-2">' +
+          sel('faction', S.factions.map(f => [f.id, f.name])) + sel('org', S.orgs.map(o => [o.id, o.name])) +
+          sel('place', pplFilterPlaces().map(e => [e.id, e.name])) + sel('tag', pplAllTags().map(t => [t, t])) +
+          sel('role', pplAllRoles().map(t => [t, t])) +
+          (isPlayer() ? '' : sel('secrecy', SECRECY.map(v => [v, SEC_LABEL[v]]))) + '</div>' +
+          '<div class="grid grid-cols-2 gap-2 mt-2"><button type="button" class="ppl-btn" data-fclear="1">Clear all</button><button type="button" class="ppl-btn ppl-primary" data-fdone="1">Done</button></div>';
+        sheet.innerHTML = h;
+      }
+      function tagChips(tags, editable) {
+        return (tags || []).map(t => '<span class="ppl-tag"><button type="button" class="ppl-tagbtn" data-tagf="' + escapeHtml(t) + '" title="Show everything tagged ' + escapeHtml(t) + '">#' + escapeHtml(t) + '</button>' +
+          (editable ? '<button type="button" class="ppl-chipx" data-deltag="' + escapeHtml(t) + '" aria-label="Remove tag ' + escapeHtml(t) + '">×</button>' : '') + '</span>').join('');
+      }
+      function tagEditor(rec) {
+        const full = (rec.tags || []).length >= TAG_MAX;
+        return '<div><span class="ppl-lbl">Tags (up to ' + TAG_MAX + ')</span><div class="flex flex-wrap gap-1.5 mb-1.5">' + tagChips(rec.tags, true) + '</div>' +
+          (full ? '<div class="text-[11px] text-slate-500">' + TAG_MAX + ' tags is the limit. Remove one to add another.</div>'
+            : '<input type="text" class="ppl-input" id="ppl-tagin" maxlength="' + TAG_LEN + '" placeholder="Add a tag, then Enter" aria-label="Add a tag">') + '</div>';
+      }
+      function addTag(rec, v) {
+        v = String(v || '').trim().slice(0, TAG_LEN);
+        if (!v) return;
+        if ((rec.tags || []).some(t => t.toLowerCase() === v.toLowerCase())) { showToast('That tag is already there.'); return; }
+        if ((rec.tags || []).length >= TAG_MAX) { showToast(TAG_MAX + ' tags is the limit.'); return; }
+        mutate('Add tag', () => { rec.tags = normTags((rec.tags || []).concat([v])); });
+        renderPeople();
+        const inp = document.getElementById('ppl-tagin'); if (inp) inp.focus();
+      }
+      // ---- grouped relationship chips ----
+      const REL_PLURAL = { 'Ally': 'Allies', 'Rival': 'Rivals', 'At war': 'At war with', 'Kin': 'Kin', 'Related to': 'Related to', 'Member of': 'Member of', 'Has member': 'Members',
+        'Leads': 'Leads', 'Led by': 'Led by', 'Reports to': 'Reports to', 'Has report': 'Reports', 'Vassal of': 'Vassal of', 'Overlord of': 'Overlord of', 'Stationed at': 'Stationed at', 'Hosts': 'Hosts' };
+      function recSecrecy(id) { const f = pplFind(id); return f && f.k !== 'place' ? normSecrecy(f.rec.secrecy) : 'known'; }
+      function relGroupsHtml(rec, editable) {
+        const groups = {}, order = [];
+        pplS().relations.forEach(r => {
+          const side = r.a.id === rec.id ? 'a' : r.b.id === rec.id ? 'b' : null;
+          if (!side) return;
+          const lab = relLabel(r, side);
+          if (!groups[lab]) { groups[lab] = []; order.push(lab); }
+          groups[lab].push({ r, other: side === 'a' ? r.b.id : r.a.id });
+        });
+        if (!order.length) return '<div class="text-[11px] text-slate-500">None yet.</div>';
+        return order.map(lab => {
+          const key = rec.id + '|' + lab, items = groups[lab], open = !pplCollapsed.has(key), all = pplExpanded.has(key);
+          const shown = all ? items : items.slice(0, 6);
+          return '<div class="ppl-relgrp"><button type="button" class="ppl-grphead" data-relgrp="' + escapeHtml(key) + '" aria-expanded="' + open + '">' +
+            '<span aria-hidden="true">' + (open ? '▾' : '▸') + '</span><span class="flex-1 text-left">' + escapeHtml(REL_PLURAL[lab] || lab) + ' (' + items.length + ')</span></button>' +
+            (open ? '<div class="flex flex-wrap gap-1.5 pt-1">' + shown.map(x => relChip(x.r, x.other, editable)).join('') +
+              (items.length > shown.length ? '<button type="button" class="ppl-btn" data-relmore="' + escapeHtml(key) + '">+' + (items.length - shown.length) + ' more</button>' : '') + '</div>' : '') + '</div>';
+        }).join('');
+      }
+      function relChip(r, otherId, editable) {
+        const tsec = recSecrecy(otherId), rsec = normSecrecy(r.secrecy);
+        const note = r.note ? '· ' + r.note.slice(0, 40) : '';
+        const mark = (tsec === 'hidden' ? icoSvg('gm-lock') : tsec === 'rumor' ? icoSvg('rumor') : '');
+        let h = '<span class="ppl-chip ppl-cs-' + tsec + (rsec !== 'known' ? ' ppl-rs-' + rsec : '') + '"><button type="button" class="ppl-chipgo" data-go="' + escapeHtml(otherId) + '">' + mark + escapeHtml(pplName(otherId)) +
+          (note ? ' <span class="text-slate-400">' + escapeHtml(note) + '</span>' : '') + '</button>';
+        if (editable) {
+          h += '<button type="button" class="ppl-chipx" data-secpop="rel:' + escapeHtml(r.id) + '" aria-label="Who can see this link: ' + SEC_LABEL[rsec] + '" title="Who can see this link">' + eyeGlyph(rsec) + '</button>' +
+            '<button type="button" class="ppl-chipx" data-delrel="' + escapeHtml(r.id) + '" aria-label="Remove relationship">×</button>';
+        }
+        h += '</span>';
+        if (editable && pplPop === 'rel:' + r.id) h += '<div class="w-full">' + secPopHtml(r.id, rsec, 'relation') + '</div>';
+        return h;
+      }
+      // ---- Focus on Map ----
+      function focusTarget(k, rec) {
+        const S = pplS();
+        let id = k === 'character' ? rec.placeId : k === 'org' ? rec.baseId : k === 'faction' ? rec.capitalId : null;
+        const okE = e => e && isEntityShown(entById(e.id) || e);
+        if (id && !okE(S.entities.find(e => e.id === id))) id = null;
+        if (!id && k === 'faction') {   // no capital: the owned place nearest the middle of its territory
+          const own = S.entities.filter(e => e.faction === rec.name && okE(e));
+          if (own.length) {
+            const c = own.reduce((a, e) => ({ x: a.x + e.x / own.length, y: a.y + e.y / own.length, z: a.z + e.z / own.length }), { x: 0, y: 0, z: 0 });
+            id = own.slice().sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y, a.z - c.z) - Math.hypot(b.x - c.x, b.y - c.y, b.z - c.z))[0].id;
+          }
+        }
+        return id || null;
+      }
+      function focusBtn(k, rec) {
+        const t = focusTarget(k, rec);
+        const why = k === 'character' ? 'Set a home or location first' : k === 'org' ? 'Set a base first' : 'Set a capital or give it a place first';
+        return '<button type="button" class="ppl-btn ag-btn-focus ppl-focus" data-focusmap="' + escapeHtml(t || '') + '"' + (t ? ' title="Show ' + escapeHtml(pplName(t)) + ' on the map"' : ' disabled aria-disabled="true" title="' + why + '"') + '>' + icoSvg('focus') + 'Focus on Map</button>';
+      }
+      function pplFocusOnMap(id) {
+        const e = entById(id); if (!e || !isEntityShown(e)) return;
+        const scope = e.parentId || '';
+        if (scope !== currentScopeId) openScope(scope);
+        selectEntity(id, false);
+        focusOnEntity(id);
+        if (document.body.classList.contains('touch-ui')) {   // on touch the panel drops to a bottom peek so the map is visible
+          if (drawerIsOpen()) document.getElementById('btn-toggle-sidebar').click();
+          const pk = document.getElementById('ppl-peek');
+          pk.querySelector('span').textContent = (pplOpen ? pplName(pplOpen) + ' · ' : '') + e.name;
+          pk.classList.remove('hidden');
+        }
+      }
+      // ---- Player card (Player view detail and the Dossier) ----
+      function playerCardHtml(k, rec, dossier) {
+        const S = pplS();
+        const go = id => dossier ? '<span class="ppl-dchip">' + escapeHtml(pplName(id)) + '</span>' : chip(id);
+        const line = (label, id) => id ? '<div><span class="ppl-lbl">' + label + '</span><div class="flex flex-wrap gap-1.5">' + go(id) + '</div></div>' : '';
+        let h = '<div class="flex items-center gap-3"><img class="ppl-av64" alt="" src="' + recIcon(k, rec) + '"><div class="min-w-0">' +
+          '<div class="ppl-dname">' + escapeHtml(rec.name) + '</div><div class="flex flex-wrap gap-1.5 mt-1">' +
+          (k === 'character' && rec.role ? '<span class="ppl-role">' + escapeHtml(rec.role) + '</span>' : '<span class="ppl-role">' + { faction: 'Faction', org: 'Org', character: 'Character' }[k] + '</span>') + secChip(normSecrecy(rec.secrecy)) + '</div></div></div>';
+        if (rec.desc) h += '<div class="ppl-ddesc">' + escapeHtml(rec.desc) + '</div>';
+        if ((rec.tags || []).length) h += '<div class="flex flex-wrap gap-1.5">' + (dossier ? rec.tags.map(t => '<span class="ppl-dchip">#' + escapeHtml(t) + '</span>').join('') : tagChips(rec.tags, false)) + '</div>';
+        if (k === 'character') h += line('Faction', rec.factionId) + line('Org', rec.orgId) + line('Location', rec.placeId);
+        else if (k === 'org') h += line('Faction', rec.factionId) + line('Base', rec.baseId);
+        else {
+          h += line('Capital', rec.capitalId);
+          const pl = S.entities.filter(e => e.faction === rec.name).slice(0, 24);
+          if (pl.length) h += '<div><span class="ppl-lbl">Places</span><div class="flex flex-wrap gap-1.5">' + pl.map(e => go(e.id)).join('') + '</div></div>';
+          const mem = S.orgs.filter(o => o.factionId === rec.id).concat(S.characters.filter(c => c.factionId === rec.id));
+          if (mem.length) h += '<div><span class="ppl-lbl">Members</span><div class="flex flex-wrap gap-1.5">' + mem.map(m => go(m.id)).join('') + '</div></div>';
+        }
+        if (k === 'org') { const mem = S.characters.filter(c => c.orgId === rec.id); if (mem.length) h += '<div><span class="ppl-lbl">Members</span><div class="flex flex-wrap gap-1.5">' + mem.map(m => go(m.id)).join('') + '</div></div>'; }
+        if (dossier) {
+          const rows = [];
+          S.relations.forEach(r => { const side = r.a.id === rec.id ? 'a' : r.b.id === rec.id ? 'b' : null; if (side) rows.push('<li><b>' + escapeHtml(relLabel(r, side)) + '</b> ' + escapeHtml(pplName(side === 'a' ? r.b.id : r.a.id)) + (r.note ? ' <span class="text-slate-400">· ' + escapeHtml(r.note.slice(0, 120)) + '</span>' : '') + '</li>'); });
+          h += '<div><span class="ppl-lbl">Known relationships</span>' + (rows.length ? '<ul class="ppl-dlist">' + rows.join('') + '</ul>' : '<div class="text-[12px] text-slate-500">None known.</div>') + '</div>';
+        } else h += '<div class="space-y-1"><span class="ppl-lbl">Relationships</span>' + relGroupsHtml(rec, false) + '</div>';
+        return h;
+      }
+      function openDossier(id) {
+        const P = playerProjection(state).state, keep = pplView;
+        pplView = P;   // the dossier is always built from the player projection, also in GM view
+        const was = state.viewMode; state.viewMode = 'player';
+        let html = '';
+        try {
+          const f = pplFind(id);
+          if (!f || f.k === 'place') { showToast('Hidden records have no player dossier.'); return; }
+          html = '<div class="ppl-dsheet" role="dialog" aria-modal="true" aria-label="Dossier"><div class="ppl-dbar"><span class="ppl-lbl" style="margin:0">Player dossier</span><span class="flex-1"></span>' +
+            '<button type="button" class="ppl-btn" data-dprint="1">Print</button><button type="button" class="ppl-btn" data-dclose="1" aria-label="Close dossier">Close</button></div>' +
+            '<div class="ppl-dbody space-y-3">' + playerCardHtml(f.k, f.rec, true) + '</div></div>';
+        } finally { state.viewMode = was; pplView = keep; }
+        const ov = document.getElementById('ppl-dossier');
+        ov.innerHTML = html; ov.classList.remove('hidden');
+        document.body.classList.add('ppl-dossier-open');
+        agPlay('ui_open_panel');
+      }
+      function closeDossier() { const ov = document.getElementById('ppl-dossier'); ov.classList.add('hidden'); ov.innerHTML = ''; document.body.classList.remove('ppl-dossier-open'); }
+      // ---- Player copy (.json) ----
+      function exportPlayerCopy() {
+        flushEditForm();
+        const pr = playerProjection(state), n = pr.counts;
+        showConfirmModal('Player copy (.json)', n.hidden + ' hidden removed, ' + n.rumor + ' rumors reduced, GM notes removed' + (n.places ? ', ' + n.places + ' secret place' + (n.places === 1 ? '' : 's') + ' left out' : '') + '. This file is safe to give players.', () => {
+          const out = Object.assign({ _about: 'Atlas Galacticus v' + APP_VERSION + ' player copy (schema ' + SCHEMA_VERSION + '). Hidden records and GM notes are not in this file.', playerCopy: true }, pr.state);
+          downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), 'atlas_player_copy_' + new Date().toISOString().slice(0, 10) + '.json');
+          showToast('Player copy saved.');
+          agPlay('ui_notify');
+        });
+      }
+      function revealLogHtml() {
+        const L = (state.revealLog || []).slice(-20).reverse();
+        return L.length ? '<ul class="ppl-log">' + L.map(x => '<li>' + escapeHtml(new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' · ' + escapeHtml(x.name) + ': ' + SEC_LABEL[x.from] + ' → ' + SEC_LABEL[x.to] + '</li>').join('') + '</ul>'
+          : '<div class="text-[11px] text-slate-500">No reveals yet.</div>';
+      }
       function renderPeople() {
         const listEl = document.getElementById('ppl-list'), detEl = document.getElementById('ppl-detail');
         if (!listEl) return;
-        document.querySelectorAll('.ppl-segbtn').forEach(b => b.classList.toggle('active', b.dataset.pk === pplKind));
+        pplRefreshView();
+        const P = isPlayer();
+        if (P) { pplPicker = false; pplRel = null; if (pplPop) pplPop = null; }
+        const vg = document.getElementById('ppl-view-gm'), vp = document.getElementById('ppl-view-player');
+        if (vg) { vg.classList.toggle('active', !P); vg.setAttribute('aria-pressed', String(!P)); vp.classList.toggle('active', P); vp.setAttribute('aria-pressed', String(P)); }
+        document.getElementById('ppl-add').classList.toggle('hidden', P);
+        document.querySelectorAll('.ppl-segbtn[data-pk]').forEach(b => b.classList.toggle('active', b.dataset.pk === pplKind));
         if (pplOpen && !pplFind(pplOpen)) { pplOpen = null; pplRel = null; }
+        pplCleanFilters();
+        renderFilterBits();
         const showDetail = !!pplOpen || pplPicker;
         listEl.classList.toggle('hidden', showDetail);
         detEl.classList.toggle('hidden', !showDetail);
@@ -8261,20 +8731,26 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (pplPicker) return renderFactionPicker(detEl);
         if (pplOpen) return renderPeopleDetail(detEl);
         const q = pplQuery.toLowerCase();
-        const all = pplList(pplKind).filter(r => !q || r.name.toLowerCase().includes(q));
+        const all = pplList(pplKind).filter(r => (!q || r.name.toLowerCase().includes(q) || (r.tags || []).some(t => t.toLowerCase().includes(q))) && pplMatches(pplKind, r));
         const rows = all.slice(0, 300);
-        let html = rows.map(r =>
-          '<div class="ppl-rowwrap"><button type="button" class="ppl-row" data-open="' + escapeHtml(r.id) + '">' +
+        let html = rows.map(r => {
+          const sec = normSecrecy(r.secrecy);
+          return '<div class="ppl-rowwrap ppl-s-' + sec + '"><button type="button" class="ppl-row" data-open="' + escapeHtml(r.id) + '">' +
             '<img class="ppl-av" alt="" src="' + recIcon(pplKind, r) + '">' +
-            '<span class="flex-1 min-w-0"><span class="block truncate text-[13px] text-slate-100">' + escapeHtml(r.name) + '</span>' +
+            '<span class="flex-1 min-w-0"><span class="flex items-center gap-1.5 min-w-0"><span class="block truncate text-[13px] text-slate-100">' + escapeHtml(r.name) + '</span>' + secChip(sec) + '</span>' +
             '<span class="block truncate text-[11px] text-slate-400">' + escapeHtml(recSub(pplKind, r)) + '</span></span>' +
             '<span class="text-slate-500 text-lg" aria-hidden="true">›</span></button>' +
-            (pplKind === 'faction' ? '<button type="button" class="ppl-btn ppl-eye" data-eye="' + escapeHtml(r.id) + '" title="' + (r.hidden ? 'Show on map' : 'Hide from map') + '" aria-label="' + (r.hidden ? 'Show on map' : 'Hide from map') + '">' + (r.hidden ? '◌' : '◉') + '</button>' : '') +
-          '</div>').join('');
+            (P ? '' : '<button type="button" class="ppl-btn ppl-eye" data-secpop="' + escapeHtml(r.id) + '" aria-label="Who can see this: ' + SEC_LABEL[sec] + '" title="Who can see this">' + eyeGlyph(sec) + '</button>') +
+          '</div>' + (!P && pplPop === r.id ? secPopHtml(r.id, sec, pplKind) : '');
+        }).join('');
         if (all.length > rows.length) html += '<div class="text-[11px] text-slate-500 p-2">Showing the first 300. Search to narrow the list.</div>';
-        if (!all.length) html = '<div class="text-[12px] text-slate-400 p-2 leading-relaxed">' + (q ? 'Nothing matches that search.' :
+        if (!all.length) html = '<div class="text-[12px] text-slate-400 p-2 leading-relaxed">' + (q || pplFilterCount() ? 'Nothing matches that search or filter.' :
+          P ? 'Nothing here is known to players yet.' :
           pplKind === 'faction' ? 'No factions yet. The Sea of Souls starts factionless. Tap + to add one, blank or from a preset.' :
           pplKind === 'org' ? 'No orgs yet. Tap + to add a guild, fleet, house or company.' : 'No characters yet. Tap + to add one.') + '</div>';
+        if (!P) html += '<details class="ppl-gmbox mt-3" data-gmtools="1"' + (pplToolsOpen ? ' open' : '') + '><summary>' + icoSvg('gm-lock') + 'GM tools</summary><div class="space-y-2 pt-2">' +
+          '<label class="block"><span class="ppl-lbl">New records start as</span><select class="ppl-input" data-defsec="1">' + SECRECY.map(v => '<option value="' + v + '"' + (v === defaultSecrecy() ? ' selected' : '') + '>' + SEC_LABEL[v] + '</option>').join('') + '</select></label>' +
+          '<div><span class="ppl-lbl">Reveal log (last 20)</span>' + revealLogHtml() + '</div></div></details>';
         listEl.innerHTML = html;
       }
       function renderFactionPicker(el) {
@@ -8301,25 +8777,16 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           '<select class="ppl-input" data-em="border" aria-label="Emblem border">' + opt(A.BORDERS, em.border) + '</select></div>';
       }
       function chip(id, extra, relId) {
-        return '<span class="ppl-chip"><button type="button" class="ppl-chipgo" data-go="' + escapeHtml(id) + '">' + escapeHtml(pplName(id)) + (extra ? ' <span class="text-slate-400">' + escapeHtml(extra) + '</span>' : '') + '</button>' +
+        const ts = recSecrecy(id);
+        return '<span class="ppl-chip ppl-cs-' + ts + '"><button type="button" class="ppl-chipgo" data-go="' + escapeHtml(id) + '">' + (ts === 'hidden' ? icoSvg('gm-lock') : ts === 'rumor' ? icoSvg('rumor') : '') + escapeHtml(pplName(id)) + (extra ? ' <span class="text-slate-400">' + escapeHtml(extra) + '</span>' : '') + '</button>' +
           (relId ? '<button type="button" class="ppl-chipx" data-delrel="' + escapeHtml(relId) + '" aria-label="Remove relationship">×</button>' : '') + '</span>';
       }
       function relLabel(r, side) { const T = REL_TYPES[r.type]; return T.sym ? T.label : side === 'a' ? T.a : T.b; }
       function relationsHtml(k, rec) {
-        const groups = {};
-        state.relations.forEach(r => {
-          const side = r.a.id === rec.id ? 'a' : r.b.id === rec.id ? 'b' : null;
-          if (!side) return;
-          const lab = relLabel(r, side);
-          (groups[lab] = groups[lab] || []).push(chip(side === 'a' ? r.b.id : r.a.id, r.note ? '· ' + r.note.slice(0, 40) : '', r.id));
-        });
         let h = '<div class="flex items-center justify-between"><span class="ppl-lbl">Relationships</span>' +
           (pplRel ? '' : '<button type="button" class="ppl-btn" data-addrel="1">+ Relation</button>') + '</div>';
         if (pplRel) h += relStepHtml(k, rec);
-        const keys = Object.keys(groups);
-        h += keys.length ? keys.map(lab => '<div><div class="text-[11px] text-slate-400 mb-1">' + escapeHtml(lab) + '</div><div class="flex flex-wrap gap-1.5">' + groups[lab].join('') + '</div></div>').join('')
-          : '<div class="text-[11px] text-slate-500">None yet.</div>';
-        return h;
+        return h + relGroupsHtml(rec, true);
       }
       // Options for step 1: every type this record can take part in, on either end.
       function relChoices(k) {
@@ -8361,6 +8828,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         } else {
           h += '<div class="text-[12px] text-slate-300">3 of 3 · ' + escapeHtml(pplName(pplRel.target)) + ' · optional note</div>' +
             '<input type="text" class="ppl-input" id="ppl-relnote" maxlength="2000" placeholder="Note (optional)">' +
+            '<span class="ppl-lbl">Who can see this link</span><div class="ppl-seg" role="group" aria-label="Who can see this link">' + SECRECY.map(v => '<button type="button" class="ppl-segbtn' + (v === (pplRelSec || defaultSecrecy()) ? ' active' : '') + '" data-relsecpick="' + v + '" aria-pressed="' + (v === (pplRelSec || defaultSecrecy())) + '">' + SEC_LABEL[v] + '</button>').join('') + '</div>' +
             '<button type="button" class="ppl-btn ppl-primary w-full" data-relsave="1">Save relationship</button>';
         }
         return h + '<button type="button" class="ppl-btn w-full" data-relcancel="1">Cancel</button></div>';
@@ -8372,9 +8840,18 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       }
       function renderPeopleDetail(el) {
         const { k, rec } = pplFind(pplOpen);
+        const P = isPlayer();
         const F = (label, inner) => '<div><span class="ppl-lbl">' + label + '</span>' + inner + '</div>';
         const chips = arr => arr.length ? '<div class="flex flex-wrap gap-1.5">' + arr.join('') + '</div>' : '<div class="text-[11px] text-slate-500">None.</div>';
+        const sec = normSecrecy(rec.secrecy);
         let h = '<button type="button" class="ppl-btn ppl-back" data-back="1">‹ ' + PPL_SEG[k] + '</button>';
+        const actions = '<div class="grid grid-cols-2 gap-1.5">' + focusBtn(k, rec) +
+          '<button type="button" class="ppl-btn" data-dossier="' + escapeHtml(rec.id) + '"' + (sec === 'hidden' ? ' disabled aria-disabled="true" title="Hidden records have no player dossier"' : ' title="What players know, ready to print"') + '>Dossier</button></div>';
+        if (P) { el.innerHTML = h + actions + playerCardHtml(k, rec, false); return; }
+        h += '<div class="ppl-s-' + sec + ' ppl-dethead space-y-2"><span class="ppl-lbl">Who can see this</span>' + revealSeg(rec.id, sec, k);
+        if (sec === 'rumor') h += '<textarea class="ppl-input" data-f="rumorText" rows="2" maxlength="2000" placeholder="What players have heard (shown to them instead of the description)" aria-label="Rumor text">' + escapeHtml(rec.rumorText || '') + '</textarea>' +
+          '<input type="text" class="ppl-input" data-f="rumorAlias" maxlength="200" placeholder="Name players know it by (optional)" aria-label="Name players know it by" value="' + escapeHtml(rec.rumorAlias || '') + '">';
+        h += '</div>' + actions;
         h += F('Name', '<input type="text" class="ppl-input" data-f="name" maxlength="200" value="' + escapeHtml(rec.name) + '">');
         if (k === 'faction') {
           h += F('Colour', '<div class="flex flex-wrap gap-1.5">' + POLITICAL_PALETTE.map(c => '<button type="button" class="ppl-sw' + (c === rec.color ? ' on' : '') + '" data-col="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '"></button>').join('') +
@@ -8400,6 +8877,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           h += F('Traits (comma separated)', '<input type="text" class="ppl-input" data-f="traits" value="' + escapeHtml(rec.traits.join(', ')) + '">');
         }
         h += F('Description', '<textarea class="ppl-input" data-f="desc" rows="4">' + escapeHtml(rec.desc) + '</textarea>');
+        h += tagEditor(rec);
         if (k === 'faction') {
           h += F('Places', chips(state.entities.filter(e => e.faction === rec.name).slice(0, 24).map(e => chip(e.id))));
           h += F('Orgs', chips(state.orgs.filter(o => o.factionId === rec.id).map(o => chip(o.id))));
@@ -8408,27 +8886,76 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           h += F('Members', chips(state.characters.filter(c => c.orgId === rec.id).map(c => chip(c.id, c.role ? '· ' + c.role : ''))));
         }
         h += '<div class="space-y-2">' + relationsHtml(k, rec) + '</div>';
+        const gmKeys = GM_FIELDS[k] || ['notes'];
+        h += '<details class="ppl-gmbox" data-gmsec="1"' + (pplGmOpen ? ' open' : '') + '><summary>' + icoSvg('gm-lock') + 'GM only</summary><div class="space-y-2 pt-2">' +
+          gmKeys.map(g => F(GM_FIELD_LABEL[g], '<textarea class="ppl-input" data-gm="' + g + '" rows="' + (g === 'notes' ? 3 : 2) + '" aria-label="' + GM_FIELD_LABEL[g] + '">' + escapeHtml((rec.gm && rec.gm[g]) || '') + '</textarea>')).join('') +
+          '<div class="text-[11px] text-slate-500">Never shown in Player view, the dossier or the Player copy.</div></div></details>';
         h += '<button type="button" class="ppl-btn ppl-danger w-full" data-del="1">Delete ' + PPL_SEG[k].slice(0, -1).toLowerCase() + '</button>';
         el.innerHTML = h;
       }
       function pplRefreshMap() { rebuildEntities3D(); renderEntityList(); renderFactionFilter(); }
       function pplEdit(label, fn, key) { mutate(label, fn, key ? { coalesceKey: key } : undefined); }
+      // v0.8.1: Present Here (place detail): characters and orgs at this place, respecting secrecy.
+      let pplPresentAll = false, pplPresentFor = null, pplPresentOpen = true;
+      function renderPresentHere(ent) {
+        const el = document.getElementById('ppl-present'); if (!el) return;
+        if (!ent) { el.innerHTML = ''; return; }
+        if (pplPresentFor !== ent.id) { pplPresentAll = false; pplPresentFor = ent.id; }
+        pplRefreshView();
+        const S = pplS();
+        const stationed = new Set(S.relations.filter(r => r.type === 'stationed-at' && r.b.id === ent.id).map(r => r.a.id));
+        const chars = S.characters.filter(c => c.placeId === ent.id || stationed.has(c.id));
+        const orgs = S.orgs.filter(o => o.baseId === ent.id || stationed.has(o.id));
+        const n = chars.length + orgs.length;
+        if (!n) { el.innerHTML = ''; return; }
+        const row = (k, r) => '<button type="button" class="ppl-row ppl-s-' + normSecrecy(r.secrecy) + '" data-pgo="' + escapeHtml(r.id) + '"><img class="ppl-av" alt="" src="' + recIcon(k, r) + '">' +
+          '<span class="flex-1 min-w-0"><span class="flex items-center gap-1.5 min-w-0"><span class="truncate text-[13px] text-slate-100">' + escapeHtml(r.name) + '</span>' + secChip(normSecrecy(r.secrecy)) + '</span>' +
+          '<span class="block truncate text-[11px] text-slate-400">' + escapeHtml(k === 'character' ? (r.role || 'Character') : 'Org') + '</span></span><span class="text-slate-500 text-lg" aria-hidden="true">›</span></button>';
+        const grp = (label, k, L) => L.length ? '<div class="ppl-lbl" style="margin-top:6px">' + label + ' (' + L.length + ')</div>' + (pplPresentAll ? L : L.slice(0, 5)).map(r => row(k, r)).join('') +
+          (!pplPresentAll && L.length > 5 ? '<button type="button" class="ppl-btn w-full" data-pall="1">Show all ' + L.length + '</button>' : '') : '';
+        el.innerHTML = '<details class="ppl-present"' + (pplPresentOpen ? ' open' : '') + '><summary>Present here (' + n + ')</summary><div class="space-y-1 pt-1">' + grp('Characters', 'character', chars) + grp('Orgs', 'org', orgs) + '</div></details>';
+      }
+      function bindPresentHere() {
+        const el = document.getElementById('ppl-present'); if (!el) return;
+        el.addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return;
+          if (b.dataset.pall) { pplPresentAll = true; renderPresentHere(entById(selectedEntityId)); return; }
+          if (b.dataset.pgo) { flushEditForm(); pplOpenRecord(b.dataset.pgo); }
+        });
+        el.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ppl-present')) pplPresentOpen = e.target.open; }, true);
+      }
       function bindPeople() {
+        bindPresentHere();
         const pane = document.getElementById('tab-people');
         if (!pane) return;
-        pane.querySelectorAll('.ppl-segbtn').forEach(b => b.addEventListener('click', () => { pplKind = b.dataset.pk; pplOpen = null; pplPicker = false; pplRel = null; renderPeople(); }));
+        pane.querySelectorAll('.ppl-segbtn[data-pk]').forEach(b => b.addEventListener('click', () => { pplKind = b.dataset.pk; pplOpen = null; pplPicker = false; pplRel = null; renderPeople(); }));
         document.getElementById('ppl-search').addEventListener('input', e => { pplQuery = e.target.value; renderPeople(); });
         document.getElementById('ppl-add').addEventListener('click', () => {
           if (pplKind === 'faction') { pplPicker = true; renderPeople(); return; }
           const id = uid(pplKind === 'org' ? 'org' : 'chr');
-          if (pplKind === 'org') mutate('Add org', () => { state.orgs.push({ id, name: 'New Org', desc: '', factionId: null, baseId: null, emblem: defaultEmblem('#94a3b8'), hg: null }); });
-          else mutate('Add character', () => { state.characters.push({ id, name: 'New Character', role: '', desc: '', factionId: null, orgId: null, placeId: null, traits: [], portrait: { seed: id, locked: false }, hg: null }); });
+          if (pplKind === 'org') mutate('Add org', () => { state.orgs.push(Object.assign({ id, name: 'New Org', desc: '', factionId: null, baseId: null, emblem: defaultEmblem('#94a3b8'), hg: null }, newSecFields('org'))); });
+          else mutate('Add character', () => { state.characters.push(Object.assign({ id, name: 'New Character', role: '', desc: '', factionId: null, orgId: null, placeId: null, traits: [], portrait: { seed: id, locked: false }, hg: null }, newSecFields('character'))); });
           pplOpen = id; renderPeople();
         });
         pane.addEventListener('click', e => {
           const t = e.target.closest('button,[data-go]'); if (!t || !pane.contains(t)) return;
           const d = t.dataset;
           const cur = pplOpen ? pplFind(pplOpen) : null;
+          if (pplPop && d.secpop === undefined && d.setsec === undefined) { pplPop = null; if (!Object.keys(d).length) { renderPeople(); return; } }
+          if (d.secpop !== undefined) { pplPop = pplPop === d.secpop ? null : d.secpop; renderPeople(); return; }
+          if (d.setsec) { pplPop = null; setSecrecy(d.seckind, d.secid, d.setsec); return; }
+          if (d.pview) { setViewMode(d.pview); return; }
+          if (d.ffilter) { pplFilterOpen = !pplFilterOpen; renderPeople(); return; }
+          if (d.fdone) { pplFilterOpen = false; renderPeople(); return; }
+          if (d.fclear) { Object.keys(pplFilter).forEach(x => { pplFilter[x] = ''; }); renderPeople(); return; }
+          if (d.fdel) { pplFilter[d.fdel] = ''; renderPeople(); return; }
+          if (d.tagf) { pplFilter.tag = d.tagf; pplOpen = null; pplRel = null; renderPeople(); return; }
+          if (d.relgrp) { if (pplCollapsed.has(d.relgrp)) pplCollapsed.delete(d.relgrp); else pplCollapsed.add(d.relgrp); renderPeople(); return; }
+          if (d.relmore) { pplExpanded.add(d.relmore); renderPeople(); return; }
+          if (d.focusmap !== undefined) { if (d.focusmap) pplFocusOnMap(d.focusmap); return; }
+          if (d.dossier) { openDossier(d.dossier); return; }
+          if (d.relsecpick) { pplRelSec = d.relsecpick; renderPeople(); return; }
+          if (d.deltag && cur) { const rec0 = cur.rec, tg = d.deltag; mutate('Remove tag', () => { rec0.tags = (rec0.tags || []).filter(x => x !== tg); }); renderPeople(); return; }
           if (d.back) { pplOpen = null; pplPicker = false; pplRel = null; renderPeople(); return; }
           if (d.open) { pplOpen = d.open; pplRel = null; renderPeople(); return; }
           if (d.go) { pplOpenRecord(d.go); return; }
@@ -8448,7 +8975,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           if (d.reroll) { pplEdit('Reroll portrait', () => { rec.portrait.seed = uid('pt'); }); renderPeople(); return; }
           if (d.lock) { pplEdit(rec.portrait.locked ? 'Unlock portrait' : 'Lock portrait', () => { rec.portrait.locked = !rec.portrait.locked; if (rec.portrait.locked && !rec.portrait.seed) rec.portrait.seed = portraitSeed(rec); }); renderPeople(); return; }
           if (d.clearimg) { pplEdit('Use generated portrait', () => { delete rec.portrait.img; }); renderPeople(); return; }
-          if (d.addrel) { pplRel = { step: 1 }; renderPeople(); return; }
+          if (d.addrel) { pplRel = { step: 1 }; pplRelSec = null; renderPeople(); return; }
           if (d.relcancel) { pplRel = null; renderPeople(); return; }
           if (d.reltype) { pplRel = { step: 2, type: d.reltype, side: d.relside, q: '' }; renderPeople(); return; }
           if (d.reltarget) { pplRel.step = 3; pplRel.target = d.reltarget; renderPeople(); return; }
@@ -8459,8 +8986,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             if (a.id === b.id || !relValid(pplRel.type, a.k, b.k) || relDuplicate(pplRel.type, a.id, b.id)) { showToast('That relationship is not allowed or already exists.'); pplRel = null; renderPeople(); return; }
             const note = (document.getElementById('ppl-relnote').value || '').trim().slice(0, 2000);
             const type = pplRel.type;
-            mutate('Add relationship', () => { state.relations.push({ id: uid('rel'), a, b, type, note, hg: null }); });
-            pplRel = null; renderPeople(); return;
+            mutate('Add relationship', () => { state.relations.push(Object.assign({ id: uid('rel'), a, b, type, note, hg: null }, newSecFields('relation'), { secrecy: pplRelSec || defaultSecrecy() })); });
+            pplRel = null; pplRelSec = null; renderPeople(); return;
           }
           if (d.delrel) { const r = state.relations.find(x => x.id === d.delrel); if (r) { mutate('Remove relationship', () => { state.relations = state.relations.filter(x => x.id !== r.id); }); renderPeople(); } return; }
           if (d.del) {
@@ -8486,7 +9013,10 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           if (t.id === 'ppl-relq' && pplRel) { pplRel.q = t.value; const cur = pplFind(pplOpen); const box = document.getElementById('ppl-reltargets'); if (cur && box) box.innerHTML = relTargetRows(relTargets(cur.k, cur.rec).filter(x => !t.value || x.name.toLowerCase().includes(t.value.toLowerCase()))); return; }
           const cur = pplOpen ? pplFind(pplOpen) : null; if (!cur) return;
           const rec = cur.rec, f = t.dataset.f;
-          if (f === 'desc') pplEdit('Edit description', () => { rec.desc = t.value.slice(0, 20000); }, 'ppl:' + rec.id + ':desc');
+          if (f === 'rumorText') pplEdit('Edit rumor', () => { rec.rumorText = t.value.slice(0, 2000); }, 'ppl:' + rec.id + ':rumor');
+          else if (f === 'rumorAlias') pplEdit('Edit rumor name', () => { rec.rumorAlias = t.value.slice(0, 200); }, 'ppl:' + rec.id + ':alias');
+          else if (t.dataset.gm) { const g = t.dataset.gm; pplEdit('Edit GM notes', () => { rec.gm = rec.gm || {}; rec.gm[g] = t.value.slice(0, 20000); }, 'ppl:' + rec.id + ':gm:' + g); }
+          else if (f === 'desc') pplEdit('Edit description', () => { rec.desc = t.value.slice(0, 20000); }, 'ppl:' + rec.id + ':desc');
           else if (f === 'role') pplEdit('Edit role', () => { rec.role = t.value.slice(0, 200); }, 'ppl:' + rec.id + ':role');
           else if (f === 'traits') pplEdit('Edit traits', () => { rec.traits = [...new Set(t.value.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean))].slice(0, 40); }, 'ppl:' + rec.id + ':traits');
           else if (f === 'name' && cur.k !== 'faction') pplEdit('Rename', () => { rec.name = t.value.trim().slice(0, 200) || rec.name; }, 'ppl:' + rec.id + ':name');
@@ -8494,6 +9024,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         });
         pane.addEventListener('change', e => {
           const t = e.target;
+          if (t.dataset.fsel) { pplFilter[t.dataset.fsel] = t.value; renderPeople(); return; }
+          if (t.dataset.defsec) { const v = normSecrecy(t.value); mutate('New records start as ' + SEC_LABEL[v], () => { state.peoplePrefs.defaultSecrecy = v; }); return; }
+          if (t.id === 'ppl-tagin') { const c0 = pplOpen ? pplFind(pplOpen) : null; if (c0 && !isPlayer()) addTag(c0.rec, t.value); return; }
           const cur = pplOpen ? pplFind(pplOpen) : null; if (!cur) return;
           const rec = cur.rec, k = cur.k;
           if (t.dataset.f === 'name' && k === 'faction') {
@@ -8517,9 +9050,18 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             renderPeople();
           }
         });
+        pane.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ppl-tagin') { e.preventDefault(); e.target.blur(); } });
+        pane.addEventListener('toggle', e => { const t = e.target; if (t.dataset && t.dataset.gmsec) pplGmOpen = t.open; if (t.dataset && t.dataset.gmtools) pplToolsOpen = t.open; }, true);
+        const dos = document.getElementById('ppl-dossier');
+        dos.addEventListener('click', e => { const t = e.target.closest('button'); if (e.target === dos || (t && t.dataset.dclose)) closeDossier(); else if (t && t.dataset.dprint) window.print(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dos.classList.contains('hidden')) closeDossier(); });
+        const peek = document.getElementById('ppl-peek');
+        peek.addEventListener('click', e => { peek.classList.add('hidden'); if (!e.target.closest('[data-peekx]') && !drawerIsOpen()) document.getElementById('btn-toggle-sidebar').click(); });
         const openBtn = document.getElementById('btn-open-faction');
         if (openBtn) openBtn.addEventListener('click', () => {
-          const f = factionByName(document.getElementById('edit-faction').value.trim());
+          const fv = document.getElementById('edit-faction').value.trim();
+          const f0 = fv ? state.factions.find(x => pubFactionName(x.name) === fv) : null;
+          const f = f0 ? (pplRefreshView(), pplS().factions.find(x => x.id === f0.id) || null) : null;
           if (!f) { showToast('Pick a faction first. Type a new name to create one.'); return; }
           flushEditForm(); pplOpenRecord(f.id);
         });
@@ -8907,6 +9449,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       // Export / Import / Reset
       $('btn-export-json').addEventListener('click', exportJSON);
+      $('btn-player-copy').addEventListener('click', () => { const tp = document.getElementById('tools-popover'); if (tp) tp.classList.add('hidden'); exportPlayerCopy(); });
       $('input-import-json').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -9517,12 +10060,14 @@ const HELP_DATA = {
       group: 'Building Your Galaxy',
       title: 'Add Your First Faction',
       summary: 'Create a faction, give it places, and see its territory in Politics view.',
-      keywords: ['add faction', 'new faction', 'create faction', 'faction list', 'politics', 'territory', 'colour', 'eye', 'rename', 'delete faction', 'people', 'org', 'character', 'relationship', 'emblem', 'portrait'],
+      keywords: ['add faction', 'new faction', 'create faction', 'faction list', 'politics', 'territory', 'colour', 'eye', 'rename', 'delete faction', 'people', 'org', 'character', 'relationship', 'emblem', 'portrait', 'secret', 'rumor', 'hidden', 'known', 'reveal', 'player copy', 'dossier', 'tag', 'filter', 'present here', 'focus on map', 'gm only'],
       body: [
         '1. Tap Atlas to open the drawer and go to the People tab (Factions). Tap +, then pick Blank faction or one of the presets. It gets a colour and emblem automatically; open it to change the colour, emblem, capital and description.',
         '2. Tap a place on the map, open the Lore tab, and pick the faction in the Faction box. You can also type a brand-new name there and the faction is created for you.',
         '3. Tap Politics under Map Overlays. Every place you gave to that faction now glows with its territory halo. Repeat for more places.',
-        'In the faction list, the eye hides or shows a faction on the map and the line under the name counts its places and members. Delete is at the bottom of a faction\u2019s page; its places become unclaimed, and Undo brings everything back. Orgs and Characters sit beside Factions, each with typed relationships. You can rename a faction any time.'
+        'In the list, the line under each name counts places and members. To hide a faction from the map, open it and use Shown on map. Delete is at the bottom of a page; a faction\u2019s places become unclaimed, and Undo brings everything back. Orgs and Characters sit beside Factions, each with typed relationships, grouped by type. You can rename a faction any time.',
+        'Who can see it: every faction, org, character and relationship is Known, Rumor or Hidden. Use the three buttons at the top of its page, or the eye button at the end of its row. Hidden stays GM only. A Rumor shows players only the rumor text (and the name you give it). Player view in the People tab shows exactly what players get. Tools \u25be \u2192 Player copy (.json) saves that as a file, and Dossier makes a printable page. The GM only section at the bottom of a character keeps wants, fears, leverage, secret, voice, what they know and notes away from players.',
+        'Tags and Filter: add up to 8 short tags to any record, tap a tag to see everything with it, and use Filter to narrow the list by faction, org, place, tag, role or visibility. Focus on Map flies to a character\u2019s location, an org\u2019s base or a faction\u2019s capital. A place\u2019s Lore tab lists who is Present here.'
       ],
       callout: 'The Faction menu in the Entities tab shows one faction’s places at a time. Reset removes any factions you add, so Export first.'
     },
@@ -10510,7 +11055,7 @@ const HELP_DATA = {
       if (loadReport && loadReport.replacedLegacyDefault) { try { showToast('Loaded the new Sea of Souls galaxy. Your old saved atlas was the untouched default; a backup copy is kept on this device.'); } catch (e) { /* ignore */ } }
 
             window.__atlas = {
-        people: { acceptPortraitDataURL, relValid, REL_TYPES, PORTRAIT_MAX, purgeRefs, openRecord: pplOpenRecord, render: () => renderPeople() }, exportJSON,
+        people: { acceptPortraitDataURL, relValid, REL_TYPES, PORTRAIT_MAX, purgeRefs, openRecord: pplOpenRecord, render: () => renderPeople(), playerProjection: () => playerProjection(state) }, exportJSON,
         getState: () => state, importJSONText, exportPNG, setViewMode, toggleChartPlate, selectEntity, switchTab, undo, redo, normalizeState,
         layoutHud, markOverlaysCustomized, adoptCleanOverlaysIfNeeded, DEFAULT_OVERLAYS, LAYER_PRESETS, applyLayerPreset, overlaysCustomized: () => !!devicePrefs.overlaysCustomized, AtlasHelp: () => window.AtlasHelp, helpPrefs: () => devicePrefs.help, HELP_DATA,
         AGAudio: () => window.AGAudio, audioPrefs: () => ({ muted: devicePrefs.audioMuted, musicOn: devicePrefs.musicOn }),
