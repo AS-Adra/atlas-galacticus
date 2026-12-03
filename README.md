@@ -4,7 +4,7 @@ A galaxy atlas for the SWOLEQuest setting. It is a single-file Three.js r128 web
 
 This is an unfinished work in progress and is not meant for general use.
 
-Current version: v0.8.0 (Sea of Souls natural galaxy)
+Current version: v0.8.1 (Sea of Souls natural galaxy)
 
 ## Changelog and roadmap
 
