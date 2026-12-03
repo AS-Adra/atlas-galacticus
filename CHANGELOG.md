@@ -6,9 +6,28 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.8.0, published December 2, 2026 (America/Chicago).
+Current version: v0.8.1, published December 2, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.1] — December 2, 2026 (America/Chicago)
+
+Secrets, a Player view, and faction territory on the map.
+
+### Added
+
+- You can mark factions, organizations, characters, and relationships as Hidden, Rumor, or Known. A rumor can have a public alias and a short rumor text. A GM / Player toggle in People shows exactly what players would see.
+- Every record has an eye control and Hidden / Rumor / Known buttons. Changing a record to Hidden or Rumor offers a short Undo. Characters have a collapsed GM only section for wants, fears, leverage, secrets, voice, what they know, and notes. None of it shows in Player view.
+- Tags (up to 8 per record) and a Filter sheet help you narrow the People lists by faction, org, place, tag, role, or visibility. Relationship chips are now grouped by type.
+- Present Here, on a place's Lore tab, lists the characters and orgs there. Focus on Map jumps to a character's location, an org's base, or a faction's capital — or to the nearest place the faction owns.
+- A Dossier overlay shows what players know about a record and prints cleanly. Tools has "Player copy (.json)" so you can share a file with no secrets in it.
+- Capital places show a "Capital of…" or "Seat of…" line under their name on the map.
+
+### Changed
+
+- The Politics layer now draws faction territory as one combined halo and outline. Hidden factions do not appear in Player view; rumored ones appear faded.
+- In Player view, a place's GM Only box (secret flag and GM notes) is removed from the page rather than only hidden.
+- Existing saves still load and upgrade automatically, and a backup of the old save is kept in this browser.
 
 ## [0.8.0] — December 2, 2026 (America/Chicago)
 
