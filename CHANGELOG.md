@@ -6,9 +6,32 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.8.1, published December 2, 2026 (America/Chicago).
+Current version: v0.8.2, published December 11, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.2] — December 11, 2026 (America/Chicago)
+
+Faction goals and standing, attitudes, emblems on the map, era filtering, handout cards, and a more honest way of showing aether voids.
+
+### Added
+
+- Faction emblems appear on the map at the places a faction owns. They fade out as you zoom in.
+- Factions can have goals with clocks, a tier from 0 to 5, and a standing from Hostile through Wary, Neutral, and Friendly to Allied. A faction's public standing can differ from the one the GM sees. Status marks show at a glance whether a faction is wanted, holds a grudge, has a truce, is in talks, or is a patron. Each mark can be kept secret on its own, and the Player view shows only what players know.
+- An Attitude relationship records how one faction or character regards another, from −2 to +2.
+- Eras can now be set on factions, organizations, characters, relationships, places, and routes. The era filter hides or dims anything outside the era you pick. Deleting an era clears it from everything that used it.
+- A Handout card button in the Dossier makes a printable card, dark or light, that you can save as an image or print. It shows only what players know.
+- A faction can be marked as your crew. Crew travel with your ship, and "Move here" moves the ship and its crew together. Records show who is aboard.
+- GM-only two-hop hints suggest connections that are one step removed. They never appear in the Player view.
+- Saves now keep room for in-world dates, ready for a later calendar. There are no date controls yet.
+
+### Changed
+
+- The Low quality setting now looks like what Medium used to. The older, lighter look can still be chosen by adding `?gfx=legacylow` to the address.
+- Aether voids now use the latest Sea of Souls sizes, which are a few light-years across rather than thousands. Atlases you saved earlier are updated once: only void sizes you have not edited are changed, and a backup copy is kept in this browser. Void sizes can now include decimals.
+- The Help text, glossary, and legend for stellar voids now describe voids as fading gradients that need something to sustain them. The map still draws each void as a ring or sphere that marks its approximate extent.
+- A Player copy now leaves out any extra fields the app does not recognize, so nothing hidden can slip into a shared file.
+- Existing saves still load and upgrade automatically.
 
 ## [0.8.1] — December 2, 2026 (America/Chicago)
 

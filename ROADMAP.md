@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.8.1](CHANGELOG.md) (December 2, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, and now secrets, a Player view and Player copy, Present Here, Focus on Map, a printable dossier, and faction territory halos with capital titles are in place, built on the Sea of Souls natural galaxy.
+Current version: [v0.8.2](CHANGELOG.md) (December 11, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, and now faction emblems, goals and standing, attitudes, era filtering, handout cards, and crew that move with your ship are in place, built on the Sea of Souls natural galaxy. Low quality is now the old Medium look.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -28,9 +28,21 @@ A People tab holds factions, organizations and groups, and characters, each with
 
 Factions, orgs, characters, and relationships can each be Hidden, Rumor, or Known, with a public alias and rumor text for rumors. A GM / Player toggle in People shows exactly what players see, and Tools has a "Player copy (.json)" with no secrets in it. People also gains tags and a Filter sheet, relationship chips grouped by type, and a collapsed GM only section on characters. A place's Lore tab shows who is Present Here, Focus on Map jumps to a faction's capital (or its nearest owned place), and a printable dossier shows what players know. On the map, the Politics layer draws faction territory as one combined halo and outline, hidden factions stay out of Player view, rumored ones appear faded, and capital places carry a "Capital of…" or "Seat of…" title.
 
-## 0.8.2 — Next
+## 0.8.2 — Emblems, goals, standing, and handouts (shipped December 11, 2026)
 
-Emblems on the map, faction goals and clocks, an attitude control for how one faction or character regards another, era filtering, printable handout cards, carry-along crew that move with their ship, and a two-hop hint for connections.
+Faction emblems appear at owned places on the map. Factions gain goals with clocks, a tier, and a standing from Hostile to Allied, with status marks (wanted, grudge, truce, talks, patron) that can each be kept secret. An Attitude relationship records how one faction or character regards another. Eras can be set on every kind of record and filter the map and People lists. A Dossier button makes a printable handout card of what players know. Crew move with their ship, and GM-only two-hop hints point to connections one step away. Low quality now looks like the old Medium. Aether voids use the latest Sea of Souls sizes, and the Help text now says plainly what the map draws.
+
+## Next — Void rework and more Sea of Souls objects
+
+Aether voids drawn as soft gradients rather than rings, with single-star voids sized from the star, a clearer rule for which objects can carry a void, and storm tracks on the Currents layer. The 22 remaining Sea of Souls objects arrive with a faster way to draw many objects, so the map stays smooth on older iPads.
+
+## After that — High-quality visuals
+
+A richer look for the High quality setting.
+
+## Then — Calendar
+
+An in-world calendar, using the date room that saves already keep.
 
 Later, not a dated promise: a clue bank, saved views, and a local relationship graph.
 
