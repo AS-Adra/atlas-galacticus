@@ -32,36 +32,61 @@ Factions, orgs, characters, and relationships can each be Hidden, Rumor, or Know
 
 Faction emblems appear at owned places on the map. Factions gain goals with clocks, a tier, and a standing from Hostile to Allied, with status marks (wanted, grudge, truce, talks, patron) that can each be kept secret. An Attitude relationship records how one faction or character regards another. Eras can be set on every kind of record and filter the map and People lists. A Dossier button makes a printable handout card of what players know. Crew move with their ship, and GM-only two-hop hints point to connections one step away. Low quality now looks like the old Medium. Aether voids use the latest Sea of Souls sizes, and the Help text now says plainly what the map draws.
 
-## Next — Void rework and more Sea of Souls objects
+## 0.8.3a — Voids, more Sea of Souls objects, and a smoother map
 
-Aether voids drawn as soft gradients rather than rings, with single-star voids sized from the star, a clearer rule for which objects can carry a void, and storm tracks on the Currents layer. The 22 remaining Sea of Souls objects arrive with a faster way to draw many objects, so the map stays smooth on older iPads.
+The map is brought up to the latest Sea of Souls data. Aether voids are drawn as soft gradients rather than rings, single-star voids are sized from the star, and a clearer rule says which objects can carry a void. Storm tracks appear on the Currents layer. The 22 remaining Sea of Souls objects arrive, and existing objects are grouped together when drawn so the map stays smooth on older iPads. Once that grouping is in place, the Low quality limit is measured again and reviewed before later visual work builds on it.
 
-## After that — High-quality visuals
+The 0–5 faction power scale is called **Clout**. It stays separate from standing (Hostile to Allied) and from the size scales used for characters and property.
 
-A richer look for the High quality setting.
+## 0.8.3b — Procedural landmarks and editors
 
-## Then — Calendar
+Generated civilization landmarks in six styles: obelisk, ringed cathedral, ziggurat, crescent, cage, and rib spire. Each is built from simple shapes and a shared set of surface details, with a touch of faction colour. The same seed always gives the same landmark. Far away, a landmark shows as its faction's emblem; up close, it shows as the full model.
 
-An in-world calendar, using the date room that saves already keep.
+Every generated part — such as an emblem, a style, or a colour — can be rerolled, edited, or locked on its own, and your choices are kept when the rest is generated again. Faction, station, and celestial-object editors use this. Generated names, traits, motifs, and voices stay marked as placeholders until they are accepted.
 
-Later, not a dated promise: a clue bank, saved views, and a local relationship graph.
+This version also sets the file format for Compendiums, so later versions can share single entries and packs.
 
-## 0.9 — Equipment, vehicles, and inventory
+## 0.8.4 — High-quality visuals, reactive audio, and Compendiums
 
-Equipment, vehicles, and inventory, with a character paper doll, building on the ship and fleet objects already in the atlas.
+A richer look for the High quality setting. Sound reacts to the view, such as zoom and the mood of the scene, with faction voices in a shared musical key. An in-app music generator lets you create, hear, and change faction motifs, voices, modes, and soundscape recipes, rerolling, editing, or locking each part. Music is saved as small recipes, not audio files. The Faction editor gains motif, voice, and mode controls.
 
-## 1.0 — Polish
+Compendium v1 lets you export and import single factions, celestial objects, stations, vehicles, and audio recipes, and gather them into named Compendium packs. Compendium exports are private by default, and a Player-safe copy leaves out secrets. A vehicle editor for ships is planned here or, if its design is not ready, with the ship objects in 0.9.
 
-Polish, performance, and stability. The aim is a solid, readable atlas for writers, game masters, and players — not a larger change in scope.
+## 0.8.5 — Calendar
 
-For 1.0, Atlas Galacticus is not a game engine, not a manuscript tool, not a virtual tabletop, not astrophysically exact, and not a cloud service (sharing means exporting files). Political, social, and economic simulation waits until after 1.0.
+An in-world calendar, using the date space that saves already keep. It uses the Galactic Standard Calendar: days of 24 hours and years of 365.25 days, counted from year 0, with earlier years shown as BP. Slipspace time-debt is shown as a trip detail. A Deep-Time index and a way to scrub through eras and dates help with long timelines, and dates can say how precise they are, so deep or secret dates are never shown as more exact than they are. A Hidden record's date is never shown to players. Local calendars come later.
 
-## Someday (after 1.0)
+## 0.9 — People and a light RPG / VTT layer
+
+Atlas also works as a light virtual tabletop while writing: light combat, turns, dice, characters, possessions, vendors, and property, building on the ship and fleet objects already in the atlas.
+
+- Equipment and an 8-slot character paper doll
+- A character tracker with level, class, role, size, attributes, and vitals
+- A light combat tracker with initiative, turns, dice rolls, and conditions
+- Possessions, and vendors placed on places and factions, whose prices follow standing
+- Property such as ships, bases, and holdings
+- A local relationship graph and a light session log
+- Character editors that can reroll, edit, or lock a name, portrait, traits, voice, stats, and starting gear
+- Compendium v2, adding characters, items, vendors, and property, with the same private-by-default and Player-safe rules
+
+Full character-build trees, feat systems, and tactical grids stay out of Atlas.
+
+## 1.0 — Polish and an offline build
+
+Polish, performance, and stability, plus a clue bank and saved views. Performance is checked on a physical iPad so the quality settings rest on measured numbers. A self-contained offline copy of the atlas starts without a network connection. The aim is a solid, readable atlas for writers, game masters, and players.
+
+For 1.0, Atlas Galacticus is not a full game engine, not a manuscript tool, not a full virtual tabletop (it has a light tabletop layer for characters, combat tracking, dice, possessions, vendors, and property), not astrophysically exact, and not a cloud service (sharing means exporting files). Political, social, and economic simulation waits until after 1.0.
+
+## Post-1.0 — Daggerfall-scale expansion (someday)
 
 A short list of ideas for later, not a schedule:
 
+- Star system interiors generated on demand
+- Many small background objects spread across regions
+- Music that adapts to the mood of a scene and always plays the same way for the same place
 - Political, social, and economic simulation, including resources, trade, and an economic heat-map
 - Full 3D surfaces, cities, and ships
 - Other galaxy shapes, such as elliptical and irregular
 - A live shared player view
+- Local calendars
 - A mods system to swap out the SWOLEQuest setting
