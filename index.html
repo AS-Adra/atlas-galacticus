@@ -3,7 +3,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>Atlas Galacticus v0.8.2 — Sea of Souls 3D Star Map</title>
+  <title>Atlas Galacticus v0.8.3a — Sea of Souls 3D Star Map</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -277,7 +277,7 @@
   </script>
   <script>
 /* v0.6.6 AtlasObjectLooks (object-looks.min.js: smbh | cluster | rift | hazard | satellite | remnant) */
-!function(e){"use strict";var t=null,r={quality:function(){return"medium"},pixelRatio:function(){return 1}},a={},n={},i=0,o=0,s=new Set,l=new Map,d=new Map,u=["smbh","cluster","rift","hazard","satellite","remnant"],c={hazard:16731486,hazardLite:16757691,hazardDark:1181194,ice:14742270,ember:16628340,dust:9741240,dustLite:13358561,cryo:10470911,teal:6220500,violet:12891645};function f(){if(!t&&!(t=e.THREE))throw new Error("AtlasObjectLooks: THREE (r128) not found");return t}function h(e,t,r,a){return"low"===e?t:"high"===e?a:r}function p(e){var t=e>>>0;return function(){var e=t=t+1831565813>>>0;return e=Math.imul(e^e>>>15,1|e),(((e^=e+Math.imul(e^e>>>7,61|e))^e>>>14)>>>0)/4294967296}}function g(e){var t=2166136261;e=String(e);for(var r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t>>>0}function v(e){return(e()+e()+e()-1.5)/1.5}function m(e){var t=String(e.form||"").toLowerCase(),r=function(e){return((e.form||"")+" "+(e.subtype||"")+" "+(e.tags||[]).join(" ")+" "+(e.name||"")).toLowerCase()}(e);switch(e.type){case"cluster":return/glob|\bgc\b/.test(t||r)?"globular":"open";case"hazard":return/micro|bhx|jet/.test(t||r)?"microquasar":/pulsar|psr|metronome/.test(t||r)?"pulsar":/magnetar|\bmag\b/.test(t||r)?"magnetar":t||"magnetar";case"satellite":return/dsph|spheroid/.test(t||r)?"dsph":/irreg|sb\(s\)m|\bsm\b/.test(t||r)?"irregular":/\bce\b|stripped|compact/.test(t||r)?"ce":t||"irregular";case"rift":return/<\s*15\s*k|ultra-cold|cryo|12 k/.test(r)?"cryo":"dust";default:return t||e.type}}function b(e,t){if(isFinite(e.spanKly)&&e.spanKly>0)return+e.spanKly;var r=/length\s*~?\s*(\d+(?:\.\d+)?)\s*kly/i.exec(e.notes||"")||/diameter\s*~?\s*(\d+(?:\.\d+)?)\s*kly/i.exec(e.notes||"");return r?+r[1]:t}function y(e,t){var r=document.createElement("canvas");return r.width=e,r.height=t||e,r}function M(e,r){var n=a[e];if(!n){var i=r();(n=new(f().CanvasTexture)(i)).userData={shared:!0},n.generateMipmaps=!1,n.minFilter=t.LinearFilter,n.magFilter=t.LinearFilter,n.needsUpdate=!0,a[e]=n,o++}return n}function w(e,t){var r=n[e];return r||((r=t()).userData=r.userData||{},r.userData.shared=!0,n[e]=r,i++),r}function S(e,t,r,a,n,i){var o=e.createRadialGradient(t,r,0,t,r,a);o.addColorStop(0,"rgba("+n+","+i+")"),o.addColorStop(.45,"rgba("+n+","+(.38*i).toFixed(3)+")"),o.addColorStop(1,"rgba("+n+",0)"),e.fillStyle=o,e.beginPath(),e.arc(t,r,a,0,6.2832),e.fill()}function x(e,t,r){return e+(t-e)*r}function P(e,t,r){var a=Math.max(0,Math.min(1,(r-e)/(t-e)));return a*a*(3-2*a)}function C(){return M("dot",function(){var e=y(32);return S(e.getContext("2d"),16,16,15.5,"255,255,255",1),e})}function L(e){return M("ring"+(e?"T":"W"),function(){var t=y(128),r=t.getContext("2d"),a=e?3.2:7;return r.strokeStyle="rgba(255,255,255,0.95)",r.lineWidth=a,r.beginPath(),r.arc(64,64,64-a-3,0,6.2832),r.stroke(),r.strokeStyle="rgba(255,255,255,0.12)",r.lineWidth=2.2*a,r.beginPath(),r.arc(64,64,64-a-3,0,6.2832),r.stroke(),t})}function k(e){return M("lane"+e,function(){var t=256,r=y(t,64),a=r.getContext("2d"),n=p("cryo"===e?11:7),i="cryo"===e?"10,16,34":"8,8,14",o=a.createLinearGradient(0,0,0,64);o.addColorStop(0,"rgba("+i+",0)"),o.addColorStop(.32,"rgba("+i+",0.78)"),o.addColorStop(.5,"rgba("+i+",0.9)"),o.addColorStop(.68,"rgba("+i+",0.78)"),o.addColorStop(1,"rgba("+i+",0)"),a.fillStyle=o,a.fillRect(0,0,t,64);for(var s=0;s<46;s++)S(a,n()*t,64*(.3+.4*n()),6+12*n(),i,.35);a.globalCompositeOperation="destination-in";var l=a.createLinearGradient(0,0,t,0);return l.addColorStop(0,"rgba(0,0,0,0)"),l.addColorStop(.14,"rgba(0,0,0,1)"),l.addColorStop(.86,"rgba(0,0,0,1)"),l.addColorStop(1,"rgba(0,0,0,0)"),a.fillStyle=l,a.fillRect(0,0,t,64),r})}function z(e,r){return w("sph"+e+"x"+r,function(){return new t.SphereGeometry(1,e,r)})}function D(e){return w("ring"+e,function(){var r=new t.RingGeometry(.3,1,e,1);return r.rotateX(-Math.PI/2),r})}function O(e,r,a,n,i){i=i||{};var o=new t.SpriteMaterial({map:e,color:r,transparent:!0,opacity:a,depthWrite:!1,blending:i.additive?t.AdditiveBlending:t.NormalBlending}),s=new t.Sprite(o);return s.scale.set(n,n,1),s.userData.baseSize=n,s.userData.baseOpacity=a,i.minPx&&(s.userData.minPx=i.minPx,l.set(s,!0)),s}function W(e,t){e.userData.looksTick=t,s.add(e)}var G={};function B(e){return Math.hypot(e.x,e.y)/1e3<30?75:((180*Math.atan2(e.x,e.y)/Math.PI+360)%360+90-19)%360}G.smbh=function(e,a,n,i,o){var s=.38*o,l=new t.Group;l.position.copy(a);var d,u=h(i,32,48,72),f=h(i,128,256,256),v=new t.Mesh(D(u),new t.MeshBasicMaterial({map:(d=f,M("disc"+d,function(){for(var e=y(d),t=e.getContext("2d"),r=t.createImageData(d,d),a=r.data,n=d/2,i=0;i<d;i++)for(var o=0;o<d;o++){var s=(o+.5-n)/n,l=(i+.5-n)/n,u=Math.sqrt(s*s+l*l),c=4*(i*d+o),f=(u-.3)/.7,h=f<=0||f>=1?0:P(0,.07,f)*Math.pow(1-f,2.1)*1.3,p=Math.atan2(l,s),g=.62+.38*Math.cos(p-.7);h=Math.min(1,h*(.55+.9*g));var v=Math.min(1,2.6*f+.2*(1-g));a[c]=0|x(224,253,v),a[c+1]=0|x(242,186,v),a[c+2]=0|x(254,116,v),a[c+3]=255*h|0}return t.putImageData(r,0,0),e})),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.96}));v.scale.setScalar(3.1*s),v.rotation.x=.85,v.rotation.z=.25,v.renderOrder=5,l.add(v);var m=new t.Mesh(z(h(i,12,18,24),h(i,8,12,16)),new t.MeshBasicMaterial({color:0}));m.scale.setScalar(s),m.renderOrder=6,l.add(m);var b=O(L(!0),c.ice,.95,2.45*s,{minPx:38});if(b.renderOrder=7,l.add(b),"high"===i){for(var w=new Float32Array(108),S=p(g(e.id)),C=0;C<36;C++){var k=6.28*S(),G=s*(1.8+1.5*S());w[3*C]=Math.cos(k)*G,w[3*C+1]=(S()-.5)*s*.12,w[3*C+2]=Math.sin(k)*G}var B=new t.BufferGeometry;B.setAttribute("position",new t.BufferAttribute(w,3));var R=new t.Points(B,new t.PointsMaterial({color:16773590,size:2.2*r.pixelRatio(),sizeAttenuation:!1,transparent:!0,opacity:.85,depthWrite:!1}));R.userData.spin=.35,l.add(R),W(R,function(e){R.rotation.y+=R.userData.spin*e})}return"low"!==i&&W(v,function(e){v.rotation.y+=.12*e}),n.add(l),{hitScale:1,radiusWu:3.1*s,labelLift:0}},G.cluster=function(e,a,n,i,o,s){var l,d,u="globular"===s,c=(u?.8:1.5)*o,f=u?h(i,38,90,150):h(i,16,30,48),m=new t.Color((l=e.color,d=u?"#fde68a":"#93c5fd",/^#[0-9a-fA-F]{6}$/.test(l||"")?l:d)),b=p(g(e.id)),y={};m.getHSL(y);for(var M=new Float32Array(3*f),w=new Float32Array(3*f),S=new t.Color,x=0;x<f;x++){var P,k,z;if(u){var D=Math.pow(b(),1.7),W=6.2832*b(),G=Math.acos(2*b()-1);P=c*D*Math.sin(G)*Math.cos(W),k=c*D*Math.cos(G),z=c*D*Math.sin(G)*Math.sin(W)}else P=v(b)*c*.62,z=v(b)*c*.62,k=v(b)*c*.14;M[3*x]=P,M[3*x+1]=k,M[3*x+2]=z;var B=!u&&b()<.16;S.setHSL((y.h+.03*v(b)+1)%1,Math.min(1,y.s*(B?.5:.85+.3*b())),Math.min(.92,y.l*(B?1.2:.8+.35*b()))),w[3*x]=S.r,w[3*x+1]=S.g,w[3*x+2]=S.b}var R=new t.BufferGeometry;R.setAttribute("position",new t.BufferAttribute(M,3)),R.setAttribute("color",new t.BufferAttribute(w,3));var A=new t.PointsMaterial({map:C(),vertexColors:!0,size:h(i,4.4,4.8,5.2)*r.pixelRatio(),sizeAttenuation:!1,transparent:!0,opacity:.95,depthWrite:!1}),F=new t.Group;F.position.copy(a),F.add(new t.Points(R,A));var T=O(C(),m,u?.42:.26,3*c,{minPx:26});if(T.renderOrder=4,F.add(T),u){var I=O(L(!0),m,.42,2.5*c,{minPx:24});I.renderOrder=5,F.add(I)}if(u||"low"!==i){var q=O(C(),16777215,u?.95:.55,c*(u?.42:.2),{minPx:u?6:4});q.renderOrder=6,F.add(q)}return n.add(F),{hitScale:1,radiusWu:1.3*c,labelLift:0}},G.rift=function(e,r,a,n,i,o){var s=b(e,14),l=Math.max(3.2,s/2.5),d=Math.max(1.3,Math.min(3.2,.34*l))*Math.max(.8,i/1.1),u=isFinite(e.headingDeg)?e.headingDeg:B(e),f=Math.PI/2-u*Math.PI/180,p=h(n,1,10,18),v=new t.Group;v.position.copy(r),v.position.y+=.05,v.rotation.y=f;for(var m=new t.PlaneGeometry(l,d,p,1),y=m.attributes.position,M=g(e.id)%628/100,w=p>1?.07*l:0,S=0;S<y.count;S++){var x=y.getX(S)/l+.5;y.setY(S,y.getY(S)+Math.sin(3.4*x+M)*w)}m.rotateX(-Math.PI/2);var P=new t.Mesh(m,new t.MeshBasicMaterial({map:k(o),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.95}));if(P.renderOrder=4,v.add(P),"high"===n){var C=new t.Mesh(m.clone(),new t.MeshBasicMaterial({map:k(o),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.55}));C.scale.set(.92,1,.5),C.position.y=.02,C.renderOrder=4,v.add(C)}for(var L=[],z=[],D="cryo"===o?c.cryo:c.dustLite,O=p>1?p:2,W=0;W<=O;W++){var G=W/O;L.push(new t.Vector3((G-.5)*l*.96,.02,-Math.sin(3.4*G+M)*w))}var R=(new t.BufferGeometry).setFromPoints(L),A=new t.Line(R,new t.LineDashedMaterial({color:D,dashSize:.34,gapSize:.3,transparent:!0,opacity:.8,depthWrite:!1}));A.computeLineDistances(),A.renderOrder=6,v.add(A),[[-1,0],[1,0]].forEach(function(e){var t=e[0]*l*.48,r=e[0]>0?L[L.length-1].z:L[0].z;z.push(t,.02,r-.42*d,t,.02,r+.42*d)});var F=new t.BufferGeometry;return F.setAttribute("position",new t.Float32BufferAttribute(z,3)),v.add(new t.LineSegments(F,new t.LineBasicMaterial({color:D,transparent:!0,opacity:.85,depthWrite:!1}))),a.add(v),{hitScale:Math.max(1,.3*l),radiusWu:l/2,labelLift:0}},G.hazard=function(e,r,a,n,i,o){var s=new t.Group,l=1.9*i;if(s.position.copy(r),"low"!==n){var d=O(M("shadow",function(){var e=y(64),t=e.getContext("2d"),r=t.createRadialGradient(32,32,0,32,32,31);return r.addColorStop(0,"rgba(2,4,10,0.6)"),r.addColorStop(.7,"rgba(2,4,10,0.42)"),r.addColorStop(1,"rgba(2,4,10,0)"),t.fillStyle=r,t.fillRect(0,0,64,64),e}),16777215,1,1.25*l,{});d.renderOrder=4,s.add(d)}var u=O(M("hatch",function(){var e=256,t=y(e),r=t.getContext("2d");r.save(),r.beginPath(),r.arc(128,128,122,0,6.2832),r.arc(128,128,100,0,6.2832,!0),r.clip("evenodd"),r.fillStyle="rgba(18,6,10,0.92)",r.fillRect(0,0,e,e),r.strokeStyle="rgba(255,77,94,1)",r.lineWidth=12;for(var a=-e;a<512;a+=26)r.beginPath(),r.moveTo(a,e),r.lineTo(a+e,0),r.stroke();return r.restore(),r.strokeStyle="rgba(255,230,232,0.95)",r.lineWidth=4,r.beginPath(),r.arc(128,128,122,0,6.2832),r.stroke(),r.beginPath(),r.arc(128,128,100,0,6.2832),r.stroke(),t}),16777215,.95,l,{minPx:26});u.renderOrder=6,s.add(u);var f=.17*i,p=new t.Mesh(z(h(n,8,12,14),h(n,6,8,10)),new t.MeshBasicMaterial({color:"pulsar"===o?c.ice:"microquasar"===o?329226:16777215}));p.scale.setScalar(f),p.renderOrder=8,s.add(p);var v=null;if("magnetar"===o){if([0,1].forEach(function(e){for(var r=[],a=0;a<=40;a++){var n=a/40*6.2832;r.push(new t.Vector3(.7*Math.cos(n)*i*.62,.7*Math.sin(n)*i,0))}var o=new t.LineLoop((new t.BufferGeometry).setFromPoints(r),new t.LineBasicMaterial({color:c.hazardLite,transparent:!0,opacity:1,depthWrite:!1}));o.rotation.y=e*Math.PI/2,o.rotation.z=.35,o.renderOrder=7,s.add(o)}),"low"!==n){(v=O(C(),c.hazardLite,0,1.15*l,{additive:!0})).renderOrder=7,s.add(v);var m=g(e.id)%5e3/1e3;W(v,function(e,t){var r=(.001*t+m)%5.5/5.5,a=r<.1?Math.sin(r/.1*Math.PI):0;v.material.opacity=.5*a})}}else if("microquasar"===o){var b=new t.Group;b.rotation.z=.43,b.rotation.x=.18;var S=new t.MeshBasicMaterial({map:M("jet",function(){var e=y(64),t=e.getContext("2d"),r=t.createLinearGradient(0,0,0,64);return r.addColorStop(0,"rgba(255,255,255,1)"),r.addColorStop(1,"rgba(255,255,255,0)"),t.fillStyle=r,t.fillRect(0,0,64,64),e}),color:c.hazardLite,transparent:!0,opacity:.88,depthWrite:!1,side:t.DoubleSide});[1,-1].forEach(function(e){var r,a=new t.Mesh(w("cone"+(r=h(n,6,8,10)),function(){var e=new t.ConeGeometry(.5,1,r,1,!0);return e.rotateX(Math.PI),e.translate(0,.5,0),e}),S);a.scale.set(.42*i,1.2*i*e,.42*i),a.renderOrder=7,b.add(a)}),s.add(b);var x=new t.Mesh(D(24),new t.MeshBasicMaterial({color:c.hazardLite,transparent:!0,opacity:.9,depthWrite:!1,side:t.DoubleSide}));x.scale.setScalar(.36*i),x.renderOrder=7,s.add(x)}else{var P=new t.Mesh(w("plane",function(){return new t.PlaneGeometry(1,1)}),new t.MeshBasicMaterial({map:M("beam",function(){var e=y(256),t=e.getContext("2d");return[-1,1].forEach(function(e){var r=t.createLinearGradient(128,0,128+128*e,0);r.addColorStop(0,"rgba(224,242,254,0.95)"),r.addColorStop(.55,"rgba(224,242,254,0.35)"),r.addColorStop(1,"rgba(224,242,254,0)"),t.fillStyle=r,t.beginPath(),t.moveTo(128,128),t.lineTo(128+128*e,106),t.lineTo(128+128*e,150),t.closePath(),t.fill()}),e}),transparent:!0,opacity:.9,depthWrite:!1,side:t.DoubleSide}));P.scale.set(3.3*i,3.3*i,1);var L=new t.Group;L.rotation.x=1.15,L.rotation.z=.5,L.add(P),P.renderOrder=7,s.add(L),"low"!==n?W(P,function(e){P.rotation.z+=.7*e}):P.rotation.z=.6}return"low"!==n&&W(u,function(e){u.material.rotation+=.18*e}),a.add(s),{hitScale:1,radiusWu:Math.max(l/2,"microquasar"===o?1.25*i:0),labelLift:0}},G.satellite=function(e,r,a,n,i,o){var s="irregular"===o?30:"dsph"===o?18:14,l=Math.max(4,b(e,s)/2.5*1.15),d=new t.Group;d.position.copy(r);var u=O(function(e,t){return M("gal-"+e+t,function(){var r=y(t),a=r.getContext("2d"),n=t/2,i=p("ce"===e?3:"dsph"===e?5:9),o=t/256;if(a.clearRect(0,0,t,t),"ce"===e){S(a,n,n,78*o,"253,230,138",.28),S(a,n,n,46*o,"253,230,138",.55),S(a,n,n,22*o,"255,244,200",.9),S(a,n,n,9*o,"255,255,255",1);for(var s=0;s<26;s++){var l=s/25;S(a,n+(22+92*l)*o,n+(4+58*l*l)*o,(18-11*l)*o,"253,230,138",.09*(1-.7*l))}}else if("irregular"===e){for(var d=0;d<18;d++){var u=v(i),c=.42*v(i);S(a,n+(70*u*Math.cos(-.42)-70*c*Math.sin(-.42))*o,n+(70*u*Math.sin(-.42)+70*c*Math.cos(-.42))*o,(22+24*i())*o,"96,165,250",.2+.12*i())}S(a,n,n,30*o,"186,215,255",.4);for(var f=0;f<9;f++){var h=78*v(i),g=26*v(i);S(a,n+(h*Math.cos(-.42)-g*Math.sin(-.42))*o,n+(h*Math.sin(-.42)+g*Math.cos(-.42))*o,(4+4*i())*o,"240,249,255",.95)}}else{S(a,n,n,112*o,"203,213,225",.2),S(a,n,n,58*o,"203,213,225",.2);for(var m=0;m<46;m++){var b=92*Math.abs(v(i))*o,M=6.28*i();S(a,n+Math.cos(M)*b,n+Math.sin(M)*b,(1.6+1.8*i())*o,"226,232,240",.8)}}return r})}(o,h(n,128,256,256)),16777215,"dsph"===o?.95:1,l,{minPx:44});u.renderOrder=4,d.add(u);var f=O(M("dotRing",function(){var e=y(256),t=e.getContext("2d");return t.strokeStyle="rgba(255,255,255,0.8)",t.lineWidth=3,t.lineCap="round",t.setLineDash([1,9]),t.beginPath(),t.arc(128,128,120,0,6.2832),t.stroke(),e}),"ce"===o?16639626:"irregular"===o?9684477:c.dustLite,"dsph"===o?.85:.65,.98*l,{minPx:44});return f.renderOrder=5,d.add(f),a.add(d),{hitScale:Math.max(1.2,.2*l),radiusWu:l/2,labelLift:0}},G.remnant=function(e,r,a,n,i){var o=3.2*i,s=new t.Group;s.position.copy(r);var l=O(M("shell",function(){for(var e=y(256),t=e.getContext("2d"),r=p(21),a=0;a<70;a++){var n=6.28*r(),i=104+9*v(r),o=a%3?"94,234,212":"196,181,253";S(t,128+Math.cos(n)*i*(a%3?1:.86),128+Math.sin(n)*i*(a%3?1:.86),8+11*r(),o,.34)}return t.strokeStyle="rgba(226,255,250,0.55)",t.lineWidth=2.2,t.beginPath(),t.arc(128,128,104,.3,5.6),t.stroke(),S(t,128,128,14,"255,255,255",.9),e}),16777215,.95,o,{minPx:26});l.renderOrder=5,s.add(l);var d=O(C(),16777215,.95,.09*o,{minPx:5});return d.renderOrder=6,s.add(d),"low"!==n&&W(l,function(e){l.material.rotation+=.03*e}),a.add(s),{hitScale:1,radiusWu:o/2,labelLift:0}};var R=null;var A={smbh:6,hazard:4,satellite:3,remnant:2.6,cluster:2.4,rift:1.6};e.AtlasObjectLooks={KINDS:u,INK:c,configure:function(e){e&&e.quality&&(r.quality=e.quality),e&&e.pixelRatio&&(r.pixelRatio=e.pixelRatio)},isKind:function(e){return u.indexOf(e)>=0},formOf:m,migrateKinds:function(e){var t=(e.tags||[]).map(function(e){return String(e).toLowerCase()}),r=function(e){return t.indexOf(e)>=0},a=String(e.subtype||""),n=null,i=function(e,t,r){for(var a in n={type:e,form:t},r)n[a]=r[a]};if("star"===e.type&&(r("smbh")||/supermassive black hole/i.test(a)||"sos-well-of-souls"===e.id)?i("smbh","smbh",{color:"#e0f2fe"}):"star"===e.type&&r("cluster")?i("cluster",r("gc")||/globular/i.test(a)?"globular":"open"):"star"===e.type&&(r("snr")||/supernova remnant/i.test(a))?i("remnant","snr",{color:"#5eead4"}):"rogue"===e.type&&(r("dark-rift")||/dark molecular rift/i.test(a))?i("rift",/<\s*15\s*k|ultra-cold/i.test((e.notes||"")+a)?"cryo":"dust",{color:"#94a3b8"}):"megastructure"===e.type&&(r("exotic-hazard")||/exotic hazard/i.test(a))?i("hazard",r("bhx")||/microquasar/i.test(a)?"microquasar":r("psr")||/pulsar/i.test(a)?"pulsar":"magnetar",{color:"#ff4d5e"}):"nebula"===e.type&&(r("satellite-galaxy")||/satellite galaxy/i.test(a))&&i("satellite",/dsph/i.test(a)?"dsph":/irreg|sb\(s\)m/i.test(a)?"irregular":"ce"),!n)return null;if("rift"===n.type||"satellite"===n.type){var o=b(e,0);o&&(n.spanKly=o)}return n},riftHeading:B,build:function(e,t,a){f();var n=e.type;if(!G[n])return null;var i=function(){var e=r.quality();return"low"===e||"high"===e?e:"medium"}(),o=e.scale||1.2,s=m(e),l=G[n](e,t,a,i,o,s);return l.kind=n,l.form=s,l.q=i,d.set(e.id,l),l},tick:function(e,r,a){f();var n="undefined"!=typeof performance?performance.now():Date.now();if(s.forEach(function(t){for(var r=t,a=!1;r;){if("Scene"===r.type){a=!0;break}r=r.parent}a?t.userData.looksTick(e,n):s.delete(t)}),r&&a){R||(R=new t.Vector3);var i=2*Math.tan(r.fov*Math.PI/360)/a;l.forEach(function(e,t){for(var a=t,n=!1;a;){if("Scene"===a.type){n=!0;break}a=a.parent}if(n){t.getWorldPosition(R);var o=R.distanceTo(r.position),s=t.userData.minPx*i*o,d=t.userData.baseSize,u=Math.max(d,s);t.scale.set(u,u,1)}else l.delete(t)})}},measure:function(e,r,a,n){var i=d.get(e);if(i){f(),R||(R=new t.Vector3);var o=R.copy(r).distanceTo(a.position),s=2*Math.tan(a.fov*Math.PI/360)/n;i.screenR=Math.max(6,i.radiusWu/(s*o))}},labelGapPx:function(e,t){var r=d.get(e);return r&&r.screenR?Math.max(t||14,Math.min(70,r.screenR+6)):t||14},voidLy:function(e){return null!=e.voidLy&&isFinite(e.voidLy)?e.voidLy:"cluster"===e.type?"globular"===m(e)?1800:2400:0},dotClass:function(e){switch(e.type){case"smbh":return"bg-slate-950 rounded-full ring-2 ring-sky-100";case"cluster":return"globular"===m(e)?"bg-amber-200 rounded-full ring-1 ring-amber-100":"bg-blue-300 rounded-full";case"rift":return"bg-slate-800 rounded-sm ring-1 ring-slate-400";case"hazard":return"bg-red-500 rotate-45 ring-1 ring-red-200";case"satellite":return"bg-slate-200 rounded-full ring-1 ring-sky-300";case"remnant":return"bg-teal-300 rounded-full ring-1 ring-violet-300";default:return""}},label:function(e){return{cls:"type-"+e.type,pri:(A[e.type]||1)+(e.scale||1)}},stats:function(){return{textures:o,geometries:i,animated:s.size}}}}("undefined"!=typeof globalThis?globalThis:this);
+!function(e){"use strict";var t=null,r={quality:function(){return"medium"},pixelRatio:function(){return 1}},a={},n={},i=0,o=0,s=new Set,l=new Map,d=new Map,u=["smbh","cluster","rift","hazard","satellite","remnant"],c={hazard:16731486,hazardLite:16757691,hazardDark:1181194,ice:14742270,ember:16628340,dust:9741240,dustLite:13358561,cryo:10470911,teal:6220500,violet:12891645};function f(){if(!t&&!(t=e.THREE))throw new Error("AtlasObjectLooks: THREE (r128) not found");return t}function h(e,t,r,a){return"low"===e?t:"high"===e?a:r}function p(e){var t=e>>>0;return function(){var e=t=t+1831565813>>>0;return e=Math.imul(e^e>>>15,1|e),(((e^=e+Math.imul(e^e>>>7,61|e))^e>>>14)>>>0)/4294967296}}function g(e){var t=2166136261;e=String(e);for(var r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t>>>0}function v(e){return(e()+e()+e()-1.5)/1.5}function m(e){var t=String(e.form||"").toLowerCase(),r=function(e){return((e.form||"")+" "+(e.subtype||"")+" "+(e.tags||[]).join(" ")+" "+(e.name||"")).toLowerCase()}(e);switch(e.type){case"cluster":return/glob|\bgc\b/.test(t||r)?"globular":"open";case"hazard":return/micro|bhx|jet/.test(t||r)?"microquasar":/pulsar|psr|metronome/.test(t||r)?"pulsar":/magnetar|\bmag\b/.test(t||r)?"magnetar":t||"magnetar";case"satellite":return/dsph|spheroid/.test(t||r)?"dsph":/irreg|sb\(s\)m|\bsm\b/.test(t||r)?"irregular":/\bce\b|stripped|compact/.test(t||r)?"ce":t||"irregular";case"rift":return/<\s*15\s*k|ultra-cold|cryo|12 k/.test(r)?"cryo":"dust";default:return t||e.type}}function b(e,t){if(isFinite(e.spanKly)&&e.spanKly>0)return+e.spanKly;var r=/length\s*~?\s*(\d+(?:\.\d+)?)\s*kly/i.exec(e.notes||"")||/diameter\s*~?\s*(\d+(?:\.\d+)?)\s*kly/i.exec(e.notes||"");return r?+r[1]:t}function y(e,t){var r=document.createElement("canvas");return r.width=e,r.height=t||e,r}function M(e,r){var n=a[e];if(!n){var i=r();(n=new(f().CanvasTexture)(i)).userData={shared:!0},n.generateMipmaps=!1,n.minFilter=t.LinearFilter,n.magFilter=t.LinearFilter,n.needsUpdate=!0,a[e]=n,o++}return n}function w(e,t){var r=n[e];return r||((r=t()).userData=r.userData||{},r.userData.shared=!0,n[e]=r,i++),r}function S(e,t,r,a,n,i){var o=e.createRadialGradient(t,r,0,t,r,a);o.addColorStop(0,"rgba("+n+","+i+")"),o.addColorStop(.45,"rgba("+n+","+(.38*i).toFixed(3)+")"),o.addColorStop(1,"rgba("+n+",0)"),e.fillStyle=o,e.beginPath(),e.arc(t,r,a,0,6.2832),e.fill()}function x(e,t,r){return e+(t-e)*r}function P(e,t,r){var a=Math.max(0,Math.min(1,(r-e)/(t-e)));return a*a*(3-2*a)}function C(){return M("dot",function(){var e=y(32);return S(e.getContext("2d"),16,16,15.5,"255,255,255",1),e})}function L(e){return M("ring"+(e?"T":"W"),function(){var t=y(128),r=t.getContext("2d"),a=e?3.2:7;return r.strokeStyle="rgba(255,255,255,0.95)",r.lineWidth=a,r.beginPath(),r.arc(64,64,64-a-3,0,6.2832),r.stroke(),r.strokeStyle="rgba(255,255,255,0.12)",r.lineWidth=2.2*a,r.beginPath(),r.arc(64,64,64-a-3,0,6.2832),r.stroke(),t})}function k(e){return M("lane"+e,function(){var t=256,r=y(t,64),a=r.getContext("2d"),n=p("cryo"===e?11:7),i="cryo"===e?"10,16,34":"8,8,14",o=a.createLinearGradient(0,0,0,64);o.addColorStop(0,"rgba("+i+",0)"),o.addColorStop(.32,"rgba("+i+",0.78)"),o.addColorStop(.5,"rgba("+i+",0.9)"),o.addColorStop(.68,"rgba("+i+",0.78)"),o.addColorStop(1,"rgba("+i+",0)"),a.fillStyle=o,a.fillRect(0,0,t,64);for(var s=0;s<46;s++)S(a,n()*t,64*(.3+.4*n()),6+12*n(),i,.35);a.globalCompositeOperation="destination-in";var l=a.createLinearGradient(0,0,t,0);return l.addColorStop(0,"rgba(0,0,0,0)"),l.addColorStop(.14,"rgba(0,0,0,1)"),l.addColorStop(.86,"rgba(0,0,0,1)"),l.addColorStop(1,"rgba(0,0,0,0)"),a.fillStyle=l,a.fillRect(0,0,t,64),r})}function z(e,r){return w("sph"+e+"x"+r,function(){return new t.SphereGeometry(1,e,r)})}function D(e){return w("ring"+e,function(){var r=new t.RingGeometry(.3,1,e,1);return r.rotateX(-Math.PI/2),r})}function O(e,r,a,n,i){i=i||{};var o=new t.SpriteMaterial({map:e,color:r,transparent:!0,opacity:a,depthWrite:!1,blending:i.additive?t.AdditiveBlending:t.NormalBlending}),s=new t.Sprite(o);return s.scale.set(n,n,1),s.userData.baseSize=n,s.userData.baseOpacity=a,i.minPx&&(s.userData.minPx=i.minPx,l.set(s,!0)),s}function W(e,t){e.userData.looksTick=t,s.add(e)}var G={};function B(e){return Math.hypot(e.x,e.y)/1e3<30?75:((180*Math.atan2(e.x,e.y)/Math.PI+360)%360+90-19)%360}G.smbh=function(e,a,n,i,o){var s=.38*o,l=new t.Group;l.position.copy(a);var d,u=h(i,32,48,72),f=h(i,128,256,256),v=new t.Mesh(D(u),new t.MeshBasicMaterial({map:(d=f,M("disc"+d,function(){for(var e=y(d),t=e.getContext("2d"),r=t.createImageData(d,d),a=r.data,n=d/2,i=0;i<d;i++)for(var o=0;o<d;o++){var s=(o+.5-n)/n,l=(i+.5-n)/n,u=Math.sqrt(s*s+l*l),c=4*(i*d+o),f=(u-.3)/.7,h=f<=0||f>=1?0:P(0,.07,f)*Math.pow(1-f,2.1)*1.3,p=Math.atan2(l,s),g=.62+.38*Math.cos(p-.7);h=Math.min(1,h*(.55+.9*g));var v=Math.min(1,2.6*f+.2*(1-g));a[c]=0|x(224,253,v),a[c+1]=0|x(242,186,v),a[c+2]=0|x(254,116,v),a[c+3]=255*h|0}return t.putImageData(r,0,0),e})),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.96}));v.scale.setScalar(3.1*s),v.rotation.x=.85,v.rotation.z=.25,v.renderOrder=5,l.add(v);var m=new t.Mesh(z(h(i,12,18,24),h(i,8,12,16)),new t.MeshBasicMaterial({color:0}));m.scale.setScalar(s),m.renderOrder=6,l.add(m);var b=O(L(!0),c.ice,.95,2.45*s,{minPx:38});if(b.renderOrder=7,l.add(b),"high"===i){for(var w=new Float32Array(108),S=p(g(e.id)),C=0;C<36;C++){var k=6.28*S(),G=s*(1.8+1.5*S());w[3*C]=Math.cos(k)*G,w[3*C+1]=(S()-.5)*s*.12,w[3*C+2]=Math.sin(k)*G}var B=new t.BufferGeometry;B.setAttribute("position",new t.BufferAttribute(w,3));var R=new t.Points(B,new t.PointsMaterial({color:16773590,size:2.2*r.pixelRatio(),sizeAttenuation:!1,transparent:!0,opacity:.85,depthWrite:!1}));R.userData.spin=.35,l.add(R),W(R,function(e){R.rotation.y+=R.userData.spin*e})}return"low"!==i&&W(v,function(e){v.rotation.y+=.12*e}),n.add(l),{hitScale:1,radiusWu:3.1*s,labelLift:0}},G.cluster=function(e,a,n,i,o,s){var l,d,u="globular"===s,c=(u?.8:1.5)*o,f=u?h(i,38,90,150):h(i,16,30,48),m=new t.Color((l=e.color,d=u?"#fde68a":"#93c5fd",/^#[0-9a-fA-F]{6}$/.test(l||"")?l:d)),b=p(g(e.id)),y={};m.getHSL(y);for(var M=new Float32Array(3*f),w=new Float32Array(3*f),S=new t.Color,x=0;x<f;x++){var P,k,z;if(u){var D=Math.pow(b(),1.7),W=6.2832*b(),G=Math.acos(2*b()-1);P=c*D*Math.sin(G)*Math.cos(W),k=c*D*Math.cos(G),z=c*D*Math.sin(G)*Math.sin(W)}else P=v(b)*c*.62,z=v(b)*c*.62,k=v(b)*c*.14;M[3*x]=P,M[3*x+1]=k,M[3*x+2]=z;var B=!u&&b()<.16;S.setHSL((y.h+.03*v(b)+1)%1,Math.min(1,y.s*(B?.5:.85+.3*b())),Math.min(.92,y.l*(B?1.2:.8+.35*b()))),w[3*x]=S.r,w[3*x+1]=S.g,w[3*x+2]=S.b}var R=new t.BufferGeometry;R.setAttribute("position",new t.BufferAttribute(M,3)),R.setAttribute("color",new t.BufferAttribute(w,3));var A=new t.PointsMaterial({map:C(),vertexColors:!0,size:h(i,4.4,4.8,5.2)*r.pixelRatio(),sizeAttenuation:!1,transparent:!0,opacity:.95,depthWrite:!1}),F=new t.Group;F.position.copy(a),F.add(new t.Points(R,A));var T=O(C(),m,u?.42:.26,3*c,{minPx:26});if(T.renderOrder=4,F.add(T),u){var I=O(L(!0),m,.42,2.5*c,{minPx:24});I.renderOrder=5,F.add(I)}if(u||"low"!==i){var q=O(C(),16777215,u?.95:.55,c*(u?.42:.2),{minPx:u?6:4});q.renderOrder=6,F.add(q)}return n.add(F),{hitScale:1,radiusWu:1.3*c,labelLift:0}},G.rift=function(e,r,a,n,i,o){var s=b(e,14),l=Math.max(3.2,s/2.5),d=Math.max(1.3,Math.min(3.2,.34*l))*Math.max(.8,i/1.1),u=isFinite(e.headingDeg)?e.headingDeg:B(e),f=Math.PI/2-u*Math.PI/180,p=h(n,1,10,18),v=new t.Group;v.position.copy(r),v.position.y+=.05,v.rotation.y=f;for(var m=new t.PlaneGeometry(l,d,p,1),y=m.attributes.position,M=g(e.id)%628/100,w=p>1?.07*l:0,S=0;S<y.count;S++){var x=y.getX(S)/l+.5;y.setY(S,y.getY(S)+Math.sin(3.4*x+M)*w)}m.rotateX(-Math.PI/2);var P=new t.Mesh(m,new t.MeshBasicMaterial({map:k(o),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.95}));if(P.renderOrder=4,v.add(P),"high"===n){var C=new t.Mesh(m.clone(),new t.MeshBasicMaterial({map:k(o),transparent:!0,depthWrite:!1,side:t.DoubleSide,opacity:.55}));C.scale.set(.92,1,.5),C.position.y=.02,C.renderOrder=4,v.add(C)}for(var L=[],z=[],D="cryo"===o?c.cryo:c.dustLite,O=p>1?p:2,W=0;W<=O;W++){var G=W/O;L.push(new t.Vector3((G-.5)*l*.96,.02,-Math.sin(3.4*G+M)*w))}var R=(new t.BufferGeometry).setFromPoints(L),A=new t.Line(R,new t.LineDashedMaterial({color:D,dashSize:.34,gapSize:.3,transparent:!0,opacity:.8,depthWrite:!1}));A.computeLineDistances(),A.renderOrder=6,v.add(A),[[-1,0],[1,0]].forEach(function(e){var t=e[0]*l*.48,r=e[0]>0?L[L.length-1].z:L[0].z;z.push(t,.02,r-.42*d,t,.02,r+.42*d)});var F=new t.BufferGeometry;return F.setAttribute("position",new t.Float32BufferAttribute(z,3)),v.add(new t.LineSegments(F,new t.LineBasicMaterial({color:D,transparent:!0,opacity:.85,depthWrite:!1}))),a.add(v),{hitScale:Math.max(1,.3*l),radiusWu:l/2,labelLift:0}},G.hazard=function(e,r,a,n,i,o){var s=new t.Group,l=1.9*i;if(s.position.copy(r),"low"!==n){var d=O(M("shadow",function(){var e=y(64),t=e.getContext("2d"),r=t.createRadialGradient(32,32,0,32,32,31);return r.addColorStop(0,"rgba(2,4,10,0.6)"),r.addColorStop(.7,"rgba(2,4,10,0.42)"),r.addColorStop(1,"rgba(2,4,10,0)"),t.fillStyle=r,t.fillRect(0,0,64,64),e}),16777215,1,1.25*l,{});d.renderOrder=4,s.add(d)}var u=O(M("hatch",function(){var e=256,t=y(e),r=t.getContext("2d");r.save(),r.beginPath(),r.arc(128,128,122,0,6.2832),r.arc(128,128,100,0,6.2832,!0),r.clip("evenodd"),r.fillStyle="rgba(18,6,10,0.92)",r.fillRect(0,0,e,e),r.strokeStyle="rgba(255,77,94,1)",r.lineWidth=12;for(var a=-e;a<512;a+=26)r.beginPath(),r.moveTo(a,e),r.lineTo(a+e,0),r.stroke();return r.restore(),r.strokeStyle="rgba(255,230,232,0.95)",r.lineWidth=4,r.beginPath(),r.arc(128,128,122,0,6.2832),r.stroke(),r.beginPath(),r.arc(128,128,100,0,6.2832),r.stroke(),t}),16777215,.95,l,{minPx:26});u.renderOrder=6,s.add(u);var f=.17*i,p=new t.Mesh(z(h(n,8,12,14),h(n,6,8,10)),new t.MeshBasicMaterial({color:"pulsar"===o?c.ice:"microquasar"===o?329226:16777215}));p.scale.setScalar(f),p.renderOrder=8,s.add(p);var v=null;if("magnetar"===o){if([0,1].forEach(function(e){for(var r=[],a=0;a<=40;a++){var n=a/40*6.2832;r.push(new t.Vector3(.7*Math.cos(n)*i*.62,.7*Math.sin(n)*i,0))}var o=new t.LineLoop((new t.BufferGeometry).setFromPoints(r),new t.LineBasicMaterial({color:c.hazardLite,transparent:!0,opacity:1,depthWrite:!1}));o.rotation.y=e*Math.PI/2,o.rotation.z=.35,o.renderOrder=7,s.add(o)}),"low"!==n){(v=O(C(),c.hazardLite,0,1.15*l,{additive:!0})).renderOrder=7,s.add(v);var m=g(e.id)%5e3/1e3;W(v,function(e,t){var r=(.001*t+m)%5.5/5.5,a=r<.1?Math.sin(r/.1*Math.PI):0;v.material.opacity=.5*a})}}else if("microquasar"===o){var b=new t.Group;b.rotation.z=.43,b.rotation.x=.18;var S=new t.MeshBasicMaterial({map:M("jet",function(){var e=y(64),t=e.getContext("2d"),r=t.createLinearGradient(0,0,0,64);return r.addColorStop(0,"rgba(255,255,255,1)"),r.addColorStop(1,"rgba(255,255,255,0)"),t.fillStyle=r,t.fillRect(0,0,64,64),e}),color:c.hazardLite,transparent:!0,opacity:.88,depthWrite:!1,side:t.DoubleSide});[1,-1].forEach(function(e){var r,a=new t.Mesh(w("cone"+(r=h(n,6,8,10)),function(){var e=new t.ConeGeometry(.5,1,r,1,!0);return e.rotateX(Math.PI),e.translate(0,.5,0),e}),S);a.scale.set(.42*i,1.2*i*e,.42*i),a.renderOrder=7,b.add(a)}),s.add(b);var x=new t.Mesh(D(24),new t.MeshBasicMaterial({color:c.hazardLite,transparent:!0,opacity:.9,depthWrite:!1,side:t.DoubleSide}));x.scale.setScalar(.36*i),x.renderOrder=7,s.add(x)}else{var P=new t.Mesh(w("plane",function(){return new t.PlaneGeometry(1,1)}),new t.MeshBasicMaterial({map:M("beam",function(){var e=y(256),t=e.getContext("2d");return[-1,1].forEach(function(e){var r=t.createLinearGradient(128,0,128+128*e,0);r.addColorStop(0,"rgba(224,242,254,0.95)"),r.addColorStop(.55,"rgba(224,242,254,0.35)"),r.addColorStop(1,"rgba(224,242,254,0)"),t.fillStyle=r,t.beginPath(),t.moveTo(128,128),t.lineTo(128+128*e,106),t.lineTo(128+128*e,150),t.closePath(),t.fill()}),e}),transparent:!0,opacity:.9,depthWrite:!1,side:t.DoubleSide}));P.scale.set(3.3*i,3.3*i,1);var L=new t.Group;L.rotation.x=1.15,L.rotation.z=.5,L.add(P),P.renderOrder=7,s.add(L),"low"!==n?W(P,function(e){P.rotation.z+=.7*e}):P.rotation.z=.6}return"low"!==n&&(u.userData.spriteSpin=.18,W(u,function(e){u.material.rotation+=.18*e})),a.add(s),{hitScale:1,radiusWu:Math.max(l/2,"microquasar"===o?1.25*i:0),labelLift:0}},G.satellite=function(e,r,a,n,i,o){var s="irregular"===o?30:"dsph"===o?18:14,l=Math.max(4,b(e,s)/2.5*1.15),d=new t.Group;d.position.copy(r);var u=O(function(e,t){return M("gal-"+e+t,function(){var r=y(t),a=r.getContext("2d"),n=t/2,i=p("ce"===e?3:"dsph"===e?5:9),o=t/256;if(a.clearRect(0,0,t,t),"ce"===e){S(a,n,n,78*o,"253,230,138",.28),S(a,n,n,46*o,"253,230,138",.55),S(a,n,n,22*o,"255,244,200",.9),S(a,n,n,9*o,"255,255,255",1);for(var s=0;s<26;s++){var l=s/25;S(a,n+(22+92*l)*o,n+(4+58*l*l)*o,(18-11*l)*o,"253,230,138",.09*(1-.7*l))}}else if("irregular"===e){for(var d=0;d<18;d++){var u=v(i),c=.42*v(i);S(a,n+(70*u*Math.cos(-.42)-70*c*Math.sin(-.42))*o,n+(70*u*Math.sin(-.42)+70*c*Math.cos(-.42))*o,(22+24*i())*o,"96,165,250",.2+.12*i())}S(a,n,n,30*o,"186,215,255",.4);for(var f=0;f<9;f++){var h=78*v(i),g=26*v(i);S(a,n+(h*Math.cos(-.42)-g*Math.sin(-.42))*o,n+(h*Math.sin(-.42)+g*Math.cos(-.42))*o,(4+4*i())*o,"240,249,255",.95)}}else{S(a,n,n,112*o,"203,213,225",.2),S(a,n,n,58*o,"203,213,225",.2);for(var m=0;m<46;m++){var b=92*Math.abs(v(i))*o,M=6.28*i();S(a,n+Math.cos(M)*b,n+Math.sin(M)*b,(1.6+1.8*i())*o,"226,232,240",.8)}}return r})}(o,h(n,128,256,256)),16777215,"dsph"===o?.95:1,l,{minPx:44});u.renderOrder=4,d.add(u);var f=O(M("dotRing",function(){var e=y(256),t=e.getContext("2d");return t.strokeStyle="rgba(255,255,255,0.8)",t.lineWidth=3,t.lineCap="round",t.setLineDash([1,9]),t.beginPath(),t.arc(128,128,120,0,6.2832),t.stroke(),e}),"ce"===o?16639626:"irregular"===o?9684477:c.dustLite,"dsph"===o?.85:.65,.98*l,{minPx:44});return f.renderOrder=5,d.add(f),a.add(d),{hitScale:Math.max(1.2,.2*l),radiusWu:l/2,labelLift:0}},G.remnant=function(e,r,a,n,i){var o=3.2*i,s=new t.Group;s.position.copy(r);var l=O(M("shell",function(){for(var e=y(256),t=e.getContext("2d"),r=p(21),a=0;a<70;a++){var n=6.28*r(),i=104+9*v(r),o=a%3?"94,234,212":"196,181,253";S(t,128+Math.cos(n)*i*(a%3?1:.86),128+Math.sin(n)*i*(a%3?1:.86),8+11*r(),o,.34)}return t.strokeStyle="rgba(226,255,250,0.55)",t.lineWidth=2.2,t.beginPath(),t.arc(128,128,104,.3,5.6),t.stroke(),S(t,128,128,14,"255,255,255",.9),e}),16777215,.95,o,{minPx:26});l.renderOrder=5,s.add(l);var d=O(C(),16777215,.95,.09*o,{minPx:5});return d.renderOrder=6,s.add(d),"low"!==n&&(l.userData.spriteSpin=.03,W(l,function(e){l.material.rotation+=.03*e})),a.add(s),{hitScale:1,radiusWu:o/2,labelLift:0}};var R=null;var A={smbh:6,hazard:4,satellite:3,remnant:2.6,cluster:2.4,rift:1.6};e.AtlasObjectLooks={KINDS:u,INK:c,configure:function(e){e&&e.quality&&(r.quality=e.quality),e&&e.pixelRatio&&(r.pixelRatio=e.pixelRatio)},isKind:function(e){return u.indexOf(e)>=0},formOf:m,migrateKinds:function(e){var t=(e.tags||[]).map(function(e){return String(e).toLowerCase()}),r=function(e){return t.indexOf(e)>=0},a=String(e.subtype||""),n=null,i=function(e,t,r){for(var a in n={type:e,form:t},r)n[a]=r[a]};if("star"===e.type&&(r("smbh")||/supermassive black hole/i.test(a)||"sos-well-of-souls"===e.id)?i("smbh","smbh",{color:"#e0f2fe"}):"star"===e.type&&r("cluster")?i("cluster",r("gc")||/globular/i.test(a)?"globular":"open"):"star"===e.type&&(r("snr")||/supernova remnant/i.test(a))?i("remnant","snr",{color:"#5eead4"}):"rogue"===e.type&&(r("dark-rift")||/dark molecular rift/i.test(a))?i("rift",/<\s*15\s*k|ultra-cold/i.test((e.notes||"")+a)?"cryo":"dust",{color:"#94a3b8"}):"megastructure"===e.type&&(r("exotic-hazard")||/exotic hazard/i.test(a))?i("hazard",r("bhx")||/microquasar/i.test(a)?"microquasar":r("psr")||/pulsar/i.test(a)?"pulsar":"magnetar",{color:"#ff4d5e"}):"nebula"===e.type&&(r("satellite-galaxy")||/satellite galaxy/i.test(a))&&i("satellite",/dsph/i.test(a)?"dsph":/irreg|sb\(s\)m/i.test(a)?"irregular":"ce"),!n)return null;if("rift"===n.type||"satellite"===n.type){var o=b(e,0);o&&(n.spanKly=o)}return n},riftHeading:B,build:function(e,t,a){f();var n=e.type;if(!G[n])return null;var i=function(){var e=r.quality();return"low"===e||"high"===e?e:"medium"}(),o=e.scale||1.2,s=m(e),l=G[n](e,t,a,i,o,s);return l.kind=n,l.form=s,l.q=i,d.set(e.id,l),l},tick:function(e,r,a){f();var n="undefined"!=typeof performance?performance.now():Date.now();if(s.forEach(function(t){for(var r=t,a=!1;r;){if("Scene"===r.type){a=!0;break}r=r.parent}a?t.userData.looksTick(e,n):s.delete(t)}),r&&a){R||(R=new t.Vector3);var i=2*Math.tan(r.fov*Math.PI/360)/a;l.forEach(function(e,t){for(var a=t,n=!1;a;){if("Scene"===a.type){n=!0;break}a=a.parent}if(n){t.getWorldPosition(R);var o=R.distanceTo(r.position),s=t.userData.minPx*i*o,d=t.userData.baseSize,u=Math.max(d,s);t.scale.set(u,u,1)}else l.delete(t)})}},measure:function(e,r,a,n){var i=d.get(e);if(i){f(),R||(R=new t.Vector3);var o=R.copy(r).distanceTo(a.position),s=2*Math.tan(a.fov*Math.PI/360)/n;i.screenR=Math.max(6,i.radiusWu/(s*o))}},labelGapPx:function(e,t){var r=d.get(e);return r&&r.screenR?Math.max(t||14,Math.min(70,r.screenR+6)):t||14},voidLy:function(e){return null!=e.voidLy&&isFinite(e.voidLy)?e.voidLy:"cluster"===e.type?"globular"===m(e)?1800:2400:0},dotClass:function(e){switch(e.type){case"smbh":return"bg-slate-950 rounded-full ring-2 ring-sky-100";case"cluster":return"globular"===m(e)?"bg-amber-200 rounded-full ring-1 ring-amber-100":"bg-blue-300 rounded-full";case"rift":return"bg-slate-800 rounded-sm ring-1 ring-slate-400";case"hazard":return"bg-red-500 rotate-45 ring-1 ring-red-200";case"satellite":return"bg-slate-200 rounded-full ring-1 ring-sky-300";case"remnant":return"bg-teal-300 rounded-full ring-1 ring-violet-300";default:return""}},label:function(e){return{cls:"type-"+e.type,pri:(A[e.type]||1)+(e.scale||1)}},stats:function(){return{textures:o,geometries:i,animated:s.size}},rng:p,hash:g}}("undefined"!=typeof globalThis?globalThis:this);
   </script>
   <!-- v0.6.1: system fonts only (no Google Fonts). See design-system/specs.md §3. -->
   <style>
@@ -944,7 +944,7 @@ body.quality-low .ag-btn-focus {
       <div class="leading-tight">
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm font-semibold tracking-wide text-amber-100 whitespace-nowrap">Atlas Galacticus</span>
-          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.8.2</span>
+          <span id="version-label" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40" title="Atlas Galacticus version">v0.8.3a</span>
           <span id="dev-tag" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/90 border border-amber-400/30 shrink-0" title="Work in progress: expect bugs and changes">In development</span>
           <span class="hidden xl:inline text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SWOLEQuest</span>
         </div>
@@ -1072,8 +1072,12 @@ body.quality-low .ag-btn-focus {
         <span>Arrow = current heading, length = speed; <span class="text-slate-100">white</span> calm → <span class="text-amber-300">amber</span> → <span class="text-rose-400">red</span> shear</span>
       </div>
       <div id="legend-void-row" class="flex items-center gap-2 text-[10px] text-slate-300">
-        <svg width="22" height="12" viewBox="0 0 22 12" class="shrink-0"><circle cx="11" cy="6" r="5" fill="#02030a" stroke="#fb923c" stroke-dasharray="2 1.5"/></svg>
-        <span>Stellar void: thin aether, drives stall (ring = approx. extent)</span>
+        <svg width="22" height="12" viewBox="0 0 22 12" class="shrink-0"><defs><radialGradient id="lg-void-g"><stop offset="0" stop-color="#000" stop-opacity="0.9"/><stop offset="0.7" stop-color="#000" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><circle cx="11" cy="6" r="5.6" fill="none" stroke="#fb923c" stroke-opacity="0.45" stroke-width="1"/><circle cx="11" cy="6" r="5.5" fill="url(#lg-void-g)"/></svg>
+        <span>Stellar void: thin aether, drives stall (soft gradient; tint = kind)</span>
+      </div>
+      <div id="legend-storm-row" class="flex items-center gap-2 text-[10px] text-slate-300">
+        <svg width="22" height="12" viewBox="0 0 22 12" class="shrink-0"><path d="M1 9 C6 1, 14 11, 21 3" fill="none" stroke="#fb9e61" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/></svg>
+        <span>Storm track: travelling aether storm (fixed path)</span>
       </div>
       <div id="legend-avg" class="text-[9px] font-mono-tech text-sky-300/80">avg ~10,000 c • colder = faster</div>
     </div>
@@ -1113,6 +1117,7 @@ body.quality-low .ag-btn-focus {
         <button data-overlay="arrows" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Current Arrows</span><span class="toggle-pill"></span></button>
         <button data-overlay="streamlines" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Current Streaklines (animated)</span><span class="toggle-pill"></span></button>
         <button data-overlay="voids" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Stellar Voids</span><span class="toggle-pill"></span></button>
+        <button data-overlay="storms" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Storm Tracks</span><span class="toggle-pill"></span></button>
         <button data-overlay="grid" data-galaxy-only class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Astrolabe Grid, Degrees &amp; Rings</span><span class="toggle-pill"></span></button>
         <button data-overlay="routes" class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Navigation Routes</span><span class="toggle-pill"></span></button>
         <button data-overlay="factions" data-galaxy-only class="overlay-toggle w-full flex items-center justify-between py-0.5 text-slate-300 hover:text-white"><span>Faction Territories</span><span class="toggle-pill"></span></button>
@@ -1554,7 +1559,7 @@ body.quality-low .ag-btn-focus {
     </div>
     <div id="help-body" class="ag-help-body custom-scroll"></div>
     <div class="ag-help-footer">
-      <span class="font-mono-tech">v0.8.2 • Sea of Souls</span>
+      <span class="font-mono-tech">v0.8.3a • Sea of Souls</span>
       <button id="btn-reset-help-prefs" class="text-amber-200 hover:underline" type="button">Reset seen tips</button>
     </div>
   </aside>
@@ -1592,7 +1597,7 @@ body.quality-low .ag-btn-focus {
     <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-amber-500/35 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.8.2</div>
+          <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300/90">Atlas Galacticus v0.8.3a</div>
           <h2 id="startup-modal-title" class="text-lg font-semibold text-amber-100 mt-0.5">Choose Your Galaxy</h2>
           <p class="text-xs text-slate-400 mt-1">Open the canonical SWOLEQuest Sea of Souls atlas, generate a deterministic seeded spiral galaxy, or load a saved JSON backup.</p>
         </div>
@@ -1686,7 +1691,8 @@ body.quality-low .ag-btn-focus {
         "smbh",
         "shell-i"
       ],
-      "voidLy": 19.4
+      "voidLy": 19.4,
+      "voidModel": "mean_field_nuclear_star_cluster"
     },
     {
       "id": "sos-c01",
@@ -1706,7 +1712,8 @@ body.quality-low .ag-btn-focus {
         "gc",
         "shell-i"
       ],
-      "voidLy": 1.6
+      "voidLy": 1.6,
+      "voidModel": "mean_field_cluster_core"
     },
     {
       "id": "sos-c02",
@@ -1726,7 +1733,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-i"
       ],
-      "voidLy": 5.5
+      "voidLy": 5.5,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c03",
@@ -1746,7 +1754,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-i"
       ],
-      "voidLy": 5.5
+      "voidLy": 5.5,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c04",
@@ -1766,7 +1775,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-ii"
       ],
-      "voidLy": 1.9
+      "voidLy": 1.9,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c05",
@@ -1786,7 +1796,8 @@ body.quality-low .ag-btn-focus {
         "gc",
         "shell-ii"
       ],
-      "voidLy": 1.6
+      "voidLy": 1.6,
+      "voidModel": "mean_field_cluster_core"
     },
     {
       "id": "sos-c06",
@@ -1806,7 +1817,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-ii"
       ],
-      "voidLy": 5.5
+      "voidLy": 5.5,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c07",
@@ -1826,7 +1838,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-iii"
       ],
-      "voidLy": 1.9
+      "voidLy": 1.9,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c08",
@@ -1846,7 +1859,8 @@ body.quality-low .ag-btn-focus {
         "gc",
         "shell-iii"
       ],
-      "voidLy": 3.2
+      "voidLy": 3.2,
+      "voidModel": "mean_field_cluster_core"
     },
     {
       "id": "sos-c09",
@@ -1866,7 +1880,8 @@ body.quality-low .ag-btn-focus {
         "oc",
         "shell-iii"
       ],
-      "voidLy": 5.5
+      "voidLy": 5.5,
+      "voidModel": "mean_field_cluster_bubble"
     },
     {
       "id": "sos-c10",
@@ -1886,7 +1901,8 @@ body.quality-low .ag-btn-focus {
         "gc",
         "shell-iv"
       ],
-      "voidLy": 1.6
+      "voidLy": 1.6,
+      "voidModel": "mean_field_cluster_core"
     },
     {
       "id": "sos-n01",
@@ -1904,7 +1920,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-i"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n02",
@@ -1922,7 +1939,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-i"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n03",
@@ -1940,7 +1958,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-i"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n04",
@@ -1958,7 +1977,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-ii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n05",
@@ -1976,7 +1996,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-ii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n06",
@@ -1994,7 +2015,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-ii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n07",
@@ -2012,7 +2034,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n08",
@@ -2030,7 +2053,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n09",
@@ -2048,7 +2072,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n10",
@@ -2066,7 +2091,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iv"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n11",
@@ -2084,7 +2110,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iv"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-n12",
@@ -2102,7 +2129,8 @@ body.quality-low .ag-btn-focus {
         "natural",
         "nebula",
         "shell-iv"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-sf01",
@@ -2122,7 +2150,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-i"
       ],
-      "voidLy": 22.4
+      "voidLy": 22.4,
+      "voidModel": "mean_field_starburst_core"
     },
     {
       "id": "sos-sf02",
@@ -2142,7 +2171,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-i"
       ],
-      "voidLy": 22.4
+      "voidLy": 22.4,
+      "voidModel": "mean_field_starburst_core"
     },
     {
       "id": "sos-sf03",
@@ -2162,7 +2192,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-ii"
       ],
-      "voidLy": 11.2
+      "voidLy": 11.2,
+      "voidModel": "mean_field_ob_association_core"
     },
     {
       "id": "sos-sf04",
@@ -2182,7 +2213,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-ii"
       ],
-      "voidLy": 11.2
+      "voidLy": 11.2,
+      "voidModel": "mean_field_ob_association_core"
     },
     {
       "id": "sos-sf05",
@@ -2202,7 +2234,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-ii"
       ],
-      "voidLy": 11.2
+      "voidLy": 11.2,
+      "voidModel": "mean_field_ob_association_core"
     },
     {
       "id": "sos-sf06",
@@ -2222,7 +2255,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-iii"
       ],
-      "voidLy": 11.2
+      "voidLy": 11.2,
+      "voidModel": "mean_field_ob_association_core"
     },
     {
       "id": "sos-sf07",
@@ -2242,7 +2276,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-iii"
       ],
-      "voidLy": 22.4
+      "voidLy": 22.4,
+      "voidModel": "mean_field_starburst_core"
     },
     {
       "id": "sos-sf08",
@@ -2262,7 +2297,8 @@ body.quality-low .ag-btn-focus {
         "heat-plume",
         "shell-iv"
       ],
-      "voidLy": 11.2
+      "voidLy": 11.2,
+      "voidModel": "mean_field_ob_association_core"
     },
     {
       "id": "sos-snr01",
@@ -2282,7 +2318,8 @@ body.quality-low .ag-btn-focus {
         "beacon",
         "shell-iii"
       ],
-      "voidLy": 3.2
+      "voidLy": 3.2,
+      "voidModel": "mean_field_cluster_gradient"
     },
     {
       "id": "sos-snr02",
@@ -2303,7 +2340,8 @@ body.quality-low .ag-btn-focus {
         "superbubble",
         "shell-iv"
       ],
-      "voidLy": 0.0
+      "voidLy": 0.0,
+      "voidModel": "none_cooled_or_cold_bh"
     },
     {
       "id": "sos-snr03",
@@ -2324,7 +2362,8 @@ body.quality-low .ag-btn-focus {
         "fossil-ring",
         "shell-iv"
       ],
-      "voidLy": 0.0
+      "voidLy": 0.0,
+      "voidModel": "none_cooled_or_cold_bh"
     },
     {
       "id": "sos-dr01",
@@ -2343,7 +2382,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-i"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-dr02",
@@ -2362,7 +2402,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-i"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-dr03",
@@ -2381,7 +2422,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-ii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-dr04",
@@ -2400,7 +2442,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-ii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-dr05",
@@ -2419,7 +2462,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-iii"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-dr06",
@@ -2438,7 +2482,8 @@ body.quality-low .ag-btn-focus {
         "dark-rift",
         "dust-lane",
         "shell-iv"
-      ]
+      ],
+      "voidModel": "none_diffuse_ism"
     },
     {
       "id": "sos-ex01",
@@ -2458,7 +2503,8 @@ body.quality-low .ag-btn-focus {
         "mag",
         "shell-i"
       ],
-      "voidLy": 0.016
+      "voidLy": 0.016,
+      "voidModel": "two_zone_heliopause"
     },
     {
       "id": "sos-ex02",
@@ -2478,7 +2524,8 @@ body.quality-low .ag-btn-focus {
         "bhx",
         "shell-ii"
       ],
-      "voidLy": 0.87
+      "voidLy": 0.87,
+      "voidModel": "two_zone_heliopause_accretion_collar"
     },
     {
       "id": "sos-ex03",
@@ -2498,7 +2545,8 @@ body.quality-low .ag-btn-focus {
         "psr",
         "shell-ii"
       ],
-      "voidLy": 0.005
+      "voidLy": 0.005,
+      "voidModel": "two_zone_heliopause"
     },
     {
       "id": "sos-ex04",
@@ -2518,7 +2566,8 @@ body.quality-low .ag-btn-focus {
         "mag",
         "shell-iii"
       ],
-      "voidLy": 0.016
+      "voidLy": 0.016,
+      "voidModel": "two_zone_heliopause"
     },
     {
       "id": "sos-ex05",
@@ -2538,7 +2587,8 @@ body.quality-low .ag-btn-focus {
         "psr",
         "shell-iv"
       ],
-      "voidLy": 0.022
+      "voidLy": 0.022,
+      "voidModel": "two_zone_heliopause_bow_shock"
     },
     {
       "id": "sos-sat01",
@@ -2596,6 +2646,445 @@ body.quality-low .ag-btn-focus {
         "shell-vb",
         "shell-v"
       ]
+    },
+    {
+      "id": "sos-s01",
+      "name": "Aurelion's Crown",
+      "type": "star",
+      "subtype": "Beacon Star • LBV (B1Ia+ / Eruptive) • Shell I • Inner Arm Alpha Launch",
+      "faction": "",
+      "x": 26700,
+      "y": 3800,
+      "z": 200,
+      "color": "#bfdbfe",
+      "scale": 1.25,
+      "notes": "[SoS-S01] Pistol-Star-class Luminous Blue Variable near the ENE bar-end funnel; periodic mass eruptions cast 1,500+ K incandescent baryonic dust shells and sustain one of the largest single-star Stellar Voids in Shell I. Luminosity ~3.8e6 L☉, mass ~130 M☉, metallicity +0.23 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-i"
+      ],
+      "voidLy": 3.08,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s02",
+      "name": "Kharos Pinwheel",
+      "type": "star",
+      "subtype": "Beacon Star • WC9d + O5V (Colliding-Wind) • Shell I • Inner-South Arm Alpha",
+      "faction": "",
+      "x": 6500,
+      "y": -30800,
+      "z": -200,
+      "color": "#c4b5fd",
+      "scale": 1.1,
+      "notes": "[SoS-S02] WR 104-class colliding-wind Wolf-Rayet binary spinning an Archimedean spiral of 1,200 K carbon dust; heavy opaque drag and harsh X-ray glare along southern Arm Alpha. Luminosity ~4.2e5 L☉, mass ~58 M☉, metallicity +0.19 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-i"
+      ],
+      "voidLy": 1.02,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s03",
+      "name": "The Core-Flung Spear",
+      "type": "star",
+      "subtype": "Beacon Star • O4V Hypervelocity (~1,450 km/s) • Shell I • Inner Halo WSW (Climbing)",
+      "faction": "",
+      "x": -22200,
+      "y": -3900,
+      "z": 9500,
+      "color": "#93c5fd",
+      "scale": 1.1,
+      "notes": "[SoS-S03] Hypervelocity O-type star slingshotted via Hills-mechanism binary disruption by the Well of Souls (~18 Myr ago); retains its high core-birth metallicity (+0.35 dex) while climbing steeply out of the Boiling Core into the northern halo. Luminosity ~8.5e5 L☉, mass ~48 M☉, metallicity +0.35 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-i"
+      ],
+      "voidLy": 1.46,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s04",
+      "name": "Vespera's Spindle",
+      "type": "star",
+      "subtype": "Beacon Star • WN5h + O4If (Colliding-Wind) • Shell II • Mid Arm Beta",
+      "faction": "",
+      "x": 39400,
+      "y": 26600,
+      "z": 100,
+      "color": "#c4b5fd",
+      "scale": 1.25,
+      "notes": "[SoS-S04] Apep-class high-luminosity Wolf-Rayet triple carving a vast colliding-wind dust plume; acts as an unmissable optical beacon and persistent Aether-drive dead zone on Arm Beta. Luminosity ~1.9e6 L☉, mass ~95 M☉, metallicity +0.08 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-ii"
+      ],
+      "voidLy": 2.18,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s05",
+      "name": "Tarn-Ochre Giant",
+      "type": "star",
+      "subtype": "Beacon Star • F8Ia+ Yellow Hypergiant • Shell II • Spur S1 / Mid Alpha Gap",
+      "faction": "",
+      "x": -15800,
+      "y": -48500,
+      "z": -200,
+      "color": "#fde68a",
+      "scale": 1.1,
+      "notes": "[SoS-S05] Rho-Cassiopeiae-class unstable yellow hypergiant perched on the edge of the Yellow Evolutionary Void; sheds thick 30-80 K dust shells that generate heavy localized viscous drag in mid-disk lanes. Luminosity ~6.5e5 L☉, mass ~34 M☉, metallicity +0.03 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-ii"
+      ],
+      "voidLy": 1.27,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s06",
+      "name": "Thalassa's Pyre",
+      "type": "star",
+      "subtype": "Beacon Star • LBV (Eta-Carinae Analog) • Shell II • Inner-North Arm Beta",
+      "faction": "",
+      "x": -22900,
+      "y": 34000,
+      "z": 200,
+      "color": "#bfdbfe",
+      "scale": 1.25,
+      "notes": "[SoS-S06] Colossal luminous blue variable wrapped in a twin-lobed bipolar dust nebula; its ferocious UV flux carves a 520-ly Stellar Void and lights surrounding baryonic dust across Shell II. Luminosity ~4.6e6 L☉, mass ~150 M☉, metallicity +0.12 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-ii"
+      ],
+      "voidLy": 3.39,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s07",
+      "name": "Solvane's Ember",
+      "type": "star",
+      "subtype": "Beacon Star • M3Ia+ Extreme Red Hypergiant • Shell III • Arm Beta / S3 Outer Flank",
+      "faction": "",
+      "x": 79000,
+      "y": 2800,
+      "z": -100,
+      "color": "#fca5a5",
+      "scale": 1.1,
+      "notes": "[SoS-S07] VY-Canis-Majoris-class red hypergiant (~1,500 R_sun) surrounded by an asymmetric 25-60 K silicate dust shroud; modest Stellar Void but punishing viscous hull-drag zone near Spur S3. Luminosity ~3.4e5 L☉, mass ~28 M☉, metallicity -0.18 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iii"
+      ],
+      "voidLy": 0.92,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s08",
+      "name": "Drakor's Braid",
+      "type": "star",
+      "subtype": "Beacon Star • WC8 + O6If (Colliding-Wind) • Shell III • Southern Outer-Mid Inter-Arm",
+      "faction": "",
+      "x": 8800,
+      "y": -83500,
+      "z": -300,
+      "color": "#c4b5fd",
+      "scale": 1.1,
+      "notes": "[SoS-S08] Runaway colliding-wind Wolf-Rayet pair drifting across the southern inter-arm valley; its braided carbon-dust plume glows faintly where SoS-AS02 shear hammers the outer spiral coils. Luminosity ~7.2e5 L☉, mass ~64 M☉, metallicity -0.23 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iii"
+      ],
+      "voidLy": 1.34,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s09",
+      "name": "Ilyrion's Torch",
+      "type": "star",
+      "subtype": "Beacon Star • LBV (B2Ia+ / Quiescent-Active) • Shell III • Western Arm Alpha",
+      "faction": "",
+      "x": -72500,
+      "y": 2500,
+      "z": 100,
+      "color": "#bfdbfe",
+      "scale": 1.25,
+      "notes": "[SoS-S09] Massive luminous blue variable anchoring the western sweep of Arm Alpha upstream of SoS-N09 (Saffron Anvil); major long-baseline optical navigation lighthouse. Luminosity ~2.9e6 L☉, mass ~110 M☉, metallicity -0.12 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iii"
+      ],
+      "voidLy": 2.69,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s10",
+      "name": "The Old Witness",
+      "type": "star",
+      "subtype": "Beacon Star • G8III CEMP-no ([Fe/H] -3.4) • Shell IV • NE Disk-Halo Interface",
+      "faction": "",
+      "x": 69600,
+      "y": 77300,
+      "z": 11200,
+      "color": "#fcd34d",
+      "scale": 1.1,
+      "notes": "[SoS-S10] Ultra-metal-poor (~13.2 Gyr) Carbon-Enhanced Metal-Poor Pop II relic diving steeply through the NE outer disk; prized by stellar archaeologists as a pristine fossil of the galaxy's first supernovae. Luminosity ~1.1e3 L☉, mass ~0.85 M☉, metallicity -3.40 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iv"
+      ],
+      "voidLy": 0.052,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s11",
+      "name": "The Rim-Skimmer",
+      "type": "star",
+      "subtype": "Beacon Star • B0.5III Runaway (~920 km/s) • Shell IV • SW Outer Rim Stream Flank",
+      "faction": "",
+      "x": -63100,
+      "y": -100900,
+      "z": -600,
+      "color": "#a5f3fc",
+      "scale": 1.1,
+      "notes": "[SoS-S11] High-velocity runaway B-giant plowing transversely across the ~10,500 c Outer Rim Cold Stream (SoS-AS01); its moving Stellar Void sheds a textbook hydrothermic von Karman vortex street. Luminosity ~1.8e5 L☉, mass ~24 M☉, metallicity -0.57 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iv"
+      ],
+      "voidLy": 0.67,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-s12",
+      "name": "Vael's Twin",
+      "type": "star",
+      "subtype": "Beacon Star • O3If* + O3.5If* Overcontact • Shell IV • Merger Tail M1 (Northern Warp)",
+      "faction": "",
+      "x": -69000,
+      "y": 88300,
+      "z": 1500,
+      "color": "#e0e7ff",
+      "scale": 1.25,
+      "notes": "[SoS-S12] VFTS-352-class overcontact binary monster (~165 M_sun combined) forged by Morvados's tidal compression in Spur M1; largest single-system Stellar Void on the map and a ticking hypernova analog to SoS-SNR01. Luminosity ~5.4e6 L☉, mass ~165 M☉, metallicity -0.36 dex.",
+      "tags": [
+        "natural",
+        "beacon-star",
+        "shell-iv"
+      ],
+      "voidLy": 3.67,
+      "voidModel": "single_star_heliopause"
+    },
+    {
+      "id": "sos-ex06",
+      "name": "Calder's Drain",
+      "type": "hazard",
+      "form": "microquasar",
+      "subtype": "Exotic Hazard • Cold Wandering IMBH (SoS-EX06) • Shell IV • Northern Rim Stream Belt (SoS-AS01)",
+      "faction": "",
+      "x": -8000,
+      "y": 114700,
+      "z": 1800,
+      "color": "#a5b4fc",
+      "scale": 1.15,
+      "notes": "[SoS-EX06] Cold non-feeding wandering IMBH (1.8e4 M_sun, Kerr a* = 0.82, R_s = 53,160 km, void_ly = 0) stripped from an ancient dwarf core during Morvados's graze; sits on the northern SoS-AS01 Rim Stream belt. Choked 2.13e12x throat contraction blasts twin cold ~14,000-16,000 c bipolar Dark Fountain Aether jets betrayed only by a ghostly ring of 25-50 K shear-incandescent dust. Discovered and exploited by spacers (cryo-quenching below 12-15 K to enter the polar exhaust as a Rim-to-Halo catapult); after jurisdictional naming disputes with survey academics, the spacers' name won out and stuck.",
+      "tags": [
+        "natural",
+        "exotic-hazard",
+        "imbh",
+        "shell-iv"
+      ],
+      "voidLy": 0,
+      "voidModel": "none_cooled_or_cold_bh"
+    },
+    {
+      "id": "sos-sat01-a",
+      "name": "The Undertow Kernel",
+      "type": "smbh",
+      "subtype": "Nuclear Core • Satellite Sub-feature of Morvados (The Undertow) (SoS-SAT01-A)",
+      "faction": "",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "color": "#e0f2fe",
+      "scale": 1.2,
+      "notes": "[SoS-SAT01-A] Ultra-dense stripped nuclear star cluster and ~6.0e6 M_sun central black hole at the heart of Morvados; forms the tight, dead-calm central vacuum cavity noted in v0.8. [v1.0 4D Kerr Audit: 15.0 ly nuclear cluster-bubble void starves the Kerr throat of Aether, suppressing polar exhaust to ~40% of Calder's Drain and preserving a dead-calm nuclear eye.]",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat01",
+      "voidLy": 15.0
+    },
+    {
+      "id": "sos-sat01-b",
+      "name": "The Silver Tether",
+      "type": "nebula",
+      "subtype": "Tidal Stream • Satellite Sub-feature of Morvados (The Undertow) (SoS-SAT01-B)",
+      "faction": "",
+      "x": 3800,
+      "y": -4600,
+      "z": -3200,
+      "color": "#c084fc",
+      "scale": 1.2,
+      "notes": "[SoS-SAT01-B] Faint, metal-rich ([Fe/H] ~ -0.05 dex) tidal stellar and gas filament trailing back toward Spur M1 (+3.16 kly), torn loose during the ~260 Myr prograde graze.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat01",
+      "voidLy": 0.0
+    },
+    {
+      "id": "sos-sat01-c",
+      "name": "Korrath's Crown",
+      "type": "cluster",
+      "subtype": "Globular Cluster • Satellite Sub-feature of Morvados (The Undertow) (SoS-SAT01-C)",
+      "faction": "",
+      "x": -4900,
+      "y": 2400,
+      "z": 3100,
+      "color": "#fde68a",
+      "scale": 1.2,
+      "notes": "[SoS-SAT01-C] Shock-hardened ancient globular cluster clinging to Morvados's stripped outer rim; survived tidal disruption only because of its tightly bound core.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat01",
+      "voidLy": 3.2,
+      "form": "globular"
+    },
+    {
+      "id": "sos-sat02-a",
+      "name": "The Crucible of Salyrion",
+      "type": "nebula",
+      "subtype": "Super Starburst • Satellite Sub-feature of Salyrion (The Lantern Cloud) (SoS-SAT02-A)",
+      "faction": "",
+      "x": 4200,
+      "y": 5800,
+      "z": 1400,
+      "color": "#c084fc",
+      "scale": 1.2,
+      "notes": "[SoS-SAT02-A] Tarantula-Nebula-scale giant HII super-starburst complex packed with O-type supergiants; primary engine behind Salyrion's chaotic overlapping O/B Stellar Voids and violent Heat Plumes.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat02",
+      "voidLy": 45.0,
+      "voidModel": "mean_field_starburst_core"
+    },
+    {
+      "id": "sos-sat02-b",
+      "name": "The Crooked Spine",
+      "type": "cluster",
+      "subtype": "Irregular Bar • Satellite Sub-feature of Salyrion (The Lantern Cloud) (SoS-SAT02-B)",
+      "faction": "",
+      "x": -2500,
+      "y": -1800,
+      "z": -600,
+      "color": "#fde68a",
+      "scale": 1.2,
+      "notes": "[SoS-SAT02-B] Off-center, lopsided stubby stellar bar (classic SB(s)m morphology akin to the LMC) twisted by early tidal infall toward the Sea of Souls.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat02",
+      "voidLy": 12.0,
+      "form": "open"
+    },
+    {
+      "id": "sos-sat02-c",
+      "name": "The Leading Bow-Wall",
+      "type": "nebula",
+      "subtype": "Ram Pressure Front • Satellite Sub-feature of Salyrion (The Lantern Cloud) (SoS-SAT02-C)",
+      "faction": "",
+      "x": -6400,
+      "y": 9800,
+      "z": 4200,
+      "color": "#c084fc",
+      "scale": 1.2,
+      "notes": "[SoS-SAT02-C] Luminous ram-pressure shock curtain along Salyrion's Sea-facing leading edge where its 32 kly gas disk slams into the circumgalactic medium and ~11,500-13,500 c infall Aether.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat02",
+      "voidLy": 14.0
+    },
+    {
+      "id": "sos-sat03-a",
+      "name": "The First Lantern",
+      "type": "cluster",
+      "subtype": "Globular Cluster • Satellite Sub-feature of Nirelis (The Still Shoal) (SoS-SAT03-A)",
+      "faction": "",
+      "x": 2600,
+      "y": 3100,
+      "z": -1800,
+      "color": "#fde68a",
+      "scale": 1.2,
+      "notes": "[SoS-SAT03-A] Ancient (~13.1 Gyr, [Fe/H] ~ -2.3 dex) gas-free globular cluster orbiting Nirelis; packed with archaic red giants and degenerate remnants.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat03",
+      "voidLy": 2.2,
+      "form": "globular"
+    },
+    {
+      "id": "sos-sat03-b",
+      "name": "The Glass Margin",
+      "type": "rift",
+      "subtype": "Tidal Halo Rim • Satellite Sub-feature of Nirelis (The Still Shoal) (SoS-SAT03-B)",
+      "faction": "",
+      "x": 5800,
+      "y": 4400,
+      "z": -3500,
+      "color": "#94a3b8",
+      "scale": 1.2,
+      "notes": "[SoS-SAT03-B] Broad, dark-matter-dominated dustless outer shell where sparse K/M stars drift in pitch-black space—peak 12-Kelvin cryo-transparency territory where warm 300 K hulls stand out starkly.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat03",
+      "voidLy": 0.0,
+      "form": "cryo"
+    },
+    {
+      "id": "sos-sat03-c",
+      "name": "Vaelen's Pulse",
+      "type": "hazard",
+      "subtype": "Millisecond Pulsar • Satellite Sub-feature of Nirelis (The Still Shoal) (SoS-SAT03-C)",
+      "faction": "",
+      "x": -3400,
+      "y": -2200,
+      "z": 1900,
+      "color": "#ff4d5e",
+      "scale": 1.2,
+      "notes": "[SoS-SAT03-C] Lone ancient recycled millisecond pulsar binary (2.4 ms period) ticking softly in Nirelis's interior; the sole natural radio timing lighthouse 308.5 kly out in the western halo.",
+      "tags": [
+        "natural",
+        "satellite-subfeature"
+      ],
+      "parentId": "sos-sat03",
+      "voidLy": 0.0,
+      "form": "pulsar"
     }
   ],
   "routes": [],
@@ -2814,6 +3303,7 @@ body.quality-low .ag-btn-focus {
     "factions": false,
     "arrows": false,
     "voids": true,
+    "storms": true,
     "volumetrics": false,
     "ismHaze": true,
     "orbits": true,
@@ -3158,6 +3648,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // kept in the GM save and dropped from the Player copy. The pre-update state is backed up first (load: STORAGE_KEY + '_backup_pre_sosvoid',
       // kept once; import / snapshot restore: STORAGE_KEY + '_backup_pre_sosvoid_import', latest one).
       const SOS_VOID_MARK = 'v1.0.1';
+      const VOID_MODEL_IDS = ["mean_field_cluster_bubble", "mean_field_cluster_core", "mean_field_cluster_gradient", "mean_field_nuclear_star_cluster", "mean_field_ob_association_core", "mean_field_starburst_core", "none_cooled_or_cold_bh", "none_diffuse_ism", "single_star_heliopause", "two_zone_heliopause", "two_zone_heliopause_accretion_collar", "two_zone_heliopause_bow_shock"];   // v0.8.3a void kinds
       const SOS_VOID_UPDATE = {"sos-well-of-souls":[5000,19.4],"sos-c01":[1800,1.6],"sos-c02":[2400,5.5],"sos-c03":[2400,5.5],"sos-c04":[2400,1.9],"sos-c05":[1800,1.6],"sos-c06":[2400,5.5],"sos-c07":[2400,1.9],"sos-c08":[1800,3.2],"sos-c09":[2400,5.5],"sos-c10":[1800,1.6],"sos-snr01":[3200,3.2]};   // id: [old shipped voidLy, v1.0.1 voidLy]
       function applySosVoidUpdate(out, raw, report, opts) {
         if (!out || !Array.isArray(out.entities) || out.sosVoidUpdate === SOS_VOID_MARK) return out;
@@ -3177,10 +3668,44 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (report) report.sosVoidUpdated = n;
         return Object.assign({ sosVoidUpdate: SOS_VOID_MARK }, out, { sosVoidUpdate: SOS_VOID_MARK });   // marker first, so key order matches a re-normalized copy
       }
+      // v0.8.3a: one-time, guarded Sea of Souls v1.0.2 update for saved atlases (additive inside schema 6).
+      // Adds the v1.0.2 objects a saved Sea of Souls atlas is missing (12 beacon stars, Calder's Drain, and the nine satellite
+      // sub-features, each nested under its satellite only when that satellite is in the save) and records each built-in object's
+      // canon void kind in voidModel, a NEW field, so nothing the user typed is overwritten (void sizes are never touched here).
+      // Runs only on Sea of Souls atlases (the Well of Souls is present). The top-level marker (sosV102Update) makes it run once, so
+      // an object the user deletes afterwards is never re-added. The pre-update save is backed up first (load: STORAGE_KEY +
+      // '_backup_pre_sosv102', kept once; import / snapshot restore: STORAGE_KEY + '_backup_pre_sosv102_import', latest one).
+      const SOS_V102_MARK = 'v1.0.2';
+      const SOS_V102_MODELS = {"sos-c01":"mean_field_cluster_core","sos-c02":"mean_field_cluster_bubble","sos-c03":"mean_field_cluster_bubble","sos-c04":"mean_field_cluster_bubble","sos-c05":"mean_field_cluster_core","sos-c06":"mean_field_cluster_bubble","sos-c07":"mean_field_cluster_bubble","sos-c08":"mean_field_cluster_core","sos-c09":"mean_field_cluster_bubble","sos-c10":"mean_field_cluster_core","sos-n01":"none_diffuse_ism","sos-n02":"none_diffuse_ism","sos-n03":"none_diffuse_ism","sos-n04":"none_diffuse_ism","sos-n05":"none_diffuse_ism","sos-n06":"none_diffuse_ism","sos-n07":"none_diffuse_ism","sos-n08":"none_diffuse_ism","sos-n09":"none_diffuse_ism","sos-n10":"none_diffuse_ism","sos-n11":"none_diffuse_ism","sos-n12":"none_diffuse_ism","sos-sf01":"mean_field_starburst_core","sos-sf02":"mean_field_starburst_core","sos-sf03":"mean_field_ob_association_core","sos-sf04":"mean_field_ob_association_core","sos-sf05":"mean_field_ob_association_core","sos-sf06":"mean_field_ob_association_core","sos-sf07":"mean_field_starburst_core","sos-sf08":"mean_field_ob_association_core","sos-snr01":"mean_field_cluster_gradient","sos-snr02":"none_cooled_or_cold_bh","sos-snr03":"none_cooled_or_cold_bh","sos-dr01":"none_diffuse_ism","sos-dr02":"none_diffuse_ism","sos-dr03":"none_diffuse_ism","sos-dr04":"none_diffuse_ism","sos-dr05":"none_diffuse_ism","sos-dr06":"none_diffuse_ism","sos-ex01":"two_zone_heliopause","sos-ex02":"two_zone_heliopause_accretion_collar","sos-ex03":"two_zone_heliopause","sos-ex04":"two_zone_heliopause","sos-ex05":"two_zone_heliopause_bow_shock","sos-ex06":"none_cooled_or_cold_bh","sos-well-of-souls":"mean_field_nuclear_star_cluster","sos-s01":"single_star_heliopause","sos-s02":"single_star_heliopause","sos-s03":"single_star_heliopause","sos-s04":"single_star_heliopause","sos-s05":"single_star_heliopause","sos-s06":"single_star_heliopause","sos-s07":"single_star_heliopause","sos-s08":"single_star_heliopause","sos-s09":"single_star_heliopause","sos-s10":"single_star_heliopause","sos-s11":"single_star_heliopause","sos-s12":"single_star_heliopause","sos-sat02-a":"mean_field_starburst_core"};   // id: canon void_model (Sea of Souls v1.0.2)
+      const SOS_V102_NEW_IDS = ["sos-s01","sos-s02","sos-s03","sos-s04","sos-s05","sos-s06","sos-s07","sos-s08","sos-s09","sos-s10","sos-s11","sos-s12","sos-ex06","sos-sat01-a","sos-sat01-b","sos-sat01-c","sos-sat02-a","sos-sat02-b","sos-sat02-c","sos-sat03-a","sos-sat03-b","sos-sat03-c"];     // the 22 objects new in this release
+      function applySosV102Update(out, raw, report, opts) {
+        if (!out || !Array.isArray(out.entities) || out.sosV102Update === SOS_V102_MARK) return out;
+        const mark = o => Object.assign({ sosV102Update: SOS_V102_MARK }, o, { sosV102Update: SOS_V102_MARK });   // marker first (key order matches a re-normalized copy)
+        const have = new Map(out.entities.map(e => [e.id, e]));
+        if (!have.has('sos-well-of-souls')) return mark(out);   // not a Sea of Souls atlas: nothing to add
+        const add = DEFAULT_STATE.entities.filter(d => SOS_V102_NEW_IDS.indexOf(d.id) >= 0 && !have.has(d.id) && (!d.parentId || have.has(d.parentId)));
+        const tag = out.entities.filter(e => SOS_V102_MODELS[e.id] && !e.voidModel);
+        if ((add.length || tag.length) && storageOK) {
+          const key = STORAGE_KEY + ((opts && opts.load) ? '_backup_pre_sosv102' : '_backup_pre_sosv102_import');
+          try {
+            if ((opts && opts.load) ? !localStorage.getItem(key) : true) localStorage.setItem(key, JSON.stringify(raw));
+            if (report) report.sosV102BackupKey = key;
+          } catch (e) { if (report) report.sosV102BackupFailed = true; }
+        }
+        tag.forEach(e => { e.voidModel = SOS_V102_MODELS[e.id]; });
+        if (add.length) {
+          const parents = [...new Set(add.map(d => d.parentId).filter(Boolean))].map(id => JSON.parse(JSON.stringify(have.get(id))));
+          const mini = normalizeStateCore({ version: SCHEMA_VERSION, entities: parents.concat(add.map(d => JSON.parse(JSON.stringify(d)))) }, {}, {});
+          const ids = new Set(add.map(d => d.id));
+          out.entities = out.entities.concat(mini.entities.filter(e => ids.has(e.id)));
+        }
+        if (report) { report.sosV102Added = add.length; report.sosV102Tagged = tag.length; }
+        return mark(out);
+      }
       function normalizeState(raw, report, opts) {
         report = report || {};
         const out = normalizeStateCore(raw, report, opts);
-        return (opts && opts.legacyProbe) ? out : applySosVoidUpdate(out, raw, report, opts);
+        return (opts && opts.legacyProbe) ? out : applySosV102Update(applySosVoidUpdate(out, raw, report, opts), raw, report, opts);
       }
       function normalizeStateCore(raw, report, opts) {
         report = report || {};
@@ -3241,7 +3766,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             // v0.6.6 (schema 5): sub-form of the new kinds, optional size (kly) and heading (deg)
             form: str(e.form, 24),
             spanKly: (e.spanKly != null && e.spanKly !== '' && isFinite(Number(e.spanKly))) ? num(e.spanKly, 0, 0, 500) : null,
-            headingDeg: (e.headingDeg != null && e.headingDeg !== '' && isFinite(Number(e.headingDeg))) ? num(e.headingDeg, 0, 0, 359.9) : null
+            headingDeg: (e.headingDeg != null && e.headingDeg !== '' && isFinite(Number(e.headingDeg))) ? num(e.headingDeg, 0, 0, 359.9) : null,
+            voidModel: (typeof e.voidModel === 'string' && VOID_MODEL_IDS.indexOf(e.voidModel) >= 0) ? e.voidModel : ''   // v0.8.3a (schema 6, additive): canon void kind; '' = from the object type
           };
           // schema 4 -> 5: retag the old borrowed kinds ONCE (gate = the save's own version, so a GM's later re-typing is never overridden)
           if (report.fromVersion < 5 && !(opts && opts.legacyProbe)) {
@@ -3449,15 +3975,15 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       const LEGACY_ALL_ON_OVERLAYS = {
         contours: true, stars: true, rogue: true, megastructure: true, nebula: true,
         stalks: true, heatmap: true, streamlines: true, grid: true, routes: true,
-        labels: true, factions: true, arrows: true, voids: true, volumetrics: true,
+        labels: true, factions: true, arrows: true, voids: true, storms: true, volumetrics: true,
         clusters: true, rifts: true, hazards: true, satellites: true, ismHaze: true   // v0.7: include ismHaze
       };
       const ISM_PRESET_OPACITY = { currents: 0.65, astrolabe: 1.00, politics: 0.70, handout: 0.90 };
       const LAYER_PRESETS = {
-        currents: { label: 'Currents', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: true, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: false, factions: false, labels: true, orbits: true } },
-        astrolabe: { label: 'Astrolabe', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: false, arrows: false, voids: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: true, ismHaze: true, grid: true, routes: true, factions: false, labels: true, orbits: true } },
-        politics: { label: 'Politics', overlays: { clusters: true, rifts: false, hazards: true, satellites: true, heatmap: false, arrows: false, voids: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: false, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: true, labels: true, orbits: true } },
-        handout: { label: 'Handout', overlays: { clusters: true, rifts: true, hazards: true, satellites: false, heatmap: true, arrows: true, voids: true, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: false, labels: true, orbits: true } }
+        currents: { label: 'Currents', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: true, arrows: false, voids: true, storms: true, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: false, factions: false, labels: true, orbits: true } },
+        astrolabe: { label: 'Astrolabe', overlays: { clusters: true, rifts: true, hazards: true, satellites: true, heatmap: false, arrows: false, voids: true, storms: false, streamlines: true, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: true, ismHaze: true, grid: true, routes: true, factions: false, labels: true, orbits: true } },
+        politics: { label: 'Politics', overlays: { clusters: true, rifts: false, hazards: true, satellites: true, heatmap: false, arrows: false, voids: false, storms: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: false, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: true, labels: true, orbits: true } },
+        handout: { label: 'Handout', overlays: { clusters: true, rifts: true, hazards: true, satellites: false, heatmap: true, arrows: true, voids: true, storms: false, streamlines: false, stars: true, rogue: true, megastructure: true, nebula: true, stalks: true, contours: true, volumetrics: false, ismHaze: true, grid: false, routes: true, factions: false, labels: true, orbits: true } }
       };
 
       // --- Storage availability ---
@@ -3658,7 +4184,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       // Quality is a per-device preference (stored beside the atlas, never exported),
       // because the same atlas may be opened on a desktop and on a 2017 iPad.
       // =========================================================================
-      const APP_VERSION = '0.8.2';
+      const APP_VERSION = '0.8.3a';
       const PREFS_KEY = STORAGE_KEY + '_device_prefs';
       const URLQ = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 
@@ -3822,6 +4348,22 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
       container.appendChild(renderer.domElement);
       AtlasObjectLooks.configure({ quality: qualityLevel, pixelRatio: () => renderer.getPixelRatio() });  // v0.6.6
 
+      // v0.8.3a: WebGL capability probe at startup, kept in DEVICE.caps; new features gate on it (instancing, texture size).
+      (function probeCaps() {
+        const gl = renderer.getContext(), cap = renderer.capabilities;
+        const ext = n => { try { return !!gl.getExtension(n); } catch (e) { return false; } };
+        const P = n => { try { return gl.getParameter(n) || 0; } catch (e) { return 0; } };
+        const hp = gl.getShaderPrecisionFormat ? gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT) : null;
+        DEVICE.caps = {
+          webgl2: !!cap.isWebGL2, maxTextureSize: P(gl.MAX_TEXTURE_SIZE), maxVertexUniforms: P(gl.MAX_VERTEX_UNIFORM_VECTORS),
+          maxFragmentUniforms: P(gl.MAX_FRAGMENT_UNIFORM_VECTORS), maxVaryings: P(gl.MAX_VARYING_VECTORS), maxVertexAttribs: P(gl.MAX_VERTEX_ATTRIBS),
+          precision: cap.precision, fragHighp: !!(hp && hp.precision > 0),
+          instancing: !!cap.isWebGL2 || ext('ANGLE_instanced_arrays'), uint32Index: !!cap.isWebGL2 || ext('OES_element_index_uint'),
+          derivatives: !!cap.isWebGL2 || ext('OES_standard_derivatives'), floatTex: !!cap.isWebGL2 || ext('OES_texture_float')
+        };
+        DEVICE.caps.instancedOK = DEVICE.caps.instancing && DEVICE.caps.maxVertexAttribs >= 10 && URLQ.get('noinstancing') !== '1';
+      })();
+
       // Camera spherical orbit state (default angle inspired by reference image!)
       const camTarget = new THREE.Vector3(0, 0, 0);
       const camGoalTarget = new THREE.Vector3(0, 0, 0);
@@ -3971,6 +4513,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         voids: new THREE.Group(),        // v0.4 stellar voids (dead zones around hot stars)
         arrows: new THREE.Group(),       // v0.4 wind-chart current arrows
         streamlines: new THREE.Group(),  // v0.4 animated streaklines
+        storms: new THREE.Group(),       // v0.8.3a Sea of Souls storm tracks (Currents)
         factions: new THREE.Group(),
         stars: new THREE.Group(),
         rogue: new THREE.Group(),
@@ -4532,28 +5075,70 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         return 'G';
       }
       const VOID_KINDS = ['star', 'cluster', 'smbh', 'remnant'];   // v0.6.6: these carve stellar voids (smbh / remnant via their explicit voidLy)
-      function autoVoidRadius(ent) {
-        if (ent.type === 'cluster') return AtlasObjectLooks.voidLy(ent);
-        if (ent.type !== 'star') return 0;
+      const VOID_EXPLICIT_KINDS = ['nebula', 'hazard'];   // v0.8.3a: starburst / OB-association cores and compact exotic objects carve a void only with a size on record
+      // v0.8.3a void kinds (Sea of Souls void_model). tint = glow colour, depth = how dark the gradient gets at its centre, glow = rim glow
+      // strength (additive), icon = minimum on-screen radius (px) while the true void is too small to see at the current zoom.
+      const VOID_MODELS = {
+        single_star_heliopause: { label: 'Single-star heliopause', tint: [1.0, 0.82, 0.55], depth: 0.42, glow: 0.10, icon: 16 },
+        mean_field_cluster_core: { label: 'Globular-cluster core', tint: [1.0, 0.88, 0.55], depth: 0.5, glow: 0.12, icon: 20 },
+        mean_field_cluster_bubble: { label: 'Open-cluster bubble', tint: [0.58, 0.74, 1.0], depth: 0.55, glow: 0.2, icon: 24 },
+        mean_field_cluster_gradient: { label: 'Cluster-fed remnant void', tint: [0.37, 0.92, 0.83], depth: 0.5, glow: 0.28, icon: 22 },
+        mean_field_ob_association_core: { label: 'OB-association core', tint: [0.55, 0.78, 1.0], depth: 0.6, glow: 0.38, icon: 28 },
+        mean_field_starburst_core: { label: 'Starburst core', tint: [1.0, 0.55, 0.32], depth: 0.7, glow: 0.55, icon: 36 },
+        mean_field_nuclear_star_cluster: { label: 'Nuclear star-cluster core', tint: [0.88, 0.95, 1.0], depth: 0.65, glow: 0.25, icon: 34 },
+        two_zone_heliopause: { label: 'Compact-object heliopause', tint: [0.85, 0.5, 1.0], depth: 0.45, glow: 0.3, icon: 16 },
+        two_zone_heliopause_accretion_collar: { label: 'Heliopause with accretion collar', tint: [0.93, 0.47, 0.98], depth: 0.5, glow: 0.45, icon: 20 },
+        two_zone_heliopause_bow_shock: { label: 'Heliopause with bow shock', tint: [0.4, 0.8, 1.0], depth: 0.45, glow: 0.4, icon: 18 },
+        none_diffuse_ism: { label: 'None (diffuse gas)', none: true },
+        none_cooled_or_cold_bh: { label: 'None (cooled or cold)', none: true }
+      };
+      function voidKindOf(ent) {
+        const m = ent && VOID_MODELS[ent.voidModel];
+        if (m && !m.none) return ent.voidModel;
+        switch (ent && ent.type) {
+          case 'cluster': return AtlasObjectLooks.formOf(ent) === 'globular' ? 'mean_field_cluster_core' : 'mean_field_cluster_bubble';
+          case 'smbh': return 'mean_field_nuclear_star_cluster';
+          case 'remnant': return 'mean_field_cluster_gradient';
+          case 'nebula': return 'mean_field_ob_association_core';
+          case 'hazard': return 'two_zone_heliopause';
+          default: return 'single_star_heliopause';
+        }
+      }
+      function voidKindStyle(kind) { return VOID_MODELS[kind] || VOID_MODELS.single_star_heliopause; }
+      function voidCapable(ent) { return !!ent && (VOID_KINDS.includes(ent.type) || VOID_EXPLICIT_KINDS.includes(ent.type)); }
+      // v0.8.3a: automatic single-star voids use the canon heliopause rule R = 100 AU x sqrt(L / L_sun) (1 ly = 63,241 AU).
+      // Luminosity comes from the spectral class (typical main-sequence values) with giant / supergiant and multiple-star factors.
+      const STAR_LUM = { O: 2e5, B: 5e3, A: 25, F: 3, G: 1, K: 0.4, M: 0.05 };
+      const AU_PER_LY = 63241.077;
+      function starLuminosity(ent) {
         const st = ent.subtype || '';
-        let r = VOID_BASE_LY[starClassOf(ent)] || 1000;
-        if (/super ?giant|hyper ?giant/i.test(st)) r *= 1.5; else if (/giant/i.test(st)) r *= 1.25;
-        if (/binary|pair|trinary|triple/i.test(st)) r *= 1.3;
-        r *= Math.max(0.6, Math.min(1.8, (ent.scale || 1.2) / 1.2));
-        return Math.round(r / 10) * 10;
+        let L = STAR_LUM[starClassOf(ent)] || 1;
+        if (/super ?giant|hyper ?giant|\bLBV\b|luminous blue/i.test(st)) L *= 50; else if (/giant/i.test(st)) L *= 10;
+        if (/trinary|triple/i.test(st)) L *= 3; else if (/binary|pair/i.test(st)) L *= 2;
+        return Math.min(1e7, L);
+      }
+      function heliopauseLy(L) { return 100 * Math.sqrt(Math.max(0, L)) / AU_PER_LY; }
+      function autoVoidRadius(ent) {
+        if (ent.type === 'cluster') {   // v0.8.3a: canon typical bubbles (open ~3.5 ly; globular cores keep a compact ~1.6 ly core)
+          if (ent.voidLy != null && isFinite(ent.voidLy)) return ent.voidLy;
+          return AtlasObjectLooks.formOf(ent) === 'globular' ? 1.6 : 3.5;
+        }
+        if (ent.type !== 'star') return 0;
+        return Math.max(0.001, Math.round(heliopauseLy(starLuminosity(ent)) * 1000) / 1000);
       }
       function voidRadiusOf(ent) {
-        if (!ent || !VOID_KINDS.includes(ent.type)) return 0;
-        return (ent.voidLy != null && isFinite(ent.voidLy)) ? ent.voidLy : autoVoidRadius(ent);
+        if (!voidCapable(ent)) return 0;
+        if (ent.voidLy != null && isFinite(ent.voidLy)) return ent.voidLy;
+        return VOID_KINDS.includes(ent.type) ? autoVoidRadius(ent) : 0;
       }
       let activeVoids = [];
       function computeVoids() {
         // only stars that exist in the current view (era / player / faction filters) carve voids,
         // so a secret star never gives itself away through a hole in the player's chart
-        activeVoids = state.entities.filter(e => !e.parentId && VOID_KINDS.includes(e.type) && isEntityShown(e))
-          .map(e => ({ id: e.id, name: e.name, x: e.x, y: e.y, z: e.z, r: voidRadiusOf(e) }))
+        activeVoids = state.entities.filter(e => !e.parentId && voidCapable(e) && isEntityShown(e))
+          .map(e => ({ id: e.id, name: e.name, x: e.x, y: e.y, z: e.z, r: voidRadiusOf(e), kind: voidKindOf(e) }))
           .filter(v => v.r > 0);
-        return activeVoids.map(v => v.id + ':' + v.x + ':' + v.y + ':' + v.z + ':' + v.r).join('|');
+        return activeVoids.map(v => v.id + ':' + v.x + ':' + v.y + ':' + v.z + ':' + v.r + ':' + v.kind).join('|');
       }
 
       function heatLabel(h) {
@@ -4994,31 +5579,124 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         }
       }
 
-      // ----- Stellar void markers: footprint on the chart + translucent sphere around the star -----
+      // ----- v0.8.3a gradient voids --------------------------------------------------------------------------------------------
+      // Every void is a soft 12-sided camera-facing disc, all in ONE mesh drawn with multiply blending (dst x (1 - a)), plus ONE additive
+      // glow mesh for the kinds that have a rim glow. A void is a fading gradient, not a wall: analytic radial falloff, broken up by one
+      // shared 128x128 tileable noise DataTexture (power of two, mipmapped, four independent fields in RGBA). No discard.
+      // At galaxy zoom a real void (a fraction of a ly up to ~45 ly) is far below one pixel, so each disc keeps a small minimum
+      // on-screen radius that marks the void and its kind (Sea of Souls icon rule); zoom in far enough and the true radius takes over.
+      // Voids draw at renderOrder 10, glows at 11, before the object glyphs (20+), so a star stays bright inside its own void.
+      // Overlapping voids multiply / add, which is order-independent, so nested voids never pop when they re-sort.
+      let voidNoiseTex = null, voidMat = null, voidGlowMat = null;
+      function getVoidNoiseTexture() {
+        if (voidNoiseTex) return voidNoiseTex;
+        const N = 128, data = new Uint8Array(N * N * 4), rnd = AtlasObjectLooks.rng(AtlasObjectLooks.hash('atlas-void-noise-v1'));
+        const periods = [[8, 16], [4, 32], [16, 8], [32, 4]];   // two octaves per channel; every lattice period divides 128, so it tiles
+        for (let c = 0; c < 4; c++) {
+          const acc = new Float32Array(N * N);
+          periods[c].forEach((P, oi) => {
+            const lat = new Float32Array(P * P); for (let i = 0; i < lat.length; i++) lat[i] = rnd();
+            const amp = oi ? 0.35 : 0.65, cell = N / P;
+            const L = (i, j) => lat[(j % P) * P + (i % P)];
+            for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+              const gx = x / cell, gy = y / cell, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+              const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+              acc[y * N + x] += amp * (L(x0, y0) * (1 - sx) * (1 - sy) + L(x0 + 1, y0) * sx * (1 - sy) + L(x0, y0 + 1) * (1 - sx) * sy + L(x0 + 1, y0 + 1) * sx * sy);
+            }
+          });
+          for (let i = 0; i < N * N; i++) data[i * 4 + c] = Math.max(0, Math.min(255, Math.round(acc[i] * 255)));
+        }
+        const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true;
+        t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+        t.needsUpdate = true; t.userData = { shared: true, voidNoise: true };
+        voidNoiseTex = t;
+        return t;
+      }
+      const VOID_VS = [
+        'uniform float uPxK; uniform float uTime;',
+        'attribute vec2 aCorner; attribute vec4 aParam; attribute vec3 aTint; attribute float aSeed;',   // aParam = (true radius wu, min px, depth, glow)
+        'varying vec2 vP; varying vec2 vN; varying vec3 vTint; varying vec2 vDG;',
+        'void main() {',
+        '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+        '  float R = max(aParam.x, aParam.y * uPxK * length(mv.xyz));',
+        '  mv.xy += aCorner * R;',
+        '  vP = aCorner; vN = aCorner * 0.45 + vec2(aSeed, aSeed * 1.7) + vec2(uTime * 0.004, -uTime * 0.003);',
+        '  vTint = aTint; vDG = aParam.zw;',
+        '  gl_Position = projectionMatrix * mv;',
+        '}'
+      ].join('\n');
+      const VOID_FS = [
+        'uniform sampler2D uNoise;',
+        'varying vec2 vP; varying vec2 vN; varying vec3 vTint; varying vec2 vDG;',
+        'void main() {',
+        '  float r = length(vP);',
+        '  vec4 n = texture2D(uNoise, vN);',
+        '  float f = 1.0 - smoothstep(0.18, 0.94, r);',   // analytic falloff (flat under the glyph); zero before the 12-gon edge (0.966) so no corners show
+        '  f = f * (0.8 + 0.4 * n.r);',
+        '  float d = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;',   // dither against banding
+        '  float a = clamp(vDG.x * f + d / 255.0, 0.0, 1.0);',
+        '  gl_FragColor = vec4(0.0, 0.0, 0.0, a);',
+        '}'
+      ].join('\n');
+      const VOID_GLOW_FS = [
+        'uniform sampler2D uNoise;',
+        'varying vec2 vP; varying vec2 vN; varying vec3 vTint; varying vec2 vDG;',
+        'void main() {',
+        '  float r = length(vP);',
+        '  vec4 n = texture2D(uNoise, vN * 1.7);',
+        '  float x = (r - 0.7) / 0.17;',
+        '  float ring = exp(-x * x) * (1.0 - smoothstep(0.86, 0.94, r));',   // aether piling up at the edge of the thin zone
+        '  float g = vDG.y * ring * (0.55 + 0.9 * n.g);',
+        '  gl_FragColor = vec4(vTint * g, 1.0);',
+        '}'
+      ].join('\n');
+      function voidMaterials() {
+        if (!voidMat) {
+          const uni = () => ({ uNoise: { value: getVoidNoiseTexture() }, uPxK: batchShared.uPxK, uTime: batchShared.uTime });
+          voidMat = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VOID_VS, fragmentShader: VOID_FS, transparent: true, depthWrite: false,
+            blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+          voidGlowMat = new THREE.ShaderMaterial({ uniforms: uni(), vertexShader: VOID_VS, fragmentShader: VOID_GLOW_FS, transparent: true, depthWrite: false,
+            blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+        }
+        return [voidMat, voidGlowMat];
+      }
+      function voidIconScale() { return (DEVICE.isTouch ? 1.15 : 1) * (qualityLevel() === 'high' ? 1.1 : 1); }
+      function buildVoidMesh(list, glow) {
+        const n = list.length * 36, pos = new Float32Array(n * 3), cor = new Float32Array(n * 2), par = new Float32Array(n * 4), tint = new Float32Array(n * 3), seed = new Float32Array(n);
+        const ic = voidIconScale(); let k = 0;
+        list.forEach(v => {
+          const st = voidKindStyle(v.kind), cx = v.x / UNIT_LY, cy = (v.z / UNIT_LY) * ELEV_VISUAL_SCALE, cz = -v.y / UNIT_LY;   // +y north
+          const sd = (hashString(String(v.id)) % 1000) / 1000;
+          for (let i = 0; i < 12; i++) {
+            const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2;
+            [[0, 0], [Math.cos(a0), Math.sin(a0)], [Math.cos(a1), Math.sin(a1)]].forEach(c => {
+              pos[k * 3] = cx; pos[k * 3 + 1] = cy; pos[k * 3 + 2] = cz; cor[k * 2] = c[0]; cor[k * 2 + 1] = c[1];
+              par[k * 4] = v.r / UNIT_LY; par[k * 4 + 1] = st.icon * ic; par[k * 4 + 2] = st.depth; par[k * 4 + 3] = st.glow;
+              tint[k * 3] = st.tint[0]; tint[k * 3 + 1] = st.tint[1]; tint[k * 3 + 2] = st.tint[2]; seed[k] = sd; k++;
+            });
+          }
+        });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aCorner', new THREE.BufferAttribute(cor, 2));
+        g.setAttribute('aParam', new THREE.BufferAttribute(par, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+        g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+        const mats = voidMaterials(), m = new THREE.Mesh(g, glow ? mats[1] : mats[0]);
+        m.frustumCulled = false; m.renderOrder = glow ? 11 : 10;
+        m.userData = { voidMesh: glow ? 'glow' : 'void', count: list.length, dispose: () => g.dispose() };   // shared materials + noise survive clearGroup
+        return m;
+      }
       function rebuildVoids3D() {
         clearGroup(layers.voids);
-        activeVoids.forEach(v => {
-          const R = v.r / UNIT_LY;
-          const cx = v.x / UNIT_LY, cz = -v.y / UNIT_LY, cy = (v.z / UNIT_LY) * ELEV_VISUAL_SCALE;   // v0.6.6: +y north
-          const foot = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ color: 0x010207, transparent: true, opacity: 0.6, depthWrite: false }));
-          foot.rotation.x = -Math.PI / 2;
-          foot.position.set(cx, 0.06, cz);
-          foot.renderOrder = 3;
-          layers.voids.add(foot);
-          const ringPts = [];
-          for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; ringPts.push(new THREE.Vector3(cx + Math.cos(a) * R, 0.1, cz + Math.sin(a) * R)); }
-          const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts),
-            new THREE.LineDashedMaterial({ color: 0xfb923c, dashSize: Math.max(0.25, R * 0.18), gapSize: Math.max(0.15, R * 0.1), transparent: true, opacity: 0.85 }));
-          ring.computeLineDistances();
-          ring.renderOrder = 6;
-          layers.voids.add(ring);
-          const sph = new THREE.Mesh(new THREE.SphereGeometry(R, 22, 14), new THREE.MeshBasicMaterial({ color: 0x0b1226, transparent: true, opacity: 0.22, depthWrite: false }));
-          sph.position.set(cx, cy, cz);
-          layers.voids.add(sph);
-          const eq = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts.map(p => new THREE.Vector3(p.x, cy, p.z))),
-            new THREE.LineBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.35 }));
-          layers.voids.add(eq);
-        });
+        if (!activeVoids.length) return;
+        layers.voids.add(buildVoidMesh(activeVoids, false));
+        const glows = activeVoids.filter(v => voidKindStyle(v.kind).glow > 0);
+        if (glows.length) layers.voids.add(buildVoidMesh(glows, true));
+      }
+      function voidInfo() {   // test / diagnostics hook
+        return { voids: activeVoids.map(v => ({ id: v.id, r: v.r, kind: v.kind })), meshes: layers.voids.children.map(m => ({ kind: m.userData.voidMesh, count: m.userData.count, verts: m.geometry.attributes.position.count, renderOrder: m.renderOrder, blendSrc: m.material.blendSrc, blendDst: m.material.blendDst, blending: m.material.blending })),
+          noise: voidNoiseTex ? { w: voidNoiseTex.image.width, h: voidNoiseTex.image.height, wrap: voidNoiseTex.wrapS === THREE.RepeatWrapping, mips: voidNoiseTex.generateMipmaps } : null,
+          fs: VOID_FS, glowFs: VOID_GLOW_FS, vs: VOID_VS };
       }
 
       // ----- Aether node glyphs (ring + what the node does to the flow) -----
@@ -5131,12 +5809,12 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             vertexShader: RING_VERT, fragmentShader: RING_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
             uniforms: { uRes: { value: new THREE.Vector2(1024, 768) }, uHalfW: { value: 1 }, uMinR: { value: RING_MIN_PX }, uDotR: { value: RING_DOT_PX }, uSel: { value: -1 }, uA: { value: RING_ALPHA }, uASel: { value: RING_ALPHA_SEL }, uASmall: { value: RING_ALPHA_SMALL }, uSelPad: { value: 0 }, uHalo: { value: 0 } }
           });
-          const mesh = new THREE.Mesh(g, nodeRingMat); mesh.frustumCulled = false; mesh.name = 'node-rings';
+          const mesh = new THREE.Mesh(g, nodeRingMat); mesh.frustumCulled = false; mesh.name = 'node-rings'; mesh.renderOrder = 22;   // v0.8.3a: after the multiply voids
           nodeMarkerGroup.add(mesh);
           const lg = new THREE.BufferGeometry();
           lg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
           lg.setAttribute('color', new THREE.Float32BufferAttribute(gcol, 3));
-          const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75 })); lines.frustumCulled = false; lines.name = 'node-glyphs';
+          const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75 })); lines.frustumCulled = false; lines.name = 'node-glyphs'; lines.renderOrder = 22;
           nodeMarkerGroup.add(lines);
           ringUniformsTick(); syncNodeSelection();
         } else nodeRingMat = null;
@@ -5855,6 +6533,325 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         }
       }
 
+
+      // =========================================================================
+      // v0.8.3a merged-mesh pipeline (WebGL1 / r128). After the galaxy objects are built, their static parts in each object layer
+      // are merged into ONE draw call per (layer, look): meshes by material settings (colour moves into vertex colours), sprites into one
+      // camera-facing billboard mesh (minimum on-screen size and slow spin done in the vertex shader), lines into LineSegments, points
+      // into one Points. Animated parts stay separate. Every merged chunk stays under 65,535 vertices (16-bit index safe).
+      // Picking is unchanged: the invisible per-object hit spheres (pickableMeshes) are never merged.
+      // =========================================================================
+      const BATCH_MAX_VERTS = 60000;
+      const BATCH_LAYERS = ['stars', 'rogue', 'megastructure', 'nebula', 'clusters', 'rifts', 'hazards', 'satellites'];
+      const BATCH_RO = 20;   // object glyphs draw after the gradient voids (renderOrder 10) and their glows (11)
+      const batchShared = { uPxK: { value: 0.002 }, uTime: { value: 0 } };
+      const batchStats = { layers: {}, merged: 0, batches: 0, single: 0, kept: 0, chunks: 0, maxChunkVerts: 0 };
+      // The inline merge helper (BufferGeometryUtils is not loaded): non-indexed parts that share the same attribute names.
+      function mergeGeometryParts(parts) {
+        const out = new THREE.BufferGeometry();
+        Object.keys(parts[0].attributes).forEach(name => {
+          const size = parts[0].attributes[name].itemSize;
+          let len = 0; parts.forEach(p => { len += p.attributes[name].array.length; });
+          const arr = new Float32Array(len); let off = 0;
+          parts.forEach(p => { arr.set(p.attributes[name].array, off); off += p.attributes[name].array.length; });
+          out.setAttribute(name, new THREE.BufferAttribute(arr, size));
+        });
+        return out;
+      }
+      function chunkParts(parts) {   // split into chunks of < BATCH_MAX_VERTS vertices
+        const chunks = []; let cur = [], n = 0;
+        parts.forEach(p => { const c = p.attributes.position.count; if (cur.length && n + c > BATCH_MAX_VERTS) { chunks.push(cur); cur = []; n = 0; } cur.push(p); n += c; });
+        if (cur.length) chunks.push(cur);
+        return chunks;
+      }
+      const BATCH_SPRITE_VS = [
+        'uniform float uPxK; uniform float uTime;',
+        'attribute vec2 aCorner; attribute vec2 aSize; attribute float aMinPx; attribute vec2 aRot; attribute vec4 aCol;',
+        'varying vec2 vUv; varying vec4 vCol;',
+        '#include <fog_pars_vertex>',
+        'void main() {',
+        '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+        '  vec2 s = aSize;',
+        '  if (aMinPx > 0.0) s = max(s, vec2(aMinPx * uPxK * length(mvPosition.xyz)));',
+        '  float r = aRot.x + aRot.y * uTime; float c = cos(r); float sn = sin(r);',
+        '  vec2 p = aCorner * s;',
+        '  mvPosition.xy += vec2(c * p.x - sn * p.y, sn * p.x + c * p.y);',
+        '  vUv = uv; vCol = aCol;',
+        '  gl_Position = projectionMatrix * mvPosition;',
+        '  #include <fog_vertex>',
+        '}'
+      ].join('\n');
+      const BATCH_SPRITE_FS = [
+        'uniform sampler2D map;',
+        'varying vec2 vUv; varying vec4 vCol;',
+        '#include <fog_pars_fragment>',
+        'void main() {',
+        '  gl_FragColor = vCol * texture2D(map, vUv);',
+        '  #include <fog_fragment>',
+        '}'
+      ].join('\n');
+      function batchSpriteMaterial(src) {
+        const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null } }]);
+        u.map.value = src.map; u.uPxK = batchShared.uPxK; u.uTime = batchShared.uTime;
+        return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BATCH_SPRITE_VS, fragmentShader: BATCH_SPRITE_FS, transparent: true,
+          depthWrite: src.depthWrite, depthTest: src.depthTest, blending: src.blending, fog: src.fog !== false });
+      }
+      function batchKey(o) {
+        const m = o.material, mp = m.map ? m.map.uuid : '-', ro = o.renderOrder || 0;
+        if (o.isSprite) return 'S|' + mp + '|' + m.blending + '|' + m.depthWrite + '|' + m.depthTest + '|' + m.fog + '|' + ro;
+        if (o.isPoints) return m.isShaderMaterial ? 'PS|' + m.uuid + '|' + ro : ['P', mp, m.size, m.sizeAttenuation, m.opacity, m.transparent, m.depthWrite, m.blending, m.alphaTest, m.fog, ro].join('|');
+        if (o.isLine) return ['L', m.isLineDashedMaterial ? [m.dashSize, m.gapSize, m.scale].join(',') : '-', m.opacity, m.transparent, m.depthWrite, m.depthTest, m.blending, m.fog, ro].join('|');
+        return ['M', mp, m.opacity, m.transparent, m.depthWrite, m.depthTest, m.blending, m.side, m.wireframe, m.fog, ro].join('|');
+      }
+      function batchEligible(o) {
+        if (!(o.isMesh || o.isSprite || o.isLine || o.isPoints) || o.isInstancedMesh) return false;
+        const m = o.material;
+        if (!m || Array.isArray(m) || m.visible === false || !o.visible) return false;
+        if (o.userData && (o.userData.entityId || o.userData.noBatch)) return false;
+        if (o.userData && o.userData.looksTick && !(o.isSprite && o.userData.spriteSpin)) return false;   // animated: keep separate
+        if (o.isSprite) return m.isSpriteMaterial && !!m.map && m.sizeAttenuation !== false;
+        if (o.isPoints) return m.isPointsMaterial || m.isShaderMaterial;
+        if (o.isLine) return m.isLineBasicMaterial || m.isLineDashedMaterial;
+        return m.isMeshBasicMaterial;
+      }
+      function colorArray(n, c, src, a) {   // per-vertex colour = material colour x existing vertex colour
+        const out = new Float32Array(n * (a == null ? 3 : 4)), st = a == null ? 3 : 4;
+        for (let i = 0; i < n; i++) {
+          const r = src ? src.getX(i) : 1, g = src ? src.getY(i) : 1, b = src ? src.getZ(i) : 1;
+          out[i * st] = c.r * r; out[i * st + 1] = c.g * g; out[i * st + 2] = c.b * b; if (st === 4) out[i * st + 3] = a;
+        }
+        return new THREE.BufferAttribute(out, st);
+      }
+      const _bm = new THREE.Matrix4(), _bv = new THREE.Vector3(), _bs = new THREE.Vector3();
+      function batchPart(o, inv) {
+        const m = o.material;
+        _bm.multiplyMatrices(inv, o.matrixWorld);
+        const p = new THREE.BufferGeometry();
+        if (o.isSprite) {
+          _bv.setFromMatrixPosition(_bm);
+          const sx = _bs.setFromMatrixColumn(_bm, 0).length(), sy = _bs.setFromMatrixColumn(_bm, 1).length();
+          const base = o.userData.minPx && o.userData.baseSize ? o.userData.baseSize : null;
+          const w = base ? base * sx / (o.scale.x || 1) : sx, h = base ? base * sy / (o.scale.y || 1) : sy;
+          const cx = o.center ? o.center.x - 0.5 : 0, cy = o.center ? o.center.y - 0.5 : 0;
+          const C = [[-0.5, -0.5, 0, 0], [0.5, -0.5, 1, 0], [0.5, 0.5, 1, 1], [-0.5, -0.5, 0, 0], [0.5, 0.5, 1, 1], [-0.5, 0.5, 0, 1]];
+          const pos = new Float32Array(18), cor = new Float32Array(12), uv = new Float32Array(12), sz = new Float32Array(12), mp = new Float32Array(6), rot = new Float32Array(12), col = new Float32Array(24);
+          C.forEach((q, i) => {
+            pos[i * 3] = _bv.x; pos[i * 3 + 1] = _bv.y; pos[i * 3 + 2] = _bv.z;
+            cor[i * 2] = q[0] - cx; cor[i * 2 + 1] = q[1] - cy; uv[i * 2] = q[2]; uv[i * 2 + 1] = q[3];
+            sz[i * 2] = w; sz[i * 2 + 1] = h; mp[i] = o.userData.minPx || 0;
+            rot[i * 2] = m.rotation || 0; rot[i * 2 + 1] = o.userData.spriteSpin || 0;
+            col[i * 4] = m.color.r; col[i * 4 + 1] = m.color.g; col[i * 4 + 2] = m.color.b; col[i * 4 + 3] = m.opacity;
+          });
+          p.setAttribute('position', new THREE.BufferAttribute(pos, 3)); p.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+          p.setAttribute('aCorner', new THREE.BufferAttribute(cor, 2)); p.setAttribute('aSize', new THREE.BufferAttribute(sz, 2));
+          p.setAttribute('aMinPx', new THREE.BufferAttribute(mp, 1)); p.setAttribute('aRot', new THREE.BufferAttribute(rot, 2));
+          p.setAttribute('aCol', new THREE.BufferAttribute(col, 4));
+          return p;
+        }
+        if (o.isPoints && m.isShaderMaterial) {   // shared custom point material (nebula gas / dust): keep every attribute
+          const g = o.geometry.clone(); g.applyMatrix4(_bm);
+          Object.keys(g.attributes).forEach(k => p.setAttribute(k, g.attributes[k]));
+          return p;
+        }
+        let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        if (o.isLine && !o.isLineSegments) {   // strip / loop -> segment pairs
+          const src = g.attributes.position, n = src.count, loop = !!o.isLineLoop, segs = loop ? n : n - 1;
+          const ld = g.attributes.lineDistance;
+          const pa = new Float32Array(segs * 6), la = ld ? new Float32Array(segs * 2) : null, ca = g.attributes.color ? new Float32Array(segs * 6) : null;
+          for (let i = 0; i < segs; i++) {
+            const a = i, b = (i + 1) % n;
+            pa.set([src.getX(a), src.getY(a), src.getZ(a), src.getX(b), src.getY(b), src.getZ(b)], i * 6);
+            if (la) { la[i * 2] = ld.getX(a); la[i * 2 + 1] = ld.getX(a) + Math.hypot(src.getX(b) - src.getX(a), src.getY(b) - src.getY(a), src.getZ(b) - src.getZ(a)); }
+            if (ca) { const c = g.attributes.color; ca.set([c.getX(a), c.getY(a), c.getZ(a), c.getX(b), c.getY(b), c.getZ(b)], i * 6); }
+          }
+          const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+          if (la) s.setAttribute('lineDistance', new THREE.BufferAttribute(la, 1));
+          if (ca) s.setAttribute('color', new THREE.BufferAttribute(ca, 3));
+          g.dispose(); g = s;
+        }
+        g.applyMatrix4(_bm);
+        if (o.isMesh && _bm.determinant() < 0 && m.side !== THREE.DoubleSide) {   // mirrored transform: keep the winding front-facing
+          const a = g.attributes.position.array;
+          for (let t = 0; t + 8 < a.length; t += 9) for (let k = 0; k < 3; k++) { const q = a[t + 3 + k]; a[t + 3 + k] = a[t + 6 + k]; a[t + 6 + k] = q; }
+        }
+        const n = g.attributes.position.count;
+        p.setAttribute('position', g.attributes.position);
+        p.setAttribute('color', colorArray(n, m.color, m.vertexColors ? g.attributes.color : null));
+        if (o.isMesh && m.map) p.setAttribute('uv', g.attributes.uv || new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+        if (o.isLine && m.isLineDashedMaterial) p.setAttribute('lineDistance', g.attributes.lineDistance || new THREE.BufferAttribute(new Float32Array(n), 1));
+        return p;
+      }
+      function batchLayer(group, name) {
+        group.updateMatrixWorld(true);
+        const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+        const buckets = new Map(), rest = [];
+        group.traverse(o => {
+          if (o === group || !(o.isMesh || o.isSprite || o.isLine || o.isPoints)) return;
+          let hidden = false; for (let q = o; q && q !== group; q = q.parent) if (!q.visible) { hidden = true; break; }
+          if (!hidden && batchEligible(o)) { const k = batchKey(o); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(o); }
+          else rest.push(o);
+        });
+        const st = { merged: 0, batches: 0, single: 0 }, reused = new Set();
+        buckets.forEach(list => {
+          if (list.length < 2) { rest.push(list[0]); st.single++; return; }
+          const o0 = list[0], m0 = o0.material;
+          const parts = list.map(o => batchPart(o, inv));
+          chunkParts(parts).forEach(chunk => {
+            const geo = mergeGeometryParts(chunk);
+            chunk.forEach(p => p.dispose());
+            let obj, mat;
+            if (o0.isSprite) { mat = batchSpriteMaterial(m0); obj = new THREE.Mesh(geo, mat); obj.frustumCulled = false; }
+            else if (o0.isPoints && m0.isShaderMaterial) { mat = m0; reused.add(m0); obj = new THREE.Points(geo, mat); }
+            else {
+              mat = m0.clone(); mat.vertexColors = true; mat.color = new THREE.Color(0xffffff);
+              obj = o0.isPoints ? new THREE.Points(geo, mat) : o0.isLine ? new THREE.LineSegments(geo, mat) : new THREE.Mesh(geo, mat);
+            }
+            if (o0.isLine && m0.isLineDashedMaterial) obj.userData.dashed = true;
+            obj.renderOrder = BATCH_RO + (o0.renderOrder || 0);
+            if (!obj.material.transparent) obj.material.transparent = true;   // after the voids (renderOrder 10 / 11); opacity 1 looks the same
+            obj.userData.batch = { layer: name, count: chunk.length, verts: geo.attributes.position.count };
+            obj.userData.noBatch = true;
+            group.add(obj);
+            st.batches++; batchStats.chunks++; batchStats.maxChunkVerts = Math.max(batchStats.maxChunkVerts, geo.attributes.position.count);
+          });
+          list.forEach(o => {
+            if (o.parent) o.parent.remove(o);
+            if (o.geometry && !(o.geometry.userData && o.geometry.userData.shared)) o.geometry.dispose();
+            if (o.material && !reused.has(o.material)) o.material.dispose();
+            st.merged++;
+          });
+        });
+        rest.forEach(o => {
+          if (o.userData && (o.userData.batch || o.userData.noBatch)) return;
+          o.renderOrder = BATCH_RO + (o.renderOrder || 0);
+          if (o.material && !Array.isArray(o.material) && !o.material.transparent && o.material.visible !== false) o.material.transparent = true;   // draw in the transparent pass, after the voids
+        });
+        st.kept = rest.filter(o => o.material && o.material.visible !== false && o.visible).length;
+        batchStats.layers[name] = st;
+        batchStats.merged += st.merged; batchStats.batches += st.batches; batchStats.single += st.single; batchStats.kept += st.kept;
+      }
+      function batchEntityLayers() {
+        batchStats.layers = {}; batchStats.merged = batchStats.batches = batchStats.single = batchStats.kept = batchStats.chunks = batchStats.maxChunkVerts = 0;
+        BATCH_LAYERS.forEach(k => { if (layers[k]) batchLayer(layers[k], k); });
+      }
+      function batchTick(now) {
+        batchShared.uPxK.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, window.innerHeight);
+        batchShared.uTime.value = (now || 0) * 0.001;
+      }
+      // Self-counted GPU memory (iOS can drop a tab under memory pressure with no warning; renderer.info counts objects, not bytes).
+      const GPU_BUDGET_MB = 96;
+      function gpuBudget() {
+        const geos = new Set(), texs = new Set();
+        let inst = 0;
+        scene.traverse(o => {
+          if (o.geometry) geos.add(o.geometry);
+          if (o.isInstancedMesh) inst += o.instanceMatrix.array.byteLength + (o.instanceColor ? o.instanceColor.array.byteLength : 0);
+          (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []).forEach(m => {
+            for (const k in m) { const v = m[k]; if (v && v.isTexture) texs.add(v); }
+            if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) texs.add(v); }
+          });
+        });
+        let gb = inst;
+        geos.forEach(g => { for (const k in g.attributes) gb += g.attributes[k].array.byteLength; if (g.index) gb += g.index.array.byteLength; });
+        let tb = 0, npot = 0;
+        texs.forEach(t => {
+          const im = t.image || {}; const w = im.width || 0, h = im.height || 0;
+          const mip = (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter) ? 4 / 3 : 1;
+          const bpp = t.type === THREE.FloatType ? 16 : 4;
+          tb += w * h * bpp * mip;
+          if (w && h && ((w & (w - 1)) || (h & (h - 1)))) npot++;
+        });
+        const mb = v => Math.round(v / 10485.76) / 100;
+        return { geoMB: mb(gb), texMB: mb(tb), totalMB: mb(gb + tb), budgetMB: GPU_BUDGET_MB, over: (gb + tb) / 1048576 > GPU_BUDGET_MB, geometries: geos.size, textures: texs.size, npotTextures: npot };
+      }
+      let starDotGeo = null;
+      function buildStarDots(list) {   // v0.8.3a: one InstancedMesh (r128 sets frustumCulled = false on it); picking still uses the hit spheres
+        if (!starDotGeo) { starDotGeo = new THREE.SphereGeometry(1, 12, 12); starDotGeo.userData.shared = true; }
+        const im = new THREE.InstancedMesh(starDotGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }), list.length);
+        const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3();
+        list.forEach((d, i) => { mtx.compose(d[0], q, sv.setScalar(d[1])); im.setMatrixAt(i, mtx); });
+        im.instanceMatrix.needsUpdate = true;
+        im.renderOrder = BATCH_RO; im.userData = { noBatch: true, starDots: list.length };
+        return im;
+      }
+      // ----- v0.8.3a storm tracks (Sea of Souls v1.0.2 projected storm tracks SoS-WT01..WT04) ----------------------------------------
+      // Static paths, as the canon data defines them (live storm simulation is planned after 1.0). All four tracks are ONE additive ribbon
+      // mesh lying in the galactic plane; the moving pattern comes from the shared 128x128 noise texture and runs from the source end to
+      // the far end at a speed scaled from arc length / transit time. Toroidal modon tracks show paired vortex knots; the Kerr corkscrew
+      // track shows helical bands. Chart only: they do not change aether speed or travel times yet.
+      const SOS_STORM_TRACKS = [{"id":"SoS-WT01","name":"ENE Bar-End Modon Alley","kind":"toroidal_modon_track","anchor":"SoS-SF01 / SoS-AE01","years":18.0,"arcKly":59.0,"effect":"Arm Beta concave shock wall (Gravitational Baffle-Scrambler: +53% incandescent baryonic Aetheric Surf flash & leeward chop)","pts":[[22.0,6.0,0.1],[22.7,14.2,0.07],[16.4,20.9,0.05],[8.9,26.0,0.03],[-0.3,28.9,0.02],[-10.8,29.0,0.01],[-21.9,25.4,0.01]]},{"id":"SoS-WT02","name":"WSW Bar-End Modon Alley","kind":"toroidal_modon_track","anchor":"SoS-SF02 / SoS-AE02","years":18.0,"arcKly":50.7,"effect":"Arm Alpha inner shock & SoS-SF04/AE03 shear junction","pts":[[-22.0,-6.0,-0.1],[-22.9,-12.3,-0.07],[-19.3,-19.1,-0.05],[-14.1,-25.4,-0.03],[-6.5,-30.1,-0.02],[2.7,-32.4,-0.01],[12.1,-31.9,-0.01]]},{"id":"SoS-WT03","name":"North-Warp Tidal Storm Track","kind":"toroidal_modon_track","anchor":"SoS-SF07 / SoS-AS03","years":14.0,"arcKly":136.5,"effect":"Western Inter-Arm Abyssal Jet & Mid-Disk shipping lanes","pts":[[-73.0,35.0,0.3],[-81.7,15.5,0.42],[-84.9,-5.9,0.34],[-82.5,-27.7,0.25],[-73.6,-49.9,0.17],[-58.3,-69.0,0.09],[-39.7,-82.1,0.02]]},{"id":"SoS-WT04","name":"Outer Rim Cold-Ring Corridor","kind":"kerr_corkscrew_storm_track","anchor":"SoS-EX06 (Calder's Drain)","years":16.0,"arcKly":182.1,"effect":"NW Rim Stream high-warp corridor (z = +1.54 to +2.44 kly; 101x Kerr frame-dragging helicity; severe superluminal blindness hazard)","pts":[[-8.0,114.7,1.8],[-37.9,107.2,2.16],[-62.4,92.9,2.37],[-83.1,71.6,2.43],[-101.6,47.4,2.43],[-111.2,19.1,2.06],[-112.5,-12.9,1.54]]}];
+      let stormMesh = null, stormKey = '';
+      const STORM_VS = [
+        'attribute vec2 aST; attribute vec4 aTrk;',   // aST = (distance along track kly, across -1..1); aTrk = (kind, speed kly/s, length kly, seed)
+        'varying vec2 vST; varying vec4 vTrk;',
+        'void main() { vST = aST; vTrk = aTrk; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }'
+      ].join('\n');
+      const STORM_FS = [
+        'uniform sampler2D uNoise; uniform float uTime; uniform float uOpacity;',
+        'varying vec2 vST; varying vec4 vTrk;',
+        'void main() {',
+        '  float s = vST.x, t = vST.y, L = vTrk.z;',
+        '  float ends = smoothstep(0.0, 6.0, s) * smoothstep(0.0, 9.0, L - s);',
+        '  float flow = s - uTime * vTrk.y;',
+        '  float core = exp(-t * t * 2.2);',
+        '  vec4 n = texture2D(uNoise, vec2(flow * 0.035, t * 0.22 + vTrk.w));',
+        '  float pattern; vec3 col;',
+        '  if (vTrk.x < 0.5) {',   // toroidal modon: paired vortex knots travelling along the track
+        '    float ph = fract(flow / 9.0); float kx = (ph - 0.5) * 5.0; float knot = exp(-kx * kx);',
+        '    float py = (abs(t) - 0.45) * 3.2; float pair = exp(-py * py);',
+        '    pattern = 0.32 * core + 0.85 * knot * pair + 0.3 * n.r * core;',
+        '    col = vec3(1.0, 0.62, 0.38);',
+        '  } else {',              // Kerr corkscrew: helical bands
+        '    float hel = 0.5 + 0.5 * sin(flow * 0.9 + t * 3.1416);',
+        '    pattern = 0.28 * core + 0.7 * hel * hel * hel + 0.3 * n.g * core;',
+        '    col = vec3(0.55, 0.82, 1.0);',
+        '  }',
+        '  float a = clamp(pattern * ends * (1.0 - t * t) * uOpacity, 0.0, 1.0);',
+        '  gl_FragColor = vec4(col * a, 1.0);',
+        '}'
+      ].join('\n');
+      function stormWorld(p) { return new THREE.Vector3(p[0] * 1000 / UNIT_LY, (p[2] * 1000 / UNIT_LY) * ELEV_VISUAL_SCALE, -p[1] * 1000 / UNIT_LY); }   // kly, +y north
+      function stormTracksShown() { return state.entities.some(e => e.id === 'sos-well-of-souls'); }   // Sea of Souls atlases only
+      function rebuildStormTracks() {
+        const key = stormTracksShown() ? 'sos' : '';
+        if (key === stormKey && (stormMesh || !key)) return;
+        stormKey = key;
+        clearGroup(layers.storms); stormMesh = null;
+        if (!key) return;
+        const SEG = 96, pos = [], st = [], trk = [];
+        SOS_STORM_TRACKS.forEach((T, ti) => {
+          const curve = new THREE.CatmullRomCurve3(T.pts.map(stormWorld), false, 'centripetal');
+          const P = curve.getSpacedPoints(SEG), lenWu = curve.getLength(), kly = lenWu * UNIT_LY / 1000;
+          const corkscrew = /corkscrew/.test(T.kind), half = corkscrew ? 1.1 : 0.9;
+          const speed = Math.max(1.5, T.arcKly / Math.max(1, T.years)) * 0.8, seed = ti * 0.37;
+          const L = [], R = [];
+          for (let i = 0; i <= SEG; i++) {
+            const a = P[Math.max(0, i - 1)], b = P[Math.min(SEG, i + 1)];
+            const tx = b.x - a.x, tz = b.z - a.z, tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
+            L.push([P[i].x + nx * half, P[i].y, P[i].z + nz * half]); R.push([P[i].x - nx * half, P[i].y, P[i].z - nz * half]);
+          }
+          for (let i = 0; i < SEG; i++) {
+            const s0 = kly * i / SEG, s1 = kly * (i + 1) / SEG;
+            [[L[i], s0, -1], [R[i], s0, 1], [R[i + 1], s1, 1], [L[i], s0, -1], [R[i + 1], s1, 1], [L[i + 1], s1, -1]].forEach(v => {
+              pos.push(v[0][0], v[0][1], v[0][2]); st.push(v[1], v[2]); trk.push(corkscrew ? 1 : 0, speed, kly, seed);
+            });
+          }
+        });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('aST', new THREE.Float32BufferAttribute(st, 2));
+        g.setAttribute('aTrk', new THREE.Float32BufferAttribute(trk, 4));
+        const mat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: getVoidNoiseTexture() }, uTime: batchShared.uTime, uOpacity: { value: 0.75 } },
+          vertexShader: STORM_VS, fragmentShader: STORM_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+          blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+        stormMesh = new THREE.Mesh(g, mat);
+        stormMesh.renderOrder = 7;
+        stormMesh.userData = { stormTracks: SOS_STORM_TRACKS.length };
+        layers.storms.add(stormMesh);
+      }
+      function stormInfo() {
+        return { tracks: SOS_STORM_TRACKS.map(t => ({ id: t.id, name: t.name, kind: t.kind, pts: t.pts.length })), mesh: stormMesh ? { verts: stormMesh.geometry.attributes.position.count, renderOrder: stormMesh.renderOrder, blendSrc: stormMesh.material.blendSrc, blendDst: stormMesh.material.blendDst, inScene: !!stormMesh.parent } : null, layerVisible: layers.storms.visible };
+      }
       // =========================================================================
       // 10c. PLACEHOLDER 3D MODELS FOR SYSTEM VIEW (v0.6)
       // Inline, non-module version of atlas-galacticus-assets/placeholders.js,
@@ -6784,6 +7781,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
         const selected = entById(selectedEntityId);
         const linkedIds = new Set(selected ? selected.links : []);
+        const starDots = [];   // v0.8.3a
 
         state.entities.forEach(ent => {
           if (ent.parentId) return; // nested children render inside their parent's System / Detail View
@@ -6814,9 +7812,12 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             flare.position.copy(wp);
             flare.scale.set(3.8 * sc, 3.8 * sc, 1);
             targetGroup.add(flare);
-            const coreDot = new THREE.Mesh(new THREE.SphereGeometry(0.32 * sc, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-            coreDot.position.copy(wp);
-            targetGroup.add(coreDot);
+            if (DEVICE.caps && DEVICE.caps.instancedOK) starDots.push([wp.clone(), 0.32 * sc]);   // v0.8.3a: every star core in one InstancedMesh
+            else {
+              const coreDot = new THREE.Mesh(new THREE.SphereGeometry(0.32 * sc, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+              coreDot.position.copy(wp);
+              targetGroup.add(coreDot);
+            }
           } else if (ent.type === 'rogue') {
             const body = new THREE.Mesh(new THREE.SphereGeometry(0.55 * sc, 16, 16), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
             body.position.copy(wp);
@@ -6892,6 +7893,9 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         labelsLayer.style.display = 'block';
         entityLabelEls.forEach(rec => { rec.w = rec.el.offsetWidth; rec.h = rec.el.offsetHeight; });
 
+        if (starDots.length) layers.stars.add(buildStarDots(starDots));
+        batchEntityLayers();   // v0.8.3a: merge static object parts (one draw call per layer and look)
+        rebuildStormTracks();
         updateSelectionVisual();
         syncOverlayVisibility();
         labelsDirty = true;
@@ -7599,7 +8603,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           if (!et) return;
           ch.visible = !inSys && typeOverlayOn(et);
         });
-        const anyAether = !inSys && (state.overlays.heatmap || state.overlays.arrows || state.overlays.streamlines || state.overlays.voids);
+        const anyAether = !inSys && (state.overlays.heatmap || state.overlays.arrows || state.overlays.streamlines || state.overlays.voids || state.overlays.storms);
+        { const sr = document.getElementById('legend-storm-row'); if (sr) sr.classList.toggle('hidden', !state.overlays.storms); }
         document.getElementById('heatmap-legend').classList.toggle('hidden', !anyAether);
         updateHeatmapLegend();
         document.querySelectorAll('.overlay-toggle').forEach(btn => {
@@ -7843,13 +8848,13 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         document.getElementById('edit-aether-dir').textContent = aeth.inVoid ? '—' : String(Math.round(aeth.bearing) % 360).padStart(3, '0') + '°';
         document.getElementById('edit-aether-turb').textContent = Math.round(aeth.turbulence * 100) + '%';
         document.getElementById('edit-aether-regime').textContent = aeth.inVoid ? 'Inside ' + aeth.inVoid.name + ' void' : aeth.regime;
-        const isStar = VOID_KINDS.includes(ent.type);
+        const isStar = voidCapable(ent);   // v0.8.3a: starburst / OB cores and exotic hazards too
         document.getElementById('edit-void-row').classList.toggle('hidden', !isStar);
         if (isStar) {
           const vr = voidRadiusOf(ent);
-          document.getElementById('edit-void').placeholder = 'auto: ' + autoVoidRadius(ent).toLocaleString();
+          document.getElementById('edit-void').placeholder = VOID_KINDS.includes(ent.type) ? 'auto: ' + autoVoidRadius(ent).toLocaleString() : 'none';
           document.getElementById('edit-void-note').textContent = vr > 0
-            ? (ent.type === 'star' ? 'Class ' + starClassOf(ent) + ' • ' : '') + 'aether drives stall within ' + vr.toLocaleString() + ' ly (chart scale)'
+            ? (ent.type === 'star' ? 'Class ' + starClassOf(ent) + ' • ' : '') + voidKindStyle(voidKindOf(ent)).label + ' • aether drives stall within ' + vr.toLocaleString() + ' ly'
             : 'No stellar void';
         }
         document.getElementById('edit-tag-chips').innerHTML = (ent.tags || []).map(t => '<span class="chip">#' + escapeHtml(t) + '</span>').join('');
@@ -8290,6 +9295,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (fieldOff) fieldOff.classList.toggle('hidden', !!state.overlays.heatmap);
         document.getElementById('legend-arrow-row').classList.toggle('hidden', !(state.overlays.arrows || state.overlays.streamlines));
         document.getElementById('legend-void-row').classList.toggle('hidden', !state.overlays.voids);
+        { const sr = document.getElementById('legend-storm-row'); if (sr) sr.classList.toggle('hidden', !state.overlays.storms); }
         document.getElementById('legend-avg').textContent = 'avg ~' + avg.toLocaleString() + ' c • colder = faster';
       }
       const NODE_KIND_LABEL = { stream: 'Current jet', eddy: 'Eddy / gyre', thermal: 'Heat plume', cold: 'Cold sink' };
@@ -8724,6 +9730,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (report.fixed) bits.push(report.fixed + ' ids fixed');
         if (report.dropped) bits.push(report.dropped + ' broken items skipped');
         if (report.sosVoidUpdated) bits.push(report.sosVoidUpdated + ' unedited Sea of Souls void sizes updated');
+        if (report.sosV102Added) bits.push(report.sosV102Added + ' Sea of Souls v1.0.2 objects added');
         const pc = !!(parsed && parsed.playerCopy === true);   // v0.8.1: a Player copy has no hidden records or GM notes
         showToast((pc ? 'This is a Player copy: hidden records and GM notes are not in it. Undo to get your atlas back. ' : '') + bits.join(' • ') + '.', 'Undo', undo, pc ? 10000 : 6000);
         agPlay('ui_notify');
@@ -10175,6 +11182,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           if (fieldOff) fieldOff.classList.toggle('hidden', !!state.overlays.heatmap);
           document.getElementById('legend-arrow-row').classList.toggle('hidden', !(state.overlays.arrows || state.overlays.streamlines));
           document.getElementById('legend-void-row').classList.toggle('hidden', !state.overlays.voids);
+          document.getElementById('legend-storm-row').classList.toggle('hidden', !state.overlays.storms);
         } catch (e) { /* legend not ready */ }
         syncLayerPresetButtons();
         layoutHud();
@@ -10789,7 +11797,7 @@ const HELP_DATA = {
     },
     'void-radius': {
       title: 'Stellar Void Radius (ly)',
-      body: 'A void is a region of thin aether where aether drives stall and ships switch to conventional thrusters. It fades out gradually rather than ending at a hard wall, and it only exists where something keeps it going, such as a hot star’s wind or a cluster’s combined starlight. One star’s void is small, about heliopause-sized: a few ly across at most. Clusters run from about 1 to 11 ly, and starburst superclusters reach about 20–45 ly. The map draws a void as a ring or sphere that marks its approximate extent, not its true shape. Leave blank for automatic sizing (an older placeholder that comes out far larger than this for single stars and clusters), or enter 0 for no void.',
+      body: 'A void is a region of thin aether where aether drives stall and ships switch to conventional thrusters. It fades out gradually rather than ending at a hard wall, and it only exists where something keeps it going, such as a hot star’s wind or a cluster’s combined starlight. One star’s void is small, about heliopause-sized: a few ly across at most. Clusters run from about 1 to 11 ly, and starburst superclusters reach about 20–45 ly. The map draws each void as a soft dark gradient that fades out toward its edge, tinted by its kind (starburst core, OB association, cluster, single star, compact object). Real voids are far too small to see at galaxy zoom, so a small void keeps a minimum on-screen size until you zoom in close enough for its true radius. Leave blank for automatic sizing (a single star uses its heliopause: about 100 AU × √luminosity; an open cluster about 3.5 ly), or enter 0 for no void.',
       topicId: 'stellar-voids'
     },
     'ship-hop': {
@@ -10977,12 +11985,27 @@ const HELP_DATA = {
       group: 'Aether Weather & Travel',
       title: 'Stellar Voids (Thin-Aether Zones)',
       summary: 'What a void is, how big real ones are, what the map draws, and how to steer around them.',
-      keywords: ['void', 'stellar void', 'thrusters', 'stall', 'dead zone', 'gradient', 'heliopause', 'starburst', 'orange', 'cluster', 'open cluster', 'globular', 'smbh', 'remnant', 'well of souls', 'pyre'],
+      keywords: ['void', 'stellar void', 'thrusters', 'stall', 'dead zone', 'gradient', 'heliopause', 'starburst', 'ob association', 'void kind', 'orange', 'cluster', 'open cluster', 'globular', 'smbh', 'remnant', 'well of souls', 'pyre'],
       body: [
         'A stellar void is a region where the aether is thin, so aether-vanes stall and ships must burn conventional thrusters. Voids are gradients, not hard-walled vacuums: the aether thins out gradually toward the middle. A void also needs something to sustain it, such as the wind and heat of hot stars or the combined light of a cluster. Quiet, drifting hot gas left behind by an old explosion cannot hold one open on its own.',
         'Size: a single star never makes a void hundreds of light-years across. Its void is about heliopause-sized, from a small fraction of a light-year up to a few ly for the hottest stars. Young open clusters pack in so many hot O/B stars that their voids merge into a bubble of a few ly (about 11 ly for a massive association), with a porous, “Swiss-cheese” halo around it. Extreme starburst superclusters reach about 20–45 ly. Ancient globular clusters keep one compact, calm core of roughly 1–3.5 ly. The Well of Souls has a void of about 19 ly, and the Pyre of Vael holds a 3.2 ly void open with surviving young hot stars and warm dust. The faded Ashen Cauldron (a cooled 1.4 kly superbubble) and Pale Shroud (a fossilized 2.2 kly shock ring) remnants have none, and aether flows cleanly through those cavities.',
-        'What the map shows: each void is drawn as a dashed orange ring, with a faint sphere in 3D, that marks its approximate extent. The map does not draw the gradient itself. Objects set to automatic sizing, and generated placeholder objects, still use older and much larger sizes, and the starburst cores and compact objects such as pulsars have void sizes on record that the map does not draw yet. Type a radius in the Lore tab to set any size in ly.',
+        'What the map shows: each void is a soft dark gradient that fades out toward its edge, with a faint glow where the aether piles up around the strongest ones. Its tint shows its kind: warm orange for starburst cores, blue for OB associations and open-cluster bubbles, gold for globular-cluster cores, teal for the Pyre of Vael, violet for compact objects such as pulsars and magnetars, and a faint warm halo for single stars. Real voids are tiny at galaxy scale (a fraction of a light-year to about 45 ly), so a void too small to see keeps a minimum on-screen size as a marker; zoom in close and it shows its true radius. Automatic sizing follows the same rules: a single star gets a heliopause-sized void from its spectral class (about 100 AU × √luminosity), an open cluster about 3.5 ly and a globular core about 1.6 ly. Type a radius in the Lore tab to set any size in ly.',
         'If a measured route cuts through a bystander star’s or cluster’s void, add a Via waypoint beside it in the Routes tab to steer around.'
+      ]
+    },
+    {
+      id: 'storm-tracks',
+      group: 'Aether Weather & Travel',
+      title: 'Storm Tracks',
+      summary: 'The four charted aether storm tracks and what they do to shipping.',
+      keywords: ['storm', 'storm track', 'weather', 'modon', 'corkscrew', 'kerr', 'currents', 'shock', 'chop'],
+      body: [
+        'Storm tracks are the fixed paths along which aether storms travel. The Currents preset shows them as moving ribbons; toggle them under Advanced Toggles \u2192 Storm Tracks.',
+        '\u2022 ENE Bar-End Modon Alley (about 59 kly, an 18-year transit): leaves the eastern bar end and breaks on the Arm Beta shock wall in a flash of hot baryonic surf and choppy water behind it.',
+        '\u2022 WSW Bar-End Modon Alley (about 51 kly, 18 years): leaves the western bar end toward the Arm Alpha inner shock and shear junction.',
+        '\u2022 North-Warp Tidal Storm Track (about 137 kly, 14 years): sweeps from the northern warp down across the western inter-arm jet and the mid-disk shipping lanes.',
+        '\u2022 Outer Rim Cold-Ring Corridor (about 182 kly, 16 years): a corkscrew storm high above the northwest Rim Stream, anchored on Calder\u2019s Drain; severe superluminal blindness hazard.',
+        'Amber knots mark modon storms (paired vortices travelling together); blue spirals mark the corkscrew corridor. The paths are charted, not simulated: in this version they do not change aether speed or travel times.'
       ]
     },
     {
@@ -11168,7 +12191,8 @@ const HELP_DATA = {
     { group: 'Map Symbols', name: 'Spiral Spines, Bar & Rim', icon: 'ag-icon-galaxy', color: '#60a5fa', desc: 'Spiral Contours & Core draws a bright crest line for each of the 8 spines, the glowing core and bar, the 125,000 ly rim and a faint 139,000 ly fringe arc.' },
     { group: 'Map Symbols', name: 'Distance Rings & Bearings', color: '#bbf7d0', desc: 'Astrolabe Grid, Degrees & Rings: rings every 25,000 ly out to 125,000 ly, with bearings clockwise from galactic north.' },
     { group: 'Map Symbols', name: 'Current Arrows', swatch: 'arrow', desc: 'Heading & speed: calm white → amber shear → red severe turbulence.' },
-    { group: 'Map Symbols', name: 'Stellar Void', icon: 'ag-icon-stellar-void', color: '#fb923c', desc: 'Thin-aether zone around hot stars, clusters, the Well of Souls and the Pyre of Vael, drawn as a ring marking its approximate extent (a fading gradient, not a wall); aether drives stall (use thrusters).' },
+    { group: 'Map Symbols', name: 'Stellar Void', icon: 'ag-icon-stellar-void', color: '#fb923c', desc: 'Thin-aether zone around hot stars, clusters, starburst cores, compact objects, the Well of Souls and the Pyre of Vael, drawn as a soft dark gradient that fades toward its edge (tint = void kind; a small void keeps a minimum on-screen size); aether drives stall (use thrusters).' },
+    { group: 'Map Symbols', name: 'Storm Track', icon: 'ag-icon-stellar-void', color: '#fb9e61', desc: 'A travelling aether storm on a fixed path: amber knots for modon storms, blue spirals for the Outer Rim corkscrew. Shown on the Currents preset.' },
     { group: 'Map Symbols', name: 'Aether Flow Nodes', icon: 'ag-icon-aether-node', color: '#34d399', desc: 'Eddies, heat plumes, current jets, and cold sinks that reshape currents live. Sixteen default flow nodes come pre-placed in the Sea of Souls; the Outer Rim Cold Stream is a baked 360° belt, not a seventeenth point node.' },
     { group: 'Map Symbols', name: 'Well of Souls (SMBH)', icon: 'ag-icon-smbh', color: '#e0f2fe', desc: 'Galactic origin. Dark horizon + thin disc; the Boiling Core glows around it, not from it.' },
     { group: 'Map Symbols', name: 'Open / Globular Cluster', icon: 'ag-icon-cluster-globular', color: '#93c5fd', desc: 'Scattered dots = young disc cluster (O/B voids overlap). Ringed ball = ancient halo cluster, a triangulation landmark.' },
@@ -11224,7 +12248,8 @@ const HELP_DATA = {
     { term: 'Aether (Aetherium)', short: 'Invisible physical working fluid filling space—never fuel, never glows on its own, never magic.' },
     { term: 'Rim Stream', short: 'The Outer Rim Cold Stream (AS01): a full 360° ultra-cold, steady belt baked into the current field around the rim (about 9,500–11,500 c, roughly 10,454 c in the north to 11,465 c in the south). It is not a physics-emitting point node.' },
     { term: 'Boiling Core', short: 'Superheated, dense, slow, and violently turbulent aether zone within about 12,000–22,000 ly of the Well of Souls and along the bar.' },
-    { term: 'Stellar Void', short: 'A zone of thin aether around hot stars, where aether drives stall. It fades out as a gradient rather than ending at a hard wall, and it needs something to sustain it. One star makes a void a few ly across at most; starburst superclusters reach about 20–45 ly. Clusters, the Well of Souls and the Pyre of Vael also carry voids. The map draws a ring or sphere marking the approximate extent.' },
+    { term: 'Stellar Void', short: 'A zone of thin aether around hot stars, where aether drives stall. It fades out as a gradient rather than ending at a hard wall, and it needs something to sustain it. One star makes a void a few ly across at most; starburst superclusters reach about 20–45 ly. Clusters, starburst cores, compact objects, the Well of Souls and the Pyre of Vael also carry voids. The map draws a soft gradient tinted by the void kind.' },
+    { term: 'Storm Track', short: 'A fixed path along which aether storms travel, such as the modon alleys leaving the bar ends and the Outer Rim corkscrew corridor. Shown on the Currents preset; it does not change travel times in this version.' },
     { term: 'Open vs. Globular Cluster', short: 'Open: young, disc-bound, O/B stars whose stellar voids merge into a thin-aether bubble a few ly across. Globular: ancient, tightly bound halo sphere with one compact, calm core.' },
     { term: 'Heat Plume', short: 'A slow, rough outflow of warm aether from a star-forming region or the Boiling Core, leaving a turbulent wake downstream.' },
     { term: 'Eddy', short: 'A swirling shear zone in the aether where fast and slow flows rub past each other, turning clockwise or counter-clockwise.' },
@@ -12096,6 +13121,7 @@ const HELP_DATA = {
       })();
 
       if (isFirstVisitNoSave && URLQ.get('notour') !== '1') { openStartupModal(); }
+      if (loadReport && loadReport.sosV102Added && !loadReport.replacedLegacyDefault && !loadReport.newerVersion) { try { setTimeout(() => showToast('Added ' + loadReport.sosV102Added + ' Sea of Souls objects from the v1.0.2 catalogue (beacon stars, Calder’s Drain, satellite features). A backup of your previous save was kept in this browser.', null, null, 6400), 900); } catch (e) { /* toast optional */ } }
       if (loadReport && loadReport.sosVoidUpdated && !loadReport.replacedLegacyDefault && !loadReport.newerVersion && !(loadReport.fromVersion && loadReport.fromVersion < SCHEMA_VERSION)) { try { showToast('Updated ' + loadReport.sosVoidUpdated + ' Sea of Souls void sizes to the latest data (only ones you had not edited). A backup copy is kept on this device.', null, null, 7000); } catch (e) { /* ignore */ } }
       if (loadReport && loadReport.replacedLegacyDefault) { try { showToast('Loaded the new Sea of Souls galaxy. Your old saved atlas was the untouched default; a backup copy is kept on this device.'); } catch (e) { /* ignore */ } }
 
@@ -12106,6 +13132,9 @@ const HELP_DATA = {
         layoutHud, markOverlaysCustomized, adoptCleanOverlaysIfNeeded, DEFAULT_OVERLAYS, LAYER_PRESETS, applyLayerPreset, overlaysCustomized: () => !!devicePrefs.overlaysCustomized, AtlasHelp: () => window.AtlasHelp, helpPrefs: () => devicePrefs.help, HELP_DATA,
         AGAudio: () => window.AGAudio, audioPrefs: () => ({ muted: devicePrefs.audioMuted, musicOn: devicePrefs.musicOn }),
         evaluateAetherAt, travelAlong, pathWorldPoints, voidRadiusOf, setQuality, qualityLevel, device: DEVICE, focusOnEntity,
+        gpuBudget, batchStats: () => JSON.parse(JSON.stringify(batchStats)), caps: () => DEVICE.caps, mergeGeometryParts, BATCH_MAX_VERTS,
+        voidInfo, stormInfo, voidKindOf, autoVoidRadius, heliopauseLy, starLuminosity, VOID_MODELS, SOS_V102_MARK, SOS_V102_NEW_IDS, SOS_V102_MODELS, SOS_STORM_TRACKS,
+        starDotsInfo: () => { const im = layers.stars.children.find(o => o.isInstancedMesh); return im ? { count: im.count, instanced: true } : { instanced: false }; },
         fps: () => fpsNow, loadReport: () => loadReport, renderInfo: () => Object.assign({}, renderer.info.render), ObjectLooks: () => window.AtlasObjectLooks, SCHEMA_VERSION,
         isWebGL2: () => renderer.capabilities.isWebGL2, pixelRatio: () => renderer.getPixelRatio(), rendererMemory: () => Object.assign({}, renderer.info.memory, { programs: (renderer.info.programs || []).length }),
         screenPos: (id) => { const e = entById(id); if (!e) return null; const v = entityToWorld(e).project(camera); return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight }; },
@@ -12151,6 +13180,7 @@ const HELP_DATA = {
         }
         tickStreaklines(dt);
         AtlasObjectLooks.tick(dt, camera, window.innerHeight);   // v0.6.6: kind animations + minimum on-screen size
+        batchTick(now);   // v0.8.3a: merged sprites (minimum on-screen size, slow spin)
         fpsFrames++;
         if (now - fpsT0 >= 1000) { fpsNow = Math.round(fpsFrames * 1000 / (now - fpsT0)); fpsFrames = 0; fpsT0 = now; }
         updateProjectedLabels();
