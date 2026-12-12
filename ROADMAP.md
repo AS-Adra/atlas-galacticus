@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.8.2](CHANGELOG.md) (December 11, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, and now faction emblems, goals and standing, attitudes, era filtering, handout cards, and crew that move with your ship are in place, built on the Sea of Souls natural galaxy. Low quality is now the old Medium look.
+Current version: [v0.8.3a](CHANGELOG.md) (December 12, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, faction emblems, goals and standing, attitudes, era filtering, handout cards, crew that move with your ship, and now soft gradient voids, storm tracks, and the 22 remaining Sea of Souls objects are in place, built on the Sea of Souls natural galaxy. Low quality is the old Medium look.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -32,9 +32,9 @@ Factions, orgs, characters, and relationships can each be Hidden, Rumor, or Know
 
 Faction emblems appear at owned places on the map. Factions gain goals with clocks, a tier, and a standing from Hostile to Allied, with status marks (wanted, grudge, truce, talks, patron) that can each be kept secret. An Attitude relationship records how one faction or character regards another. Eras can be set on every kind of record and filter the map and People lists. A Dossier button makes a printable handout card of what players know. Crew move with their ship, and GM-only two-hop hints point to connections one step away. Low quality now looks like the old Medium. Aether voids use the latest Sea of Souls sizes, and the Help text now says plainly what the map draws.
 
-## 0.8.3a — Voids, more Sea of Souls objects, and a smoother map
+## 0.8.3a — Voids, more Sea of Souls objects, and a smoother map (shipped December 12, 2026)
 
-The map is brought up to the latest Sea of Souls data. Aether voids are drawn as soft gradients rather than rings, single-star voids are sized from the star, and a clearer rule says which objects can carry a void. Storm tracks appear on the Currents layer. The 22 remaining Sea of Souls objects arrive, and existing objects are grouped together when drawn so the map stays smooth on older iPads. Once that grouping is in place, the Low quality limit is measured again and reviewed before later visual work builds on it.
+The map is brought up to the latest Sea of Souls data. Aether voids are drawn as soft gradients rather than rings, single-star voids are sized from the star, and a clearer rule says which objects can carry a void. Storm tracks appear on the Currents layer. The 22 remaining Sea of Souls objects have arrived, and existing objects are grouped together when drawn so the map stays smooth on older iPads. Next, the Low quality limit is measured again and reviewed before later visual work builds on it.
 
 The 0–5 faction power scale is called **Clout**. It stays separate from standing (Hostile to Allied) and from the size scales used for characters and property.
 

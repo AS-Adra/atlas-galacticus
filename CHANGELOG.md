@@ -6,9 +6,29 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.8.2, published December 11, 2026 (America/Chicago).
+Current version: v0.8.3a, published December 12, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.3a] — December 12, 2026 (America/Chicago)
+
+The map is brought up to the latest Sea of Souls data, with 22 more objects, soft gradient voids, storm tracks, and a smoother map on older iPads.
+
+### Added
+
+- 22 more Sea of Souls objects: twelve beacon stars, Calder's Drain, and nine features that sit inside the three satellite galaxies. Open a satellite to see the features inside it. They do not clutter the galaxy map.
+- Four projected storm tracks are drawn on the Currents layer as slow, glowing ribbons. A new Storm Tracks switch under Map Overlays turns them on or off. They are drawn for reference only: you cannot select them yet, and they do not change travel.
+- A new Help topic for Storm Tracks, and matching entries in the glossary, the legend, and the map symbols.
+
+### Changed
+
+- Aether voids are now drawn as soft, dark gradients that fade out, with a faint glow at the edge, instead of rings and spheres. The tint shows what kind of void it is, such as a starburst core, an OB association, a star cluster, a compact object, or a single star. A void that would be too small to see keeps a small minimum size on screen, and its true size shows once you zoom in far enough.
+- A single star's void is now sized from how bright the star is, so a hot, luminous star has a larger void than a dim one. Cluster voids that have no size set use a few light-years.
+- Starburst cores and compact objects now carry voids too, so more places on the map have them. Five of the starburst regions are tagged as OB-association cores, with smaller voids than the three true starburst cores. The Inspector shows the kind of void next to its size.
+- The Help text, glossary, and legend for voids now describe the gradient the map draws.
+- The map draws its stars, nebulae, clusters, rifts, hazards, and satellites in far fewer separate pieces, so it runs smoother on older iPads. The Low quality setting is unchanged.
+- Atlases you saved earlier get the 22 new objects once, and a backup copy is kept in this browser. Anything you edited or deleted is left alone.
+- Existing saves still load and upgrade automatically.
 
 ## [0.8.2] — December 11, 2026 (America/Chicago)
 
