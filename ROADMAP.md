@@ -46,7 +46,7 @@ Every generated part — such as an emblem, a style, or a colour — can be rero
 
 This version also sets the file format for Compendiums, so later versions can share single entries and packs.
 
-A quick-settings carousel sits as a collapsed button below the compass and expands into a swipeable bar with preset sections and individual toggles. Making a manual change switches it to "Custom", and your settings are remembered.
+A quick-settings carousel sits as a collapsed button below the compass and expands into a swipeable bar with preset sections and individual toggles. Making a manual change switches it to "Custom", and your settings are remembered. A compass on/off switch in Settings and the quick-settings carousel lets you hide the top bearing band in galaxy view.
 
 ## 0.8.4 — High-quality visuals, reactive audio, and Compendiums
 
@@ -75,6 +75,15 @@ Full character-build trees, feat systems, and tactical grids stay out of Atlas.
 
 0.9 also adds a **Photo / Space Art mode** from the Main Menu, hiding the interface with optional labels and capture-time bloom, colour grading, vignette, and depth of field. A 0.9.x follow-up adds super-resolution screenshot export (up to about 4K on iPad), and a free camera in photo mode is tentatively planned after 0.9.
 
+Travel and cinematic visuals planned for 0.9:
+
+- FTL transitions for Slip Space, Ghost Gates, and Wyrmways — short and lore-matched, respecting reduced motion, and using a simple fade on Low
+- Glowing route pulses along trade, gate, and wyrmway lines
+- Arrival title cards when entering a system
+- Smooth fades between galaxy, sector, and system views
+- Black-hole gravitational lensing on High graphics
+- A route-follow fly-by camera for cinematic flythroughs (may slip to 0.9.x)
+
 ## 1.0 — Polish and an offline build
 
 Polish, performance, and stability, plus a clue bank and saved views. Performance is checked on a physical iPad so the quality settings rest on measured numbers. A self-contained offline copy of the atlas starts without a network connection. The aim is a solid, readable atlas for writers, game masters, and players.
@@ -94,3 +103,4 @@ A short list of ideas for later, not a schedule:
 - A live shared player view
 - Local calendars
 - A mods system to swap out the SWOLEQuest setting
+- A director playback mode that chains fly-bys, transitions, and title cards
