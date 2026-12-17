@@ -46,6 +46,8 @@ Every generated part — such as an emblem, a style, or a colour — can be rero
 
 This version also sets the file format for Compendiums, so later versions can share single entries and packs.
 
+A quick-settings carousel sits as a collapsed button below the compass and expands into a swipeable bar with preset sections and individual toggles. Making a manual change switches it to "Custom", and your settings are remembered.
+
 ## 0.8.4 — High-quality visuals, reactive audio, and Compendiums
 
 A richer look for the High quality setting. Sound reacts to the view, such as zoom and the mood of the scene, with faction voices in a shared musical key. An in-app music generator lets you create, hear, and change faction motifs, voices, modes, and soundscape recipes, rerolling, editing, or locking each part. Music is saved as small recipes, not audio files. The Faction editor gains motif, voice, and mode controls.
@@ -70,6 +72,8 @@ Atlas also works as a light virtual tabletop while writing: light combat, turns,
 - Compendium v2, adding characters, items, vendors, and property, with the same private-by-default and Player-safe rules
 
 Full character-build trees, feat systems, and tactical grids stay out of Atlas.
+
+0.9 also adds a **Photo / Space Art mode** from the Main Menu, hiding the interface with optional labels and capture-time bloom, colour grading, vignette, and depth of field. A 0.9.x follow-up adds super-resolution screenshot export (up to about 4K on iPad), and a free camera in photo mode is tentatively planned after 0.9.
 
 ## 1.0 — Polish and an offline build
 
