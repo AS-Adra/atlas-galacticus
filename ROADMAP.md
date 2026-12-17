@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.8.3a](CHANGELOG.md) (December 12, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, faction emblems, goals and standing, attitudes, era filtering, handout cards, crew that move with your ship, and now soft gradient voids, storm tracks, and the 22 remaining Sea of Souls objects are in place, built on the Sea of Souls natural galaxy. Low quality is the old Medium look.
+Current version: [v0.8.3a.1](CHANGELOG.md) (December 16, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, faction emblems, goals and standing, attitudes, era filtering, handout cards, crew that move with your ship, and now soft gradient voids, storm tracks, and the 22 remaining Sea of Souls objects are in place, built on the Sea of Souls natural galaxy. Low quality is the old Medium look.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -37,6 +37,10 @@ Faction emblems appear at owned places on the map. Factions gain goals with cloc
 The map is brought up to the latest Sea of Souls data. Aether voids are drawn as soft gradients rather than rings, single-star voids are sized from the star, and a clearer rule says which objects can carry a void. Storm tracks appear on the Currents layer. The 22 remaining Sea of Souls objects have arrived, and existing objects are grouped together when drawn so the map stays smooth on older iPads. Next, the Low quality limit is measured again and reviewed before later visual work builds on it.
 
 The 0–5 faction power scale is called **Clout**. It stays separate from standing (Hostile to Allied) and from the size scales used for characters and property.
+
+## 0.8.3a.1 — Start screen, Settings, and calmer labels (shipped December 16, 2026)
+
+A start screen with Continue, New Atlas, and Import, a Menu, and one 8-step guided tour. A Settings panel puts Graphics first and adds a volume slider, with the default volume lowered to 60% of the old level, plus a silent-switch option on iPad and iPhone (on iPad, Control Center Silent Mode may not mute app audio). Muting now fades instead of cutting sharply. A Hide interface button gives a clean view of the map and comes back when you move near the top-right corner. Labels are calmer in crowded areas, with a Few / Normal / All density choice and thin leader lines for labels that sit farther from their objects. Objects are easier to tap when zoomed far out, and on touch a "Which one?" list appears when a tap could mean either of two close objects. Controls have clearer names and tooltips, and touch targets stay at least 44 px.
 
 ## 0.8.3b — Procedural landmarks and editors
 

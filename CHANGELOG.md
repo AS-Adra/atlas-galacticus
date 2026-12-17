@@ -6,9 +6,38 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.8.3a, published December 12, 2026 (America/Chicago).
+Current version: v0.8.3a.1, published December 16, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.3a.1] — December 16, 2026 (America/Chicago)
+
+A usability update: a start screen and menu, one guided tour, a Settings panel with quieter sound, a way to hide the interface, calmer labels, and easier tapping when zoomed far out.
+
+### Added
+
+- A start screen greets you with Continue (when you have a saved atlas), New Atlas, and Import / Load file, plus Settings, How to Play, and Credits. Sound starts only after you press one of the start buttons. You can choose to skip this screen on start-up.
+- A Menu button in the top bar, or Esc on a keyboard, opens a menu with Back to the atlas, Settings, How to Play, Replay tour, Hide interface, Save backup file, Credits, and Main menu.
+- One 8-step tour replaces the earlier tour and tips. It points out the legend, moving around, Graphics, Map Overlays, Enter System, the Atlas panel, hiding the interface, and GM view. You can skip it at any time and replay it from the Menu, More, or Settings.
+- A Settings panel gathers Graphics, Map labels, Audio, and Controls and start-up in one place. A Graphics chip in the top bar opens it directly.
+- A volume slider in Settings. The default volume is now 60% of the previous level.
+- On iPad and iPhone, a "Play sound with silent switch on" switch in Settings, off by default. Off follows your device silent switch. On iPad, Control Center Silent Mode may not mute app audio; use the Sound button or volume buttons instead.
+- A Hide interface button (the eye at the right of the top bar), or the H key, gives a clean view of the map. On a computer, move the cursor near the top-right corner to bring the eye back. On iPad, tap near the top-right corner and the eye appears for a few seconds.
+- A Label density choice in Settings: Few, Normal, or All. Normal is the default.
+- Thin leader lines connect a label to its object when the label has to sit farther away in a crowded spot.
+- On touch screens, when a tap could mean either of two objects close together, a "Which one?" list lets you pick the one you meant.
+- A How to Play page explains mouse, keyboard, and touch controls and how to enter System View. A Credits page lists the three.js library and its licence.
+- If the graphics stop working, a notice says so and offers a Reload button. Your atlas is saved first.
+
+### Changed
+
+- Muting and unmuting now fade the sound over a short moment instead of cutting it sharply.
+- Crowded areas are less cluttered: on Normal, minor labels stay hidden until you zoom in, and labels keep a little more space between them. Few shows fewer labels still. All shows labels as before.
+- Zoomed far out, objects are easier to tap or click, because the tap area around small objects is a little larger.
+- On iPad, tapping an object opens the Atlas panel so its card, with Enter System, is visible.
+- Buttons and controls are named more clearly, with short tooltips, such as Select, Tilted, Top-down, Galactic core, GM view, Player view, More, and Enter System. Less common choices sit under More.
+- Touch targets are at least 44 px. On touch devices, the interface always starts shown after a reload.
+- Existing saves still load, and settings such as volume and label density are kept on this device.
 
 ## [0.8.3a] — December 12, 2026 (America/Chicago)
 
