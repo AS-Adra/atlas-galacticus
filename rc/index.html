@@ -13752,7 +13752,7 @@ const HELP_DATA = {
             '<p class="note" style="margin:0 0 4px">' + uxI('info', 'sm') + ' Default lowered: was too loud. 100% is the old level.</p>' +
             uxSwitch('ux-st-sound', 'Sound', 'Off mutes everything. Also in the top bar.', uxSoundOn()) +
             uxSwitch('ux-st-music', 'Music', 'Ambient score. Off by default.', !!(window.AGAudio && AGAudio.isMusicOn())) +
-            (showSilent ? uxSwitch('ux-st-silent', 'Play sound with silent switch on', 'Off: the iPad silent switch also silences the atlas.', devicePrefs.playWithSilentOn) : '') +
+            (showSilent ? uxSwitch('ux-st-silent', 'Play sound with silent switch on', 'Off: follows your device silent switch. On iPad, Control Center Silent Mode may not mute app audio; use the Sound button or volume buttons instead.', devicePrefs.playWithSilentOn) : '') +
             '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" class="ag-ux-btn" id="ux-st-test">' + uxI('play', 'sm') + 'Play test sound</button></div><p class="note" id="ux-st-test-note" aria-live="polite"></p></section>' +
           '<section class="lbls" aria-labelledby="ux-st-lbl-h"><h3 id="ux-st-lbl-h">' + uxI('layers') + 'Map labels</h3>' +
             uxSeg('ux-st-density', 'Label density<br><small style="font-weight:400;color:#94a3b8">How many labels show in crowded areas</small>', [['few', 'Few'], ['normal', 'Normal'], ['all', 'All']], uxDensity()) +
