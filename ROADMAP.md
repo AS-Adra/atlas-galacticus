@@ -77,12 +77,11 @@ Full character-build trees, feat systems, and tactical grids stay out of Atlas.
 
 Travel and cinematic visuals planned for 0.9:
 
-- FTL transitions for Slip Space, Ghost Gates, and Wyrmways — short and lore-matched, respecting reduced motion, and using a simple fade on Low
+- Cinematic travel package (shipping together; may slip to 0.9.x as a set): a route-follow fly-by camera for cinematic flythroughs, short lore-matched FTL transitions for Slip Space, Ghost Gates, and Wyrmways (respecting reduced motion, with a simple fade on Low), and a director playback mode that chains fly-bys, transitions, and title cards
 - Glowing route pulses along trade, gate, and wyrmway lines
 - Arrival title cards when entering a system
 - Smooth fades between galaxy, sector, and system views
 - Black-hole gravitational lensing on High graphics
-- A route-follow fly-by camera for cinematic flythroughs (may slip to 0.9.x)
 
 ## 1.0 — Polish and an offline build
 
@@ -103,4 +102,3 @@ A short list of ideas for later, not a schedule:
 - A live shared player view
 - Local calendars
 - A mods system to swap out the SWOLEQuest setting
-- A director playback mode that chains fly-bys, transitions, and title cards
