@@ -14201,7 +14201,7 @@ const HELP_DATA = {
       const QC_SECTIONS = [['layers', 'Layers'], ['labels', 'Labels'], ['compass', 'Compass'], ['graphics', 'Graphics']];
       const QC_PRESET_NAMES = { currents: 'Aether currents', astrolabe: 'Grid and arms', politics: 'Politics', handout: 'Handout' };
       const QC_LAYER_SWITCHES = [['stars', 'Stars'], ['nebula', 'Nebulae'], ['satellites', 'Satellites'], ['hazards', 'Hazards']];
-      const QC_MORE_SWITCHES = [['labels', 'Labels'], ['factions', 'Territories'], ['routes', 'Routes'], ['grid', 'Grid'], ['heatmap', 'Aether map'], ['streamlines', 'Flow lines']];
+      const QC_MORE_SWITCHES = [['labels', 'Labels'], ['factions', 'Territories'], ['routes', 'Routes'], ['grid', 'Grid'], ['heatmap', 'Aether map'], ['streamlines', 'Flow lines'], ['stalks', 'Stalks']];
       var qcMoreOpen = false, ctxCurrentMode = 'aether';
       (function qcPrefs() {
         if (typeof devicePrefs.showCompass !== 'boolean') devicePrefs.showCompass = true;
@@ -14242,7 +14242,7 @@ const HELP_DATA = {
             '<span id="ag-qc-status" role="status" aria-live="polite"></span><button type="button" id="ag-qc-close" aria-label="Close quick settings" title="Close"><svg aria-hidden="true"><use href="#ag-icon-close"/></svg></button></div>' +
             '<div id="ag-qc-strip">' +
               '<section class="qc-card" data-qc-sec="layers" aria-labelledby="ag-qc-h-layers"><div class="qc-ch"><h3 id="ag-qc-h-layers">Layers</h3><span class="qc-chip" id="ag-qc-chip-layers"></span></div><div class="qc-chips" role="radiogroup" aria-label="Layer presets">' + chips + '</div><div class="qc-sw2">' + sw + '</div>' +
-              '<button type="button" id="ag-qc-more-btn" aria-expanded="false" aria-controls="ag-qc-more-grid"><svg aria-hidden="true"><use href="#ag-icon-layers"/></svg><span>More layers</span><span class="qc-more-sp"></span><span class="qc-more-cnt" id="ag-qc-more-cnt">6 switches</span><svg class="qc-more-chev" aria-hidden="true"><use href="#ag-icon-chevron-down"/></svg></button>' +
+              '<button type="button" id="ag-qc-more-btn" aria-expanded="false" aria-controls="ag-qc-more-grid"><svg aria-hidden="true"><use href="#ag-icon-layers"/></svg><span>More layers</span><span class="qc-more-sp"></span><span class="qc-more-cnt" id="ag-qc-more-cnt">7 switches</span><svg class="qc-more-chev" aria-hidden="true"><use href="#ag-icon-chevron-down"/></svg></button>' +
               '<div id="ag-qc-more-grid" class="qc-sw2 hidden">' + swMore + '</div></section>' +
               '<section class="qc-card" data-qc-sec="labels" aria-labelledby="ag-qc-h-labels"><div class="qc-ch"><h3 id="ag-qc-h-labels">Labels</h3><span class="qc-chip" id="ag-qc-chip-labels"></span></div>' + uxSeg('ag-qc-density', 'Label density', [['few', 'Few'], ['normal', 'Normal'], ['all', 'All']], uxDensity()) + uxSwitch('ag-qc-inside', 'Show count badges', '', devicePrefs.showInsideCount) + '</section>' +
               '<section class="qc-card" data-qc-sec="compass" aria-labelledby="ag-qc-h-compass"><div class="qc-ch"><h3 id="ag-qc-h-compass">Compass</h3><span class="qc-chip" id="ag-qc-chip-compass"></span></div>' + uxSwitch('ag-qc-compass', 'Show compass', 'The bearing band in galaxy view.', qcCompassOn()) + '</section>' +

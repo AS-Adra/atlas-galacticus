@@ -6,9 +6,33 @@ This file records user-visible changes to Atlas Galacticus, newest first. The pr
 
 The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-Current version: v0.8.3a.1, published December 16, 2026 (America/Chicago).
+Current version: v0.8.3b, December 25, 2026 (America/Chicago).
 
 Live app: https://as-adra.github.io/atlas-galacticus/
+
+## [0.8.3b] — December 25, 2026 (America/Chicago)
+
+Procedural landmarks and editors, a quick-settings carousel, a collapsible Context Panel, and a cleaner start screen and menu.
+
+### Added
+
+- Generated civilization landmarks in six styles: obelisk, ringed cathedral, ziggurat, crescent, cage, and rib spire. The same seed always gives the same landmark. Far away, a landmark shows as its faction's emblem; up close, it shows as the full model.
+- A generator sheet for landmarks, factions, stations, and celestial objects. Each generated part, such as a name, style, or colour, can be rerolled, edited, or locked on its own, and locked choices are kept when the rest is generated again. Generated names and traits stay marked as placeholders until you accept them. A megastructure can be turned into a generated landmark with "Make landmark".
+- A quick-settings carousel: a small button below the compass opens a swipeable bar with Layers, Labels, Compass, and Graphics sections. The Layers section offers the layer presets, the main layer switches, and a "More layers" row with 7 switches: Labels, Territories, Routes, Grid, Aether map, Flow lines, and Stalks. Changing a layer by hand switches the preset to "Custom".
+- The Stalks switch, which turns the height lines from objects down to the galactic plane on or off, is back in "More layers".
+- A compass on/off switch in Settings and in the quick-settings carousel hides the top bearing band in galaxy view.
+- A collapsible Context Panel in the bottom-left corner shows the legend for the current view, such as the Aether current chart or faction territories.
+- Satellite galaxies open into their own interior view, with count badges that show how many objects are inside a satellite.
+- An About dialog, opened from the start screen or the Menu, describes the atlas and its credits.
+- New Atlas now asks before it replaces an atlas that is autosaved on this device.
+
+### Changed
+
+- The menu, start screen, browser title, and Player copy use the name of the atlas you have loaded.
+- The bottom-left Map Overlays panel is retired; its layer switches now live in the quick-settings carousel.
+- The start screen hides the map controls behind it, and small footer text was cleaned up.
+- The compass mark is easier to read, with thicker ticks and a larger north marker.
+- Existing saves still load, and settings such as volume, label density, and the compass choice are kept on this device.
 
 ## [0.8.3a.1] — December 16, 2026 (America/Chicago)
 

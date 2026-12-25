@@ -2,7 +2,7 @@
 
 Atlas Galacticus is in development. This is the public plan through 1.0. It does not promise dates; the order and details of unreleased work can change as the work proceeds.
 
-Current version: [v0.8.3a.1](CHANGELOG.md) (December 16, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, faction emblems, goals and standing, attitudes, era filtering, handout cards, crew that move with your ship, and now soft gradient voids, storm tracks, and the 22 remaining Sea of Souls objects are in place, built on the Sea of Souls natural galaxy. Low quality is the old Medium look.
+Current version: [v0.8.3b](CHANGELOG.md) (December 25, 2026, America/Chicago). Seeded spiral-galaxy generation, the Diffuse ISM / Galactic Cirrus haze, level soundscapes, smarter labels on smaller screens, a People tab for factions, orgs, and characters, secrets and a Player view, faction territory, faction emblems, goals and standing, attitudes, era filtering, handout cards, crew that move with your ship, and now soft gradient voids, storm tracks, and the 22 remaining Sea of Souls objects are in place, built on the Sea of Souls natural galaxy. Low quality is the old Medium look.
 
 Live app: https://as-adra.github.io/atlas-galacticus/
 
@@ -58,6 +58,8 @@ A richer look for the High quality setting. Sound reacts to the view, such as zo
 
 Compendium v1 lets you export and import single factions, celestial objects, stations, vehicles, and audio recipes, and gather them into named Compendium packs. Compendium exports are private by default, and a Player-safe copy leaves out secrets. A vehicle editor for ships is planned here or, if its design is not ready, with the ship objects in 0.9.
 
+Procedural visuals expand in this release: **generated stations** (orbital rings, truss shipyards, citadel hubs, and relays) first, then **generated celestial bodies** (rocky, gas giant, ice, volcanic, and ringed worlds), carrying their look consistently into Player-safe copies without exposing hidden seeds. **Procedural nebula filaments** are also planned here and will automatically slip to 0.9 if Compendium v1 or reactive audio needs the room.
+
 ## 0.8.5 — Calendar
 
 An in-world calendar, using the date space that saves already keep. It uses the Galactic Standard Calendar: days of 24 hours and years of 365.25 days, counted from year 0, with earlier years shown as BP. Slipspace time-debt is shown as a trip detail. A Deep-Time index and a way to scrub through eras and dates help with long timelines, and dates can say how precise they are, so deep or secret dates are never shown as more exact than they are. A Hidden record's date is never shown to players. Local calendars come later.
@@ -86,6 +88,8 @@ Travel and cinematic visuals planned for 0.9:
 - Arrival title cards when entering a system
 - Smooth fades between galaxy, sector, and system views
 - Black-hole gravitational lensing on High graphics
+
+Procedural visuals in 0.9 add **generated ships** (scouts, freighters, cruisers, carriers, and flagships) alongside property and fleet objects, plus **visual star-system layouts** (log-compressed orbits, asteroid belts, moons, and habitable-zone bands; deeper astrophysical orbital tuning slips to 1.0.x if 0.9 runs tight).
 
 ## 1.0 — Polish and an offline build
 
