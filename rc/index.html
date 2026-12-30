@@ -827,6 +827,29 @@ body.touch-ui .ag-kind-chip{min-height:44px;font-size:13px;padding:0 12px}
   </style>
   <style id="ag-node-ring-css">[data-anode].is-node-selected { border-color: #fbbf24 !important; box-shadow: 0 0 0 1px rgba(251,191,36,0.7); }</style>
   <style id="ag-action-row-css">#inspector-form .ag-action-row { min-height: 44px; } #inspector-form .ag-action-row .ag-btn, #inspector-form .ag-action-row button { min-height: 44px; box-sizing: border-box; }</style>
+<style id="ag-v084-debug-css">
+  #ag-v084-perf { position: fixed; left: 12px; top: 124px; z-index: 46; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(7, 11, 22, 0.86); border: 1px solid rgba(251, 191, 36, 0.35); color: #e2e8f0; font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.45); pointer-events: auto; }
+  #ag-v084-perf.hidden { display: none !important; }
+  #ag-v084-perf .ag-pf-k { color: #94a3b8; font-weight: 500; margin-right: 3px; }
+  #ag-v084-perf .ag-pf-v { color: #fde68a; }
+  #ag-v084-perf .ag-pf-close { margin-left: 4px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 13px; line-height: 1; padding: 0 2px; }
+  #ag-v084-perf .ag-pf-close:hover { color: #fff; }
+  #ag-v084-bm-bar { position: fixed; left: 12px; bottom: 56px; z-index: 46; display: flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 10px; background: rgba(7, 11, 22, 0.86); border: 1px solid rgba(148, 163, 184, 0.3); color: #e2e8f0; font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; backdrop-filter: blur(8px); pointer-events: auto; }
+  #ag-v084-bm-bar.hidden { display: none !important; }
+  #ag-v084-bm-bar button { padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(30, 41, 59, 0.7); color: #cbd5e1; cursor: pointer; font: inherit; }
+  #ag-v084-bm-bar button:hover { color: #fde68a; border-color: rgba(251, 191, 36, 0.5); }
+  #ag-v084-bm-bar button.active { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.7); color: #fef08a; }
+  #ag-v084-density-dbg { position: fixed; left: 12px; bottom: 92px; z-index: 47; width: 280px; padding: 10px; border-radius: 12px; background: rgba(7, 11, 22, 0.92); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0; font: 500 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; backdrop-filter: blur(10px); box-shadow: 0 10px 28px rgba(0,0,0,0.55); pointer-events: auto; }
+  #ag-v084-density-dbg.hidden { display: none !important; }
+  #ag-v084-density-dbg .ag-dd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 700; color: #fde68a; }
+  #ag-v084-density-dbg .ag-dd-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  #ag-v084-density-dbg .ag-dd-tabs button { flex: 1; padding: 4px 2px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.28); background: rgba(30,41,59,0.7); color: #cbd5e1; cursor: pointer; font: 600 10px/1.1 ui-monospace, monospace; }
+  #ag-v084-density-dbg .ag-dd-tabs button.active { background: rgba(251,191,36,0.22); border-color: rgba(251,191,36,0.7); color: #fef08a; }
+  #ag-v084-density-dbg canvas { display: block; width: 256px; height: 256px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.28); background: #030408; }
+  #ag-v084-density-dbg .ag-dd-meta { margin-top: 6px; font-size: 10px; color: #94a3b8; line-height: 1.4; }
+  #ag-v084-density-dbg .ag-dd-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+  #ag-v084-density-dbg .ag-dd-close:hover { color: #fff; }
+</style>
   <style id="ag-focus-btn-css">
 /* ===== PASTE-IN START: Focus button CSS (v0.6.7). Relies on tokens.css + components.css. No blur. ===== */
 .ag-btn-focus {
@@ -1570,6 +1593,11 @@ body.ag-splash-open>header,body.ag-splash-open>#bearing-bar,body.ag-splash-open>
               <option value="high">High</option>
             </select>
           </label>
+          <div class="gm-only border-t border-slate-700/80 my-1"></div>
+          <div class="gm-only ag-menu-head">Debug (GM)</div>
+          <button id="btn-v084-perf" type="button" class="gm-only w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5" title="Toggle on-screen draw calls, triangles, FPS and tier readout"><span>Performance readout</span></button>
+          <button id="btn-v084-bookmarks" type="button" class="gm-only w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5" title="Toggle V1-V6 review camera bookmarks"><span>Camera bookmarks (V1–V6)</span></button>
+          <button id="btn-v084-density" type="button" class="gm-only w-full justify-start p-1.5 px-2.5 rounded-lg text-xs text-slate-300 hover:text-amber-200 hover:bg-slate-800/70 flex items-center gap-1.5" title="Inspect 256x256 3-channel density field (old, young, gas/dust)"><span>Density field debug</span></button>
         </div>
       </div>
       <div class="w-px h-5 bg-slate-700/80 mx-0.5"></div>
@@ -10198,6 +10226,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         document.body.classList.toggle('view-player', isPlayer());
         document.getElementById('btn-view-gm').classList.toggle('active', !isPlayer());
         document.getElementById('btn-view-player').classList.toggle('active', isPlayer());
+        if (typeof v084SyncDebugVisibility === 'function') v084SyncDebugVisibility();
         if (typeof ctxSync === 'function') ctxSync();
       }
       function setViewMode(mode) {
@@ -17718,6 +17747,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         optDisposeGroup(layers.optical);
         OPT.key = key; OPT.tier = tier; OPT.built = true;
         OPT.clouds = null; OPT.cloudMaskTex = null; OPT.nebAtlas = null; OPT.nebKnots = null; OPT.arches = null;
+        if (typeof optEnsureDensityField === 'function') optEnsureDensityField(cfg);
         const T = OPT_TIERS[tier];
         layers.optical.add(optBackground(tier));
         const baked = optBakeDisk(T.disk, tier);
@@ -17941,6 +17971,533 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           OPT.arches.visible = qcLayerMatch() !== 'natural';
         }
       }
+
+      // =========================================================================
+      // v0.8.4: Camera bookmarks (V1-V6), GM perf readout, and 3-channel density field
+      // =========================================================================
+      var V084_DENSITY = null;
+      var V084_SCALE_HEIGHTS = Object.freeze({ young: 0.55, gas: 1.10, old: 1.85 });
+
+      function v084Sech2(yWu, h) {
+        const u = Math.min(20, Math.abs(Number(yWu) || 0) / Math.max(1e-4, h));
+        const c = Math.cosh(u);
+        return 1 / (c * c);
+      }
+      function v084VerticalProfile(yWu) {
+        return {
+          young: v084Sech2(yWu, V084_SCALE_HEIGHTS.young),
+          gas:   v084Sech2(yWu, V084_SCALE_HEIGHTS.gas),
+          old:   v084Sech2(yWu, V084_SCALE_HEIGHTS.old)
+        };
+      }
+      function v084DensitySeedKey(cfg) {
+        const c = cfg || getGalaxyConfig();
+        const sp = (c.spines || []).map(s =>
+          [s.id || '', (s.r0 || 0).toFixed(2), (s.alpha0 || 0).toFixed(1), (s.sweep || 0).toFixed(1), (s.b || 0).toFixed(4), (s.w0 || 0).toFixed(2), (s.w1 || 0).toFixed(2), (s.weight || 0).toFixed(3)].join(',')
+        ).join(';');
+        return [c.mode || 'canon', c.seed || 'sos', c.barAngle || 75, c.barA || 22, c.barB || 4, c.galR || 125, sp].join('|');
+      }
+
+      // Deterministic 256x256 3-channel density field baked once per galaxy seed (not wired into rendering)
+      function optBuildDensityField(cfg) {
+        const c = cfg || getGalaxyConfig();
+        const seedKey = v084DensitySeedKey(c);
+        const size = 256;
+        const galR = c.galR || 125;
+        const galScale = galR / 125;
+        const R = 140 * galScale;
+        const k = size / (2 * R), cx = size / 2;
+        const R_d = 0.30 * galR;
+        const R_d_young = 1.5 * R_d;
+        const R_Z = 0.45 * galR;
+        const deltaYoungW = -0.25;
+        const deltaGasW = -0.40;
+        const ba = (c.barAngle || 75) * OPT_D2R, bx = Math.sin(ba), by = Math.cos(ba);
+        const barA = c.barA || 22, barB = c.barB || 4;
+        const seedNum = optFnv('density-field|' + seedKey);
+        const seedOffX = ((seedNum & 1023) / 1024) * 37.3;
+        const seedOffY = (((seedNum >>> 10) & 1023) / 1024) * 41.7;
+
+        // Pre-sample arm spines with outward normal (+n = convex/downstream, -n = concave/inner edge)
+        const spines = (c.spines || []).map(sp => {
+          const pts = [], N = Math.max(40, Math.round((sp.sweep || 180) * 0.75));
+          let rMin = 1e9, rMax = 0, wMax = 0;
+          for (let s = 0; s <= N; s++) {
+            const t = s / N, fr = optSpineFrame(sp, t);
+            if (fr.p.r < rMin) rMin = fr.p.r;
+            if (fr.p.r > rMax) rMax = fr.p.r;
+            if (fr.p.w > wMax) wMax = fr.p.w;
+            pts.push({ x: fr.p.x, y: fr.p.y, r: fr.p.r, w: fr.p.w, t, nx: fr.nx, ny: fr.ny });
+          }
+          return { sp, pts, rMin: Math.max(0, rMin - wMax * 3.5 - 6), rMax: rMax + wMax * 3.5 + 6 };
+        });
+
+        const rawOld = new Float32Array(size * size);
+        const rawYoung = new Float32Array(size * size);
+        const rawGas = new Float32Array(size * size);
+        const rgba = new Uint8Array(size * size * 4);
+
+        let sumOld = 0, sumYoung = 0, sumGas = 0;
+        let maxOld = 0, maxYoung = 0, maxGas = 0;
+
+        for (let j = 0; j < size; j++) {
+          const y = (cx - j - 0.5) / k;
+          for (let i = 0; i < size; i++) {
+            const x = (i + 0.5 - cx) / k;
+            const r = Math.hypot(x, y);
+            const idx = j * size + i;
+            const p4 = idx * 4;
+            if (r > R) {
+              rgba[p4] = 0; rgba[p4 + 1] = 0; rgba[p4 + 2] = 0; rgba[p4 + 3] = 255;
+              continue;
+            }
+            const edgeTaper = optSmooth(R, R * 0.78, r);
+            const micro = 0.90 + 0.20 * optFbm(x * 0.055 + seedOffX, y * 0.055 + seedOffY, 3);
+
+            // Evaluate arm contributions across all spines
+            let aOld = 0, aYoung = 0, aGas = 0;
+            for (let si = 0; si < spines.length; si++) {
+              const S = spines[si];
+              if (r < S.rMin || r > S.rMax) continue;
+              const pts = S.pts;
+              let best = 1e9, bi = 0;
+              for (let q = 0; q < pts.length; q++) {
+                const p = pts[q], dx = x - p.x, dy = y - p.y, dd = dx * dx + dy * dy;
+                if (dd < best) { best = dd; bi = q; }
+              }
+              let dist = Math.sqrt(best), bp = pts[bi];
+              for (let ia = Math.max(0, bi - 2); ia < Math.min(pts.length - 1, bi + 2); ia++) {
+                const A = pts[ia], B = pts[ia + 1];
+                const ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1;
+                const tt = optClamp(((x - A.x) * ex + (y - A.y) * ey) / L2, 0, 1);
+                const qx = A.x + ex * tt, qy = A.y + ey * tt, dd = Math.hypot(x - qx, y - qy);
+                if (dd < dist) {
+                  dist = dd;
+                  bp = { x: qx, y: qy, r: optLerp(A.r, B.r, tt), w: optLerp(A.w, B.w, tt), t: optLerp(A.t, B.t, tt), nx: optLerp(A.nx, B.nx, tt), ny: optLerp(A.ny, B.ny, tt) };
+                }
+              }
+              const w = Math.max(1.0, bp.w);
+              if (dist > w * 3.0) continue;
+              const ends = optSmooth(0.0, 0.06, bp.t) * optSmooth(1.0, 0.84, bp.t);
+              const spW = S.sp.weight || 0.15;
+              const gain = 0.45 + 0.75 * optClamp(spW / 0.27, 0, 1.3);
+              // Signed normal offset: - = concave/inner edge, + = convex/downstream edge
+              const side = (x - bp.x) * bp.nx + (y - bp.y) * bp.ny;
+              // Weak arm contrast for old stars
+              const gOld = Math.exp(-Math.pow(side / (1.05 * w), 2)) * ends * gain;
+              aOld += gOld;
+              // Young OB stars: Gaussian across arm peaking at -0.25w (+0.15w downstream of -0.40w dust lane)
+              const dY = side - deltaYoungW * w;
+              const gYoung = Math.exp(-Math.pow(dY / (0.50 * w), 2)) * ends * gain;
+              aYoung += gYoung;
+              // Gas/dust: Gaussian peaking at -0.40w (anchored to visible concave/inner dust lane)
+              const dG = side - deltaGasW * w;
+              const gGas = Math.exp(-Math.pow(dG / (0.36 * w), 2)) * ends * gain;
+              aGas += gGas;
+            }
+
+            // Channel 1 (R): rho_old = exp disk * (1 + 0.25 * A_arm) + Sersic n=2 bulge + bar
+            const diskExp = Math.exp(-r / R_d) * (1 + 0.25 * Math.min(1.5, aOld));
+            const bulge = 0.85 * Math.exp(-Math.sqrt(r / (4.5 * galScale)));
+            const u = x * bx + y * by, v = -x * by + y * bx;
+            const bar = 0.55 * Math.exp(-Math.abs(u) / (barA * 0.72)) * Math.exp(-Math.pow(v / (barB * 1.45), 2)) * optSmooth(barA * 1.5, barA * 0.85, Math.abs(u));
+            const valOld = optClamp((diskExp * 0.62 + bulge * 0.55 + bar * 0.52) * edgeTaper, 0, 1);
+
+            // Channel 2 (G): rho_young = arm Gaussian at +0.15w * exp(-R/R_d_young) + weak inter-arm floor (~3-5x arm contrast)
+            const radYoung = Math.exp(-r / R_d_young);
+            const youngCore = optSmooth(4.5 * galScale, 14 * galScale, r);
+            const valYoung = optClamp((0.18 * radYoung + 0.78 * Math.min(1.3, aYoung) * radYoung * youngCore) * micro * edgeTaper, 0, 1);
+
+            // Channel 3 (B): rho_gas/dust = inner-edge arm Gaussian at -0.10w * exp(-R/R_Z) + weak inter-arm floor
+            const radGas = Math.exp(-r / R_Z);
+            const barDust = 0.28 * Math.exp(-Math.abs(u) / (barA * 0.85)) * Math.exp(-Math.pow((v - 1.3 * galScale * Math.sign(u || 1)) / (barB * 0.55), 2)) * optSmooth(barA * 1.15, barA * 0.75, Math.abs(u));
+            const valGas = optClamp((0.08 * Math.exp(-r / (1.3 * R_Z)) + 0.88 * Math.min(1.35, aGas) * radGas + barDust) * micro * edgeTaper, 0, 1);
+
+            rawOld[idx] = valOld;
+            rawYoung[idx] = valYoung;
+            rawGas[idx] = valGas;
+            sumOld += valOld; sumYoung += valYoung; sumGas += valGas;
+            if (valOld > maxOld) maxOld = valOld;
+            if (valYoung > maxYoung) maxYoung = valYoung;
+            if (valGas > maxGas) maxGas = valGas;
+
+            rgba[p4]     = Math.round(valOld * 255);
+            rgba[p4 + 1] = Math.round(valYoung * 255);
+            rgba[p4 + 2] = Math.round(valGas * 255);
+            rgba[p4 + 3] = 255;
+          }
+        }
+
+        // Deterministic FNV-1a 32-bit hash of the baked 256^2 buffer
+        let hash = 2166136261;
+        for (let i = 0; i < rgba.length; i++) { hash ^= rgba[i]; hash = Math.imul(hash, 16777619); }
+        const hashHex = (hash >>> 0).toString(16).padStart(8, '0');
+
+        const tex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.generateMipmaps = false;
+        tex.flipY = false;
+        tex.needsUpdate = true;
+
+        const Npix = size * size;
+        return {
+          size, R, galR, galScale, seedKey, hash: hashHex,
+          params: { R_d, R_d_young, R_Z, deltaYoungW, deltaGasW, barAngle: c.barAngle || 75, barA, barB },
+          scaleHeights: V084_SCALE_HEIGHTS,
+          stats: {
+            old:   { max: Number(maxOld.toFixed(4)),   mean: Number((sumOld / Npix).toFixed(4)) },
+            young: { max: Number(maxYoung.toFixed(4)), mean: Number((sumYoung / Npix).toFixed(4)) },
+            gas:   { max: Number(maxGas.toFixed(4)),   mean: Number((sumGas / Npix).toFixed(4)) }
+          },
+          rawOld, rawYoung, rawGas, rgba, tex
+        };
+      }
+
+      function optEnsureDensityField(cfg, force) {
+        const c = cfg || getGalaxyConfig();
+        const key = v084DensitySeedKey(c);
+        if (!force && V084_DENSITY && V084_DENSITY.seedKey === key) return V084_DENSITY;
+        if (V084_DENSITY && V084_DENSITY.tex) V084_DENSITY.tex.dispose();
+        V084_DENSITY = optBuildDensityField(c);
+        if (v084DensityDbgVisible) v084RenderDensityCanvas();
+        return V084_DENSITY;
+      }
+
+      function v084SampleDensity(xKly, yKly, yWu) {
+        const F = optEnsureDensityField();
+        const k = F.size / (2 * F.R), cx = F.size / 2;
+        const fx = xKly * k + cx - 0.5;
+        const fy = cx - yKly * k - 0.5;
+        const x0 = optClamp(Math.floor(fx), 0, F.size - 1), x1 = Math.min(F.size - 1, x0 + 1);
+        const y0 = optClamp(Math.floor(fy), 0, F.size - 1), y1 = Math.min(F.size - 1, y0 + 1);
+        const tx = optClamp(fx - x0, 0, 1), ty = optClamp(fy - y0, 0, 1);
+        const bilerp = (arr) => {
+          const a = arr[y0 * F.size + x0], b = arr[y0 * F.size + x1];
+          const c = arr[y1 * F.size + x0], d = arr[y1 * F.size + x1];
+          return optLerp(optLerp(a, b, tx), optLerp(c, d, tx), ty);
+        };
+        const vp = yWu !== undefined ? v084VerticalProfile(yWu) : { old: 1, young: 1, gas: 1 };
+        return {
+          old:   bilerp(F.rawOld) * vp.old,
+          young: bilerp(F.rawYoung) * vp.young,
+          gas:   bilerp(F.rawGas) * vp.gas
+        };
+      }
+
+      function v084ArmCrossSection(spineIndex, t) {
+        const spines = optSpines();
+        const sp = spines[spineIndex || 0];
+        if (!sp) return null;
+        const fr = optSpineFrame(sp, t !== undefined ? t : 0.42);
+        const samples = [];
+        let bestY = { offsetW: 0, val: -1 }, bestG = { offsetW: 0, val: -1 };
+        for (let k = -20; k <= 20; k++) {
+          const ow = k * 0.05;
+          const x = fr.p.x + fr.nx * ow * fr.p.w;
+          const y = fr.p.y + fr.ny * ow * fr.p.w;
+          const s = v084SampleDensity(x, y, 0);
+          samples.push({ offsetW: Number(ow.toFixed(2)), old: s.old, young: s.young, gas: s.gas });
+          if (s.young > bestY.val) bestY = { offsetW: Number(ow.toFixed(2)), val: s.young };
+          if (s.gas > bestG.val) bestG = { offsetW: Number(ow.toFixed(2)), val: s.gas };
+        }
+        return { spineId: sp.id || 0, t: t !== undefined ? t : 0.42, w: fr.p.w, peakYoungOffsetW: bestY.offsetW, peakGasOffsetW: bestG.offsetW, samples };
+      }
+
+      // ---- GM-only Density Field Debug Overlay (DOM canvas, 0 draw calls) ----
+      var v084DensityDbgEl = null, v084DensityCanvas = null, v084DensityMeta = null;
+      var v084DensityDbgVisible = false, v084DensityChannel = 'old';
+
+      function v084EnsureDensityDbgEl() {
+        if (v084DensityDbgEl) return v084DensityDbgEl;
+        const el = document.createElement('div');
+        el.id = 'ag-v084-density-dbg';
+        el.className = 'gm-only hidden';
+        el.innerHTML =
+          '<div class="ag-dd-head"><span>Density Field (256²)</span><button type="button" class="ag-dd-close" title="Close">&times;</button></div>' +
+          '<div class="ag-dd-tabs">' +
+            '<button type="button" data-ch="old">ρ_old</button>' +
+            '<button type="button" data-ch="young">ρ_young</button>' +
+            '<button type="button" data-ch="gas">ρ_gas</button>' +
+            '<button type="button" data-ch="rgb">RGB</button>' +
+          '</div>' +
+          '<canvas width="256" height="256"></canvas>' +
+          '<div class="ag-dd-meta"></div>';
+        document.body.appendChild(el);
+        v084DensityDbgEl = el;
+        v084DensityCanvas = el.querySelector('canvas');
+        v084DensityMeta = el.querySelector('.ag-dd-meta');
+        el.querySelector('.ag-dd-close').addEventListener('click', () => v084SetDensityDebug(false));
+        el.querySelectorAll('.ag-dd-tabs button').forEach(btn => {
+          btn.addEventListener('click', () => v084SetDensityDebug(btn.dataset.ch));
+        });
+        return el;
+      }
+
+      function v084RenderDensityCanvas() {
+        if (!v084DensityCanvas) return;
+        const F = optEnsureDensityField();
+        const ctx = v084DensityCanvas.getContext('2d');
+        const img = ctx.createImageData(F.size, F.size), out = img.data;
+        const ch = v084DensityChannel;
+        for (let i = 0; i < F.size * F.size; i++) {
+          const p = i * 4;
+          if (ch === 'old') {
+            const v = F.rawOld[i];
+            out[p]     = Math.round(optClamp(v * 1.15, 0, 1) * 255);
+            out[p + 1] = Math.round(optClamp(Math.pow(v, 1.15) * 0.88, 0, 1) * 255);
+            out[p + 2] = Math.round(optClamp(Math.pow(v, 1.8) * 0.48, 0, 1) * 255);
+          } else if (ch === 'young') {
+            const v = F.rawYoung[i];
+            out[p]     = Math.round(optClamp(Math.pow(v, 1.6) * 0.72, 0, 1) * 255);
+            out[p + 1] = Math.round(optClamp(Math.pow(v, 0.95) * 0.92, 0, 1) * 255);
+            out[p + 2] = Math.round(optClamp(Math.pow(v, 0.75) * 1.1, 0, 1) * 255);
+          } else if (ch === 'gas') {
+            const v = F.rawGas[i];
+            out[p]     = Math.round(optClamp(Math.pow(v, 1.1) * 0.95, 0, 1) * 255);
+            out[p + 1] = Math.round(optClamp(Math.pow(v, 0.85) * 0.82, 0, 1) * 255);
+            out[p + 2] = Math.round(optClamp(Math.pow(v, 0.9) * 0.42, 0, 1) * 255);
+          } else {
+            out[p]     = F.rgba[p];
+            out[p + 1] = F.rgba[p + 1];
+            out[p + 2] = F.rgba[p + 2];
+          }
+          out[p + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        if (v084DensityDbgEl) {
+          v084DensityDbgEl.querySelectorAll('.ag-dd-tabs button').forEach(b => b.classList.toggle('active', b.dataset.ch === ch));
+        }
+        if (v084DensityMeta) {
+          const st = ch === 'rgb' ? F.stats.young : F.stats[ch];
+          v084DensityMeta.textContent =
+            'ch: ' + ch + ' | max ' + st.max.toFixed(2) + ' mean ' + st.mean.toFixed(2) +
+            ' | h(y/g/o): ' + V084_SCALE_HEIGHTS.young + '/' + V084_SCALE_HEIGHTS.gas + '/' + V084_SCALE_HEIGHTS.old + ' wu' +
+            ' | hash: ' + F.hash;
+        }
+      }
+
+      function v084SetDensityDebug(chOrFalse) {
+        if (isPlayer() || chOrFalse === false || chOrFalse === null) {
+          v084DensityDbgVisible = false;
+          if (v084DensityDbgEl) v084DensityDbgEl.classList.add('hidden');
+          return { visible: false, channel: v084DensityChannel };
+        }
+        const ch = ['old', 'young', 'gas', 'rgb'].includes(chOrFalse) ? chOrFalse : v084DensityChannel;
+        v084DensityChannel = ch;
+        v084DensityDbgVisible = true;
+        const el = v084EnsureDensityDbgEl();
+        el.classList.remove('hidden');
+        v084RenderDensityCanvas();
+        return { visible: true, channel: v084DensityChannel };
+      }
+
+      // ---- GM-only Performance Readout (DOM overlay, hidden by default, 0 draw calls) ----
+      var v084PerfEl = null, v084PerfVisible = false;
+      var v084PerfFpsSmooth = 0, v084PerfLastDom = 0;
+      var v084PerfSnap = { calls: 0, triangles: 0, fps: 0, fpsRaw: 0, tier: 'low' };
+
+      function v084EnsurePerfEl() {
+        if (v084PerfEl) return v084PerfEl;
+        const el = document.createElement('div');
+        el.id = 'ag-v084-perf';
+        el.className = 'gm-only hidden';
+        el.innerHTML =
+          '<span><span class="ag-pf-k">TIER</span><span class="ag-pf-v" data-pf="tier">-</span></span>' +
+          '<span><span class="ag-pf-k">CALLS</span><span class="ag-pf-v" data-pf="calls">0</span></span>' +
+          '<span><span class="ag-pf-k">TRIS</span><span class="ag-pf-v" data-pf="tris">0</span></span>' +
+          '<span><span class="ag-pf-k">FPS</span><span class="ag-pf-v" data-pf="fps">0</span></span>' +
+          '<button type="button" class="ag-pf-close" title="Hide performance readout">&times;</button>';
+        document.body.appendChild(el);
+        v084PerfEl = el;
+        el.querySelector('.ag-pf-close').addEventListener('click', () => v084SetPerfVisible(false));
+        return el;
+      }
+
+      function v084PerfRenderDom() {
+        if (!v084PerfEl) return;
+        const q = (k) => v084PerfEl.querySelector('[data-pf="' + k + '"]');
+        q('tier').textContent = String(v084PerfSnap.tier || optTier()).toUpperCase();
+        q('calls').textContent = String(v084PerfSnap.calls);
+        q('tris').textContent = String(v084PerfSnap.triangles);
+        q('fps').textContent = v084PerfSnap.fps.toFixed(1);
+      }
+
+      function v084SetPerfVisible(v) {
+        if (isPlayer() || !v) {
+          v084PerfVisible = false;
+          if (v084PerfEl) v084PerfEl.classList.add('hidden');
+          return false;
+        }
+        v084PerfVisible = true;
+        const el = v084EnsurePerfEl();
+        el.classList.remove('hidden');
+        v084PerfRenderDom();
+        return true;
+      }
+
+      function v084PerfTick(now, dt) {
+        const instFps = dt > 1e-4 ? Math.min(240, 1 / dt) : 0;
+        if (instFps > 0) v084PerfFpsSmooth = v084PerfFpsSmooth > 0 ? (v084PerfFpsSmooth * 0.9 + instFps * 0.1) : instFps;
+        const ri = renderer && renderer.info && renderer.info.render ? renderer.info.render : { calls: 0, triangles: 0 };
+        v084PerfSnap = {
+          calls: ri.calls,
+          triangles: ri.triangles,
+          fps: Number((v084PerfFpsSmooth || fpsNow || 0).toFixed(1)),
+          fpsRaw: fpsNow,
+          tier: optTier()
+        };
+        if (v084PerfVisible && !isPlayer() && now - v084PerfLastDom >= 200) {
+          v084PerfLastDom = now;
+          v084PerfRenderDom();
+        }
+      }
+
+      // ---- Camera Bookmarks (V1-V6) ----
+      var v084BmBarEl = null, v084BmBarVisible = false, v084LastBookmark = null;
+
+      function v084ResolveBookmark(id) {
+        const key = String(id || '').toUpperCase();
+        const spines = optSpines();
+        const primary = spines[0] || null;
+        if (key === 'V1') {
+          return { id: 'V1', label: 'V1 Natural 24°', preset: 'natural', elevDeg: 24, theta: 0.62, phi: (90 - 24) * OPT_D2R, radius: 88, target: [0, 0, 0], equivalent: false, note: 'Natural 24° overview' };
+        }
+        if (key === 'V2') {
+          return { id: 'V2', label: 'V2 Strategic 12°', preset: 'astrolabe', elevDeg: 12, theta: 0.62, phi: (90 - 12) * OPT_D2R, radius: 88, target: [0, 0, 0], equivalent: false, note: 'Strategic 12° overview' };
+        }
+        if (key === 'V3') {
+          // Approach (~15 wu, inside an outer arm footprint looking toward core)
+          const fr = primary ? optSpineFrame(primary, 0.56) : null;
+          const wp = fr ? optW(fr.p.x, fr.p.y, 0) : new THREE.Vector3(18, 0, 22);
+          const theta = Math.atan2(wp.x, wp.z);
+          const inward = wp.clone().multiplyScalar(0.68);
+          return { id: 'V3', label: 'V3 Approach', preset: 'natural', elevDeg: 14, theta, phi: (90 - 14) * OPT_D2R, radius: 15, target: [inward.x, 0, inward.z], equivalent: true, note: 'Nearest current equivalent: ~15 wu over outer primary arm looking toward core (foreground banks & haze in I-2/I-3)' };
+        }
+        if (key === 'V4') {
+          // Inside-arm (~3 wu, height ~1 wu, looking at core)
+          const fr = primary ? optSpineFrame(primary, 0.48) : null;
+          const wp = fr ? optW(fr.p.x, fr.p.y, 0) : new THREE.Vector3(14, 0, 18);
+          const theta = Math.atan2(wp.x, wp.z);
+          const dirToCore = wp.clone().normalize().multiplyScalar(-3.0);
+          const tgt = wp.clone().add(dirToCore);
+          return { id: 'V4', label: 'V4 Inside-arm', preset: 'natural', elevDeg: 18, theta, phi: (90 - 18) * OPT_D2R, radius: 3.0, target: [tgt.x, 0.07, tgt.z], equivalent: true, note: 'Nearest current equivalent: inside primary arm at ~3 wu, camera height ~1 wu looking at core (foreground banks & haze in I-2/I-3)' };
+        }
+        if (key === 'V5') {
+          // System handoff (nearest current equivalent: close pre-handoff zoom on a canonical star)
+          const ent = entById('sos-s01') || state.entities.find(e => e.type === 'star' && !e.parentId);
+          const wp = ent ? opticalVisualPos(ent, new THREE.Vector3()) : new THREE.Vector3(0, 0, 0);
+          return { id: 'V5', label: 'V5 System handoff', preset: 'natural', elevDeg: 22, theta: 0.62, phi: (90 - 22) * OPT_D2R, radius: 3.5, target: [wp.x, wp.y, wp.z], targetEntityId: ent ? ent.id : null, equivalent: true, note: 'Nearest current equivalent: close-approach zoom (3.5 wu) on canonical star before scope switch (continuous zoom handoff in I-4)' };
+        }
+        if (key === 'V6') {
+          // Nebula-in-arm: catalogue nebula inside an arm at 12 deg
+          const ent = entById('sos-n05') || entById('sos-n04') || state.entities.find(e => e.type === 'nebula' && !e.parentId && !(e.tags || []).includes('satellite-galaxy'));
+          const wp = ent ? optW(ent.x / 1000, ent.y / 1000, (ent.z || 0) / 1000) : (primary ? optW(optSpinePoint(primary, 0.44).x, optSpinePoint(primary, 0.44).y, 0) : new THREE.Vector3(-1.5, 0, 17));
+          const theta = Math.atan2(wp.x, wp.z) + 0.55;
+          return { id: 'V6', label: 'V6 Nebula-in-arm', preset: 'natural', elevDeg: 12, theta, phi: (90 - 12) * OPT_D2R, radius: 12, target: [wp.x, 0, wp.z], targetEntityId: ent ? ent.id : null, equivalent: true, note: 'Nearest current equivalent: catalogue arm nebula (' + (ent ? ent.name : 'arm') + ') at 12° framing current Macro Nebula knot (3D nebula volumes in I-2b)' };
+        }
+        return null;
+      }
+
+      function v084GoBookmark(id, opts) {
+        const bm = v084ResolveBookmark(id);
+        if (!bm) return null;
+        if (currentScopeId) openScope('');
+        releaseFocus(true);
+        if (bm.preset && LAYER_PRESETS[bm.preset]) applyLayerPreset(bm.preset, false);
+        goalTheta = bm.theta;
+        goalPhi = bm.phi;
+        goalRadius = optClamp(bm.radius, CAM_MIN_R, CAM_MAX_R);
+        camGoalTarget.set(bm.target[0], bm.target[1], bm.target[2]);
+        if (!opts || opts.instant !== false) {
+          camTheta = goalTheta;
+          camPhi = goalPhi;
+          camRadius = goalRadius;
+          camTarget.copy(camGoalTarget);
+          updateCameraTransform(true);
+        }
+        v084LastBookmark = bm.id;
+        if (v084BmBarEl) v084BmBarEl.querySelectorAll('button[data-bm]').forEach(b => b.classList.toggle('active', b.dataset.bm === bm.id));
+        return bm;
+      }
+
+      function v084EnsureBmBarEl() {
+        if (v084BmBarEl) return v084BmBarEl;
+        const el = document.createElement('div');
+        el.id = 'ag-v084-bm-bar';
+        el.className = 'gm-only hidden';
+        el.innerHTML = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(k => '<button type="button" data-bm="' + k + '">' + k + '</button>').join('') +
+          '<button type="button" data-bm-close title="Hide bookmarks">&times;</button>';
+        document.body.appendChild(el);
+        v084BmBarEl = el;
+        el.querySelectorAll('button[data-bm]').forEach(b => b.addEventListener('click', () => v084GoBookmark(b.dataset.bm)));
+        el.querySelector('[data-bm-close]').addEventListener('click', () => v084SetBmBarVisible(false));
+        return el;
+      }
+
+      function v084SetBmBarVisible(v) {
+        if (isPlayer() || !v) {
+          v084BmBarVisible = false;
+          if (v084BmBarEl) v084BmBarEl.classList.add('hidden');
+          return false;
+        }
+        v084BmBarVisible = true;
+        v084EnsureBmBarEl().classList.remove('hidden');
+        return true;
+      }
+
+      function v084SyncDebugVisibility() {
+        if (isPlayer()) {
+          if (v084PerfEl) v084PerfEl.classList.add('hidden');
+          if (v084DensityDbgEl) v084DensityDbgEl.classList.add('hidden');
+          if (v084BmBarEl) v084BmBarEl.classList.add('hidden');
+        } else {
+          if (v084PerfEl) v084PerfEl.classList.toggle('hidden', !v084PerfVisible);
+          if (v084DensityDbgEl) v084DensityDbgEl.classList.toggle('hidden', !v084DensityDbgVisible);
+          if (v084BmBarEl) v084BmBarEl.classList.toggle('hidden', !v084BmBarVisible);
+        }
+      }
+
+      // Wire GM-only buttons in #tools-popover
+      (function v084WireDebugButtons() {
+        const closeTools = () => { const tp = document.getElementById('tools-popover'); if (tp) tp.classList.add('hidden'); };
+        const bPerf = document.getElementById('btn-v084-perf');
+        if (bPerf) bPerf.addEventListener('click', () => { closeTools(); v084SetPerfVisible(!v084PerfVisible); });
+        const bBm = document.getElementById('btn-v084-bookmarks');
+        if (bBm) bBm.addEventListener('click', () => { closeTools(); v084SetBmBarVisible(!v084BmBarVisible); });
+        const bDen = document.getElementById('btn-v084-density');
+        if (bDen) bDen.addEventListener('click', () => { closeTools(); v084SetDensityDebug(v084DensityDbgVisible ? false : v084DensityChannel); });
+      })();
+
+      // Expose I-0 / I-0b APIs on window.__atlas.v084
+      window.__atlas.v084.bookmarks = {
+        list: () => ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'].map(v084ResolveBookmark),
+        get: (id) => v084ResolveBookmark(id),
+        go: (id, opts) => v084GoBookmark(id, opts),
+        current: () => v084LastBookmark,
+        showBar: (v) => v084SetBmBarVisible(v !== false)
+      };
+      window.__atlas.v084.perf = {
+        show: (v) => v084SetPerfVisible(v !== false),
+        toggle: () => v084SetPerfVisible(!v084PerfVisible),
+        isVisible: () => !!(v084PerfVisible && !isPlayer() && v084PerfEl && !v084PerfEl.classList.contains('hidden')),
+        read: () => Object.assign({}, v084PerfSnap, { visible: !!(v084PerfVisible && !isPlayer() && v084PerfEl && !v084PerfEl.classList.contains('hidden')) })
+      };
+      window.__atlas.v084.density = {
+        info: () => {
+          const F = optEnsureDensityField();
+          return { size: F.size, R: F.R, galR: F.galR, galScale: F.galScale, seedKey: F.seedKey, hash: F.hash, params: F.params, scaleHeights: F.scaleHeights, stats: F.stats };
+        },
+        sample: (xKly, yKly, yWu) => v084SampleDensity(xKly, yKly, yWu),
+        verticalProfile: (yWu) => v084VerticalProfile(yWu),
+        armCrossSection: (spineIndex, t) => v084ArmCrossSection(spineIndex, t),
+        texture: () => optEnsureDensityField().tex,
+        rebuild: (force) => { const F = optEnsureDensityField(null, force !== false); return { seedKey: F.seedKey, hash: F.hash, stats: F.stats }; },
+        showDebug: (chOrFalse) => v084SetDensityDebug(chOrFalse),
+        debugState: () => ({ visible: !!(v084DensityDbgVisible && !isPlayer() && v084DensityDbgEl && !v084DensityDbgEl.classList.contains('hidden')), channel: v084DensityChannel })
+      };
 
 
       // =========================================================================
@@ -18215,6 +18772,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         opticalTick(dt);   // v0.8.4 Pass 3 optical galaxy layering
         s2ReactiveTick();   // v0.8.4 Stage 2 reactive audio
         renderer.render(scene, camera);
+        if (typeof v084PerfTick === 'function') v084PerfTick(now, dt);
       }
 
 /*!
