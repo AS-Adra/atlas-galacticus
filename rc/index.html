@@ -5058,7 +5058,13 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         const damp = instant ? 1.0 : 0.12;
         camTheta += (goalTheta - camTheta) * damp;
         camPhi += (goalPhi - camPhi) * damp;
-        camRadius += (goalRadius - camRadius) * damp;
+        if (!instant && typeof I4 !== 'undefined' && I4.enabled && !currentScopeId && camRadius > 0 && goalRadius > 0) {
+          const lr = Math.log(Math.max(0.05, camRadius));
+          const lg = Math.log(Math.max(0.05, goalRadius));
+          camRadius = Math.exp(lr + (lg - lr) * damp);
+        } else {
+          camRadius += (goalRadius - camRadius) * damp;
+        }
         camTarget.lerp(camGoalTarget, damp);
 
         const sinPhi = Math.sin(camPhi);
@@ -5068,16 +5074,46 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           camTarget.z + camRadius * sinPhi * Math.cos(camTheta)
         );
         camera.lookAt(camTarget);
-        agTuneDepthRange();   // v0.8.4: dynamic near/far for depth precision
+        agTuneDepthRange();   // v0.8.4 I-4: 5-band depth precision (far/near <= 10,000)
       }
-      // v0.8.4 scoped camera-bounds tuning: near/far follow the orbit distance (camRadius) so the WebGL1 depth buffer
-      // keeps precision both galaxy-wide and close up. Controls, damping and inertia are unchanged.
+      // v0.8.4 I-4 depth bands (SPEC-ARMS-HAZE §3): enforces far/near <= 10,000 in every band, no logarithmicDepthBuffer.
+      function agDepthBandFor(d, inSystemScope) {
+        const dist = Math.max(0.05, Number(d) || 0.05);
+        if (inSystemScope) {
+          const near = Math.max(0.02, 0.01 * dist);
+          const far = Math.min(near * 9999, Math.max(300, dist * 4 + 180));
+          return { band: 'system', near, far, ratio: far / near };
+        }
+        let near, far, band;
+        if (dist > 30) {
+          band = 'halo';
+          near = 0.01 * dist;
+          far = dist + 150;
+        } else if (dist > 8) {
+          band = 'approach';
+          near = 0.01 * dist;
+          far = dist + 150;
+        } else if (dist > 1.5) {
+          band = 'arm_haze';
+          near = 0.01 * dist;
+          const t = (dist - 1.5) / 6.5;
+          far = 150 + 8 * t;
+        } else if (dist > 0.30) {
+          band = 'neighbourhood';
+          near = 0.015;
+          far = 149.98;
+        } else {
+          band = 'system';
+          near = 0.015;
+          far = 149.98;
+        }
+        if (far / near > 9999) far = near * 9999;
+        return { band, near, far, ratio: far / near };
+      }
       function agTuneDepthRange() {
-        const d = Math.max(0.5, camRadius);
-        const near = Math.max(0.02, Math.min(2.0, d * 0.04));
-        const far = Math.max(900, d * 6 + 700);
-        if (Math.abs(camera.near - near) > near * 0.02 || Math.abs(camera.far - far) > far * 0.02) {
-          camera.near = near; camera.far = far; camera.updateProjectionMatrix();
+        const b = agDepthBandFor(camRadius, !!currentScopeId);
+        if (Math.abs(camera.near - b.near) > b.near * 0.01 || Math.abs(camera.far - b.far) > b.far * 0.01) {
+          camera.near = b.near; camera.far = b.far; camera.updateProjectionMatrix();
         }
       }
       updateCameraTransform(true);
@@ -8183,6 +8219,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       function openScope(scopeId) {
         flushEditForm();
+        if (typeof i4ResetDive === 'function') i4ResetDive();
         const targetId = (scopeId && entById(scopeId) && isEntityShown(entById(scopeId))) ? scopeId : '';
         if (targetId === currentScopeId) { renderBreadcrumbs(); return; }
         const prevScopeId = currentScopeId;
@@ -17326,7 +17363,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       const OPT_VOL_VS = [
         'attribute vec2 aCorner; attribute vec2 aSize; attribute vec3 aEmit; attribute vec2 aEA; attribute float aSeed; attribute float aKind; attribute float aStrat; attribute vec3 aTan;',
-        'uniform float uBankFade; uniform float uFogK; uniform float uFogLow; uniform float uFogLin; uniform float uHaze; uniform float uHazeV; uniform float uArmKeep;',
+        'uniform float uBankFade; uniform float uFogK; uniform float uFogLow; uniform float uFogLin; uniform float uHaze; uniform float uHazeV; uniform float uArmKeep; uniform float uPuffFade; uniform float uLowHalf;',
         'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc; varying float vNear; varying float vFog; varying float vWorldR;',
         'void main(){',
         '  vC = aCorner; vEmit = aEmit; vEA = aEA; vKind = aKind; vStrat = aStrat;',
@@ -17348,6 +17385,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '    float farArm = mix(1.0, smoothstep(40.0, 24.0, dist), uHaze);',
         '    nearF *= keep * farArm;',
         '  }',
+        '  nearF *= uPuffFade;',
+        '  if (uLowHalf < 0.99 && aSeed > uLowHalf) nearF = 0.0;',
         '  vNear = nearF;',
         '  // Vertex-shader quad collapse: zero fragment fill for near-faded, overview-faded, or behind-camera quads',
         '  if (nearF < 0.005 || mv.z > -0.01) {',
@@ -17743,7 +17782,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const m = new THREE.ShaderMaterial({
           uniforms: {
             uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.55 }, uBankRimK: { value: 0.40 },
-            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }, uPuffFade: { value: 1.0 }, uLowHalf: { value: 1.0 }
           },
           vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
           transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
@@ -18119,7 +18158,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const m = new THREE.ShaderMaterial({
           uniforms: {
             uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.65 }, uBankRimK: { value: 0.40 },
-            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }, uPuffFade: { value: 1.0 }, uLowHalf: { value: 1.0 }
           },
           vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
           transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
@@ -18339,9 +18378,18 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       const OPT_STAR_VS = [
         'attribute float aSize; attribute vec3 aColor; attribute float aExempt;',
-        'uniform float uPx; uniform float uFogK; uniform float uHaze;',
+        'uniform float uPx; uniform float uFogK; uniform float uHaze; uniform float uSkyFar;',
         'varying vec3 vC; varying float vD; varying float vR; varying float vExempt;',
-        'void main(){ vC=aColor; vExempt=aExempt; vec4 mv=modelViewMatrix*vec4(position,1.0);',
+        'void main(){ vC=aColor; vExempt=aExempt;',
+        ' if (uSkyFar > 0.5) {',
+        '   vec3 dirV = (modelViewMatrix * vec4(normalize(position), 0.0)).xyz;',
+        '   vec4 clip = projectionMatrix * vec4(dirV * 10.0, 1.0);',
+        '   gl_Position = vec4(clip.xy, clip.w * 0.9999, clip.w);',
+        '   vD = 100.0; vR = 600.0;',
+        '   gl_PointSize = aSize * uPx;',
+        '   return;',
+        ' }',
+        ' vec4 mv=modelViewMatrix*vec4(position,1.0);',
         ' vD = length(mv.xyz);',
         ' vR = length((modelMatrix*vec4(position,1.0)).xz);',
         ' float immerse = clamp(uFogK / 0.004, 0.0, 1.0);',
@@ -18350,7 +18398,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         ' gl_PointSize = aSize * uPx * szK;',
         ' gl_Position=projectionMatrix*mv; }'].join('\n');
       const OPT_STAR_FS = [
-        'precision mediump float; varying vec3 vC; varying float vD; varying float vR; varying float vExempt; uniform float uCross; uniform highp float uFogK; uniform float uMaxDist;',
+        'precision mediump float; varying vec3 vC; varying float vD; varying float vR; varying float vExempt; uniform float uCross; uniform highp float uFogK; uniform float uMaxDist; uniform float uStarFade;',
         'void main(){ vec2 p = gl_PointCoord*2.0-1.0;',
         ' float r=length(p);',
         ' float core = smoothstep(0.30, 0.0, r);',
@@ -18366,9 +18414,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '   vec3 fc = mix(vec3(0.788, 0.471, 0.196), vec3(0.208, 0.278, 0.498), smoothstep(20.0, 80.0, vR * 2.5));',
         '   col = mix(col, fc, (1.0 - tr) * 0.35);',
         ' }',
-        ' gl_FragColor = vec4(col, a * tr); }'].join('\n');
-      function optStarMaterial(cross, maxDist) {
-        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uFogK: { value: 0.0 }, uMaxDist: { value: maxDist || 0.0 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: !cross ? true : false, blending: THREE.AdditiveBlending });
+        ' gl_FragColor = vec4(col, a * tr * uStarFade); }'].join('\n');
+      function optStarMaterial(cross, maxDist, isSky) {
+        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uFogK: { value: 0.0 }, uMaxDist: { value: maxDist || 0.0 }, uSkyFar: { value: isSky ? 1.0 : 0.0 }, uStarFade: { value: 1.0 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: (isSky || cross) ? false : true, blending: THREE.AdditiveBlending });
       }
       const OPT_STALK_VS = [
         'attribute vec3 aAnchor; attribute float aExempt;',
@@ -18404,7 +18452,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         g.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
         g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
         g.setAttribute('aExempt', new THREE.Float32BufferAttribute(ex, 1));
-        const pts = new THREE.Points(g, optStarMaterial(false, 100.0)); pts.renderOrder = -10; pts.userData.optBg = true; return pts;
+        const pts = new THREE.Points(g, optStarMaterial(false, 100.0, true)); pts.renderOrder = -10; pts.frustumCulled = false; pts.userData.optBg = true; return pts;
       }
 
       // compressed halo stalk height (approved): 1.5 .. 4.1 wu, sign follows z
@@ -18450,9 +18498,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         OPT.diskTex = baked.tex;
         const span = 2 * baked.R * 1000 / UNIT_LY;
         const diskMat = new THREE.ShaderMaterial({
-          uniforms: { uMap: { value: baked.tex }, uHaze: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 } },
+          uniforms: { uMap: { value: baked.tex }, uHaze: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uDiskFade: { value: 1.0 } },
           vertexShader: 'varying vec2 vUv; varying float vD; varying float vR; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vD=length(mv.xyz); vR=length((modelMatrix*vec4(position,1.0)).xz); gl_Position=projectionMatrix*mv; }',
-          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uHaze; uniform float uFogK; uniform float uFogLow; varying vec2 vUv; varying float vD; varying float vR; void main(){ vec3 col=texture2D(uMap,vUv).rgb; float da=uHaze<0.001?1.0:mix(1.0,1.0-smoothstep(14.0,40.0,vD),uHaze); if(uFogK<0.00001){ gl_FragColor=vec4(col,da); return; } float fMed=min(0.80,1.0-exp(-vD*uFogK)); float fLow=clamp(vD*uFogK,0.0,0.65); float f=mix(fMed,fLow,uFogLow); vec3 fc=mix(vec3(0.788,0.471,0.196),vec3(0.208,0.278,0.498),smoothstep(20.0,80.0,vR*2.5)); gl_FragColor=vec4(mix(col,fc,f),da); }',
+          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uHaze; uniform float uFogK; uniform float uFogLow; uniform float uDiskFade; varying vec2 vUv; varying float vD; varying float vR; void main(){ vec3 col=texture2D(uMap,vUv).rgb; float da=(uHaze<0.001?1.0:mix(1.0,1.0-smoothstep(14.0,40.0,vD),uHaze))*uDiskFade; if(uFogK<0.00001){ gl_FragColor=vec4(col,da); return; } float fMed=min(0.80,1.0-exp(-vD*uFogK)); float fLow=clamp(vD*uFogK,0.0,0.65); float f=mix(fMed,fLow,uFogLow); vec3 fc=mix(vec3(0.788,0.471,0.196),vec3(0.208,0.278,0.498),smoothstep(20.0,80.0,vR*2.5)); gl_FragColor=vec4(mix(col,fc,f),da); }',
           transparent: true, depthWrite: false, side: THREE.DoubleSide
         });
         const disk = new THREE.Mesh(new THREE.PlaneGeometry(span, span), diskMat);
@@ -18462,7 +18510,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         // Core golden-amber additive halo (64 x 38 wu, opacity 0.12 per R9)
         const haloT = optGlowTex('rgba(255,196,112,0.40)', 'rgba(214,120,40,0.16)');
         const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, opacity: 0.12, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-        hs.scale.set(64, 38, 1); hs.position.y = 0.5; hs.renderOrder = 12; layers.optical.add(hs);
+        hs.scale.set(64, 38, 1); hs.position.y = 0.5; hs.renderOrder = 12; OPT.haloSprite = hs; layers.optical.add(hs);
         // True-3D volumetric arm clouds (1 merged premultiplied emission + absorption batch)
         const cmTex = optPuffMaskAtlas(); OPT.cloudMaskTex = cmTex;
         const clouds = optBuildVolumetricClouds(tier, cmTex);
@@ -18471,7 +18519,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         // Subtle core glow sprite (keeps core luminance below ceiling)
         const coreT = optGlowTex('rgba(255,248,222,0.95)', 'rgba(255,176,80,0.45)');
         const cs = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreT, transparent: true, opacity: 0.22, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-        cs.scale.set(12, 8, 1); cs.position.y = 0.6; cs.renderOrder = 31; layers.optical.add(cs);
+        cs.scale.set(12, 8, 1); cs.position.y = 0.6; cs.renderOrder = 31; OPT.coreSprite = cs; layers.optical.add(cs);
         // 9-ring Sea of Souls virtual astrolabe (OFF in Natural, ON in Strategic & Aether)
         const arches = optBuildAstrolabe(); OPT.arches = arches; layers.optical.add(arches);
         // I-2b: flat optBuildNebulaKnots decals are OFF; 3D nebulae share OPT.cloudMaskTex
@@ -19161,9 +19209,12 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const instFps = dt > 1e-4 ? Math.min(240, 1 / dt) : 0;
         if (instFps > 0) v084PerfFpsSmooth = v084PerfFpsSmooth > 0 ? (v084PerfFpsSmooth * 0.9 + instFps * 0.1) : instFps;
         const ri = renderer && renderer.info && renderer.info.render ? renderer.info.render : { calls: 0, triangles: 0 };
+        const dualActive = typeof I4 !== 'undefined' && I4.enabled && !currentScopeId && I4.sysAlpha > 0.001;
         v084PerfSnap = {
-          calls: ri.calls,
-          triangles: ri.triangles,
+          calls: dualActive ? I4.lastDualCalls : ri.calls,
+          triangles: dualActive ? I4.lastDualTris : ri.triangles,
+          pass1Calls: dualActive ? I4.lastPass1Calls : ri.calls,
+          pass2Calls: dualActive ? I4.lastPass2Calls : 0,
           fps: Number((v084PerfFpsSmooth || fpsNow || 0).toFixed(1)),
           fpsRaw: fpsNow,
           tier: optTier()
@@ -19205,10 +19256,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           return { id: 'V4', label: 'V4 Inside-arm', preset: 'natural', elevDeg: 18, theta, phi: (90 - 18) * OPT_D2R, radius: 3.0, target: [tgt.x, 0.07, tgt.z], equivalent: true, note: 'Nearest current equivalent: inside primary arm at ~3 wu, camera height ~1 wu looking at core (foreground banks & haze in I-2/I-3)' };
         }
         if (key === 'V5') {
-          // System handoff (nearest current equivalent: close pre-handoff zoom on a canonical star)
+          // System handoff (I-4 continuous zoom & reversible crossfade into canonical star)
           const ent = entById('sos-s01') || state.entities.find(e => e.type === 'star' && !e.parentId);
           const wp = ent ? opticalVisualPos(ent, new THREE.Vector3()) : new THREE.Vector3(0, 0, 0);
-          return { id: 'V5', label: 'V5 System handoff', preset: 'natural', elevDeg: 22, theta: 0.62, phi: (90 - 22) * OPT_D2R, radius: 3.5, target: [wp.x, wp.y, wp.z], targetEntityId: ent ? ent.id : null, equivalent: true, note: 'Nearest current equivalent: close-approach zoom (3.5 wu) on canonical star before scope switch (continuous zoom handoff in I-4)' };
+          return { id: 'V5', label: 'V5 System handoff', preset: 'natural', elevDeg: 22, theta: 0.62, phi: (90 - 22) * OPT_D2R, radius: 3.0, target: [wp.x, wp.y, wp.z], targetEntityId: ent ? ent.id : null, equivalent: false, note: 'Continuous zoom & reversible star-system crossfade (I-4) on ' + (ent ? ent.name : 'star') };
         }
         if (key === 'V6') {
           // Nebula-in-arm: catalogue nebula inside an arm at 12 deg
@@ -19228,7 +19279,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (bm.preset && LAYER_PRESETS[bm.preset]) applyLayerPreset(bm.preset, false);
         goalTheta = bm.theta;
         goalPhi = bm.phi;
-        goalRadius = (opts && isFinite(Number(opts.radius))) ? optClamp(Number(opts.radius), 1.5, CAM_MAX_R) : optClamp(bm.radius, CAM_MIN_R, CAM_MAX_R);
+        if (typeof I4 !== 'undefined') {
+          if (bm.id === 'V5' && bm.targetEntityId) { I4.diveTargetId = bm.targetEntityId; }
+          else if (!opts || !opts.keepDive) { i4ResetDive(); }
+        }
+        goalRadius = (opts && isFinite(Number(opts.radius))) ? optClamp(Number(opts.radius), 0.15, CAM_MAX_R) : optClamp(bm.radius, CAM_MIN_R, CAM_MAX_R);
         camGoalTarget.set(bm.target[0], bm.target[1], bm.target[2]);
         if (!opts || opts.instant !== false) {
           camTheta = goalTheta;
@@ -19318,6 +19373,440 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         showDebug: (chOrFalse) => v084SetDensityDebug(chOrFalse),
         debugState: () => ({ visible: !!(v084DensityDbgVisible && !isPlayer() && v084DensityDbgEl && !v084DensityDbgEl.classList.contains('hidden')), channel: v084DensityChannel })
       };
+
+      // =========================================================================
+      // v0.8.4 I-4: Continuous zoom, depth bands, and reversible star-system crossfade
+      // Clean fallback seam: I4.enabled = false restores legacy openScope-only zoom.
+      // =========================================================================
+      var I4 = {
+        enabled: true,
+        MIN_R: 0.15,
+        diveTargetId: null,
+        sysScene: null,
+        sysRoot: null,
+        sysCamera: null,
+        sysFillLight: null,
+        sysEntityId: null,
+        sysTier: null,
+        sysMats: [],
+        sysAlpha: 0,
+        puffFade: 1,
+        band: 'halo',
+        dSys: 56,
+        sysNear: 0.56,
+        sysFar: 400,
+        lastDualCalls: 0,
+        lastDualTris: 0,
+        lastPass1Calls: 0,
+        lastPass2Calls: 0,
+        hiddenForCrossfade: false,
+        _tmpV: new THREE.Vector3(),
+        _tmpP: {}
+      };
+
+      function i4IsDiveStar(ent) {
+        return !!(ent && !ent.parentId && ent.type === 'star' && optEntityShownOnMap(ent));
+      }
+
+      function i4DisposeSystemScene() {
+        if (I4.sysRoot) { disposeObjectTree(I4.sysRoot); }
+        I4.sysScene = null; I4.sysRoot = null; I4.sysFillLight = null;
+        I4.sysEntityId = null; I4.sysTier = null; I4.sysMats = [];
+      }
+
+      function i4ResetDive() {
+        I4.diveTargetId = null;
+        I4.sysAlpha = 0;
+        I4.puffFade = 1;
+        if (I4.hiddenForCrossfade) {
+          I4.hiddenForCrossfade = false;
+          if (!currentScopeId) syncOverlayVisibility();
+        }
+        if (OPT.clouds) {
+          OPT.clouds.visible = true;
+          if (OPT.clouds.material && OPT.clouds.material.uniforms) {
+            OPT.clouds.material.uniforms.uPuffFade.value = 1.0;
+            OPT.clouds.material.uniforms.uLowHalf.value = 1.0;
+          }
+        }
+        if (OPT.nebKnots) {
+          OPT.nebKnots.visible = true;
+          if (OPT.nebKnots.material && OPT.nebKnots.material.uniforms) {
+            OPT.nebKnots.material.uniforms.uPuffFade.value = 1.0;
+            OPT.nebKnots.material.uniforms.uLowHalf.value = 1.0;
+          }
+        }
+        if (OPT.disk && OPT.disk.material && OPT.disk.material.uniforms) OPT.disk.material.uniforms.uDiskFade.value = 1.0;
+        if (OPT.stars && OPT.stars.material && OPT.stars.material.uniforms) OPT.stars.material.uniforms.uStarFade.value = 1.0;
+        if (OPT.micro && OPT.micro.material && OPT.micro.material.uniforms) OPT.micro.material.uniforms.uStarFade.value = 1.0;
+        if (OPT.haloSprite) { OPT.haloSprite.visible = true; OPT.haloSprite.material.opacity = 0.12; }
+        if (OPT.coreSprite) { OPT.coreSprite.visible = true; OPT.coreSprite.material.opacity = 0.22; }
+      }
+
+      function i4PickDiveTarget(zoomingIn) {
+        if (currentScopeId || !I4.enabled) return null;
+        // Keep current dive target locked while inside or approaching it (zero pivot jump)
+        if (I4.diveTargetId) {
+          const cur = entById(I4.diveTargetId);
+          if (i4IsDiveStar(cur) && (goalRadius <= 4.0 || zoomingIn)) return cur;
+          if (!zoomingIn && goalRadius > 4.0) I4.diveTargetId = null;
+        }
+        if (!zoomingIn) return null;
+        // 1. Selected star
+        if (selectedEntityId) {
+          const sel = entById(selectedEntityId);
+          if (i4IsDiveStar(sel)) {
+            opticalVisualPos(sel, I4._tmpV);
+            const onScr = ringProj(I4._tmpV.x, I4._tmpV.y, I4._tmpV.z, I4._tmpP);
+            const dScr = onScr ? Math.hypot(I4._tmpP.x - window.innerWidth * 0.5, I4._tmpP.y - window.innerHeight * 0.5) : 9999;
+            if (goalRadius <= 18 || dScr <= 260) { I4.diveTargetId = sel.id; return sel; }
+          }
+        }
+        // 2. Hovered star
+        const hovId = (typeof UXL !== 'undefined' && UXL && UXL.hover && UXL.hover.id) ? UXL.hover.id : '';
+        if (hovId) {
+          const hov = entById(hovId);
+          if (i4IsDiveStar(hov)) { I4.diveTargetId = hov.id; return hov; }
+        }
+        // 3. Screen-centre star (only when close enough and clearly centered so empty-space zoom stops at CAM_MIN_R=3)
+        if (goalRadius <= 12) {
+          const cx = window.innerWidth * 0.5, cy = window.innerHeight * 0.5;
+          let best = null, bestPx = 72;
+          for (let i = 0; i < state.entities.length; i++) {
+            const e = state.entities[i];
+            if (!i4IsDiveStar(e)) continue;
+            opticalVisualPos(e, I4._tmpV);
+            if (I4._tmpV.distanceTo(camTarget) > Math.max(8, goalRadius * 1.6)) continue;
+            if (!ringProj(I4._tmpV.x, I4._tmpV.y, I4._tmpV.z, I4._tmpP)) continue;
+            const dPx = Math.hypot(I4._tmpP.x - cx, I4._tmpP.y - cy);
+            if (dPx < bestPx) { bestPx = dPx; best = e; }
+          }
+          if (best) { I4.diveTargetId = best.id; return best; }
+        }
+        return null;
+      }
+
+      function i4HandleWheel(e) {
+        if (!I4.enabled || currentScopeId) {
+          zoomAt(e.deltaY > 0 ? 1.09 : 0.92, e.clientX, e.clientY);
+          return;
+        }
+        const raw = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 120 : e.deltaY;
+        const clamped = Math.sign(raw) * Math.min(Math.abs(raw), 160);
+        const k = 0.00075;
+        const factor = Math.exp(clamped * k);
+        const zoomingIn = clamped < 0;
+        const tgt = i4PickDiveTarget(zoomingIn);
+        if (tgt) {
+          goalRadius = optClamp(goalRadius * factor, I4.MIN_R, CAM_MAX_R);
+          opticalVisualPos(tgt, I4._tmpV);
+          if (zoomingIn) {
+            const blend = goalRadius <= 3.0 ? 1.0 : optClamp(0.24 + 0.55 * (1.0 - optSmooth(1.5, 12.0, goalRadius)), 0.22, 0.85);
+            camGoalTarget.lerp(I4._tmpV, blend);
+          } else {
+            if (goalRadius <= 3.5) camGoalTarget.copy(I4._tmpV);
+            if (goalRadius > 4.0) I4.diveTargetId = null;
+          }
+        } else {
+          zoomAt(factor, e.clientX, e.clientY);
+        }
+      }
+
+      function i4BuildSystemScene(parent) {
+        const tier = optTier();
+        if (I4.sysScene && I4.sysEntityId === parent.id && I4.sysTier === tier) return I4.sysScene;
+        i4DisposeSystemScene();
+        const sc = new THREE.Scene();
+        sc.background = null;
+        const root = new THREE.Group();
+        sc.add(root);
+
+        Placeholders.setQuality(qualityLevel());
+        const seedOf = (ent) => (hashString(ent.id) % 3) + 1;
+        const metaInfo = scopeMeta(parent.id);
+
+        // Lights (star-local; fill light sits at camera origin (0,0,0) in sc)
+        sc.add(new THREE.AmbientLight(0x56627e, 0.34));
+        const fill = new THREE.DirectionalLight(0xc8d4ff, 0.52);
+        fill.position.set(0, 0, 0);
+        sc.add(fill);
+        I4.sysFillLight = fill;
+
+        // 1 merged LineSegments for tactical astrolabe rings + 12 radial spokes (1 draw call!)
+        const gridPts = [];
+        metaInfo.rings.forEach((r) => {
+          const N = 64;
+          for (let i = 0; i < N; i++) {
+            const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+            gridPts.push(Math.cos(a0) * r, -0.02, Math.sin(a0) * r, Math.cos(a1) * r, -0.02, Math.sin(a1) * r);
+          }
+        });
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          gridPts.push(Math.cos(a) * 3, -0.02, Math.sin(a) * 3, Math.cos(a) * 44, -0.02, Math.sin(a) * 44);
+        }
+        const gridGeo = new THREE.BufferGeometry();
+        gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+        const gridLines = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.22, depthWrite: false }));
+        gridLines.renderOrder = 1;
+        root.add(gridLines);
+
+        // Central star at (0,0,0) in star-local space
+        const starObj = Placeholders.createStar({ radius: 2.2, color: parent.color || '#fff3d6', seed: seedOf(parent), lightIntensity: 1.5 });
+        root.add(starObj);
+
+        // Stellar Void boundary ring (1 draw call if present)
+        const vrLy = voidRadiusOf(parent);
+        if (vrLy > 0) {
+          const voidAu = Math.max(8, Math.min(34, vrLy / 85));
+          const vPts = [];
+          for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; vPts.push(new THREE.Vector3(Math.cos(a) * voidAu, 0.08, Math.sin(a) * voidAu)); }
+          const vRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vPts), new THREE.LineDashedMaterial({ color: 0xfb923c, dashSize: 0.9, gapSize: 0.55, transparent: true, opacity: 0.85, depthWrite: false }));
+          vRing.computeLineDistances();
+          vRing.renderOrder = 2;
+          root.add(vRing);
+        }
+
+        // Direct children (planets, stations, moons, ships) + 1 merged orbit line batch
+        const kids = getDirectChildren(parent.id);
+        const orbPts = [];
+        kids.forEach(ent => {
+          const wp = childToSystemWorld(ent, metaInfo);
+          const scK = ent.scale || 1.1;
+          const rOrb = Math.hypot(wp.x, wp.z);
+          if (rOrb > 1.5) {
+            const N = 48;
+            for (let i = 0; i < N; i++) {
+              const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+              orbPts.push(Math.cos(a0) * rOrb, 0.01, Math.sin(a0) * rOrb, Math.cos(a1) * rOrb, 0.01, Math.sin(a1) * rOrb);
+            }
+          }
+          if (ent.type === 'planet' || ent.type === 'rogue' || ent.type === 'moon') {
+            const kind = Placeholders.planetKind(ent);
+            const big = (kind === 'gas' || kind === 'icegiant') ? 1.35 : 1;
+            const rad = (ent.type === 'moon' ? 0.55 : 0.85) * scK * big;
+            const body = kind === 'moon' ? Placeholders.createMoon({ radius: rad, seed: seedOf(ent), tint: ent.color }) : s2MakeBody(ent, rad);
+            body.position.copy(wp);
+            root.add(body);
+          } else if (ent.type === 'star') {
+            const st = Placeholders.createStar({ radius: 0.9 * scK, color: ent.color || '#fff3d6', seed: seedOf(ent), light: false });
+            st.position.copy(wp);
+            root.add(st);
+          } else if (ent.type === 'station' || ent.type === 'megastructure') {
+            const fort = Placeholders.createFortress({ scale: 0.32 * scK, accent: ent.color || '#3ef0d8' });
+            fort.position.copy(wp);
+            root.add(fort);
+          } else if (ent.type === 'ship') {
+            const ship = Placeholders.createShip({ scale: 0.75 * scK, accent: ent.color || '#27c3b0' });
+            ship.position.copy(wp);
+            root.add(ship);
+          }
+        });
+        if (orbPts.length) {
+          const og = new THREE.BufferGeometry();
+          og.setAttribute('position', new THREE.Float32BufferAttribute(orbPts, 3));
+          const ol = new THREE.LineSegments(og, new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.25, depthWrite: false }));
+          ol.renderOrder = 1;
+          root.add(ol);
+        }
+
+        // Collect unique materials for smooth reversible crossfade opacity
+        const matSet = new Set();
+        root.traverse(o => {
+          if (!o.material) return;
+          const arr = Array.isArray(o.material) ? o.material : [o.material];
+          arr.forEach(m => {
+            if (matSet.has(m)) return;
+            matSet.add(m);
+            m.userData = m.userData || {};
+            m.userData.i4BaseOpacity = isFinite(m.opacity) ? m.opacity : 1.0;
+            m.userData.i4BaseTransparent = !!m.transparent;
+            m.userData.i4BaseDepthWrite = m.depthWrite !== false;
+          });
+        });
+        I4.sysMats = Array.from(matSet);
+        I4.sysScene = sc;
+        I4.sysRoot = root;
+        I4.sysEntityId = parent.id;
+        I4.sysTier = tier;
+        if (!I4.sysCamera) I4.sysCamera = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 0.5, 400);
+        return sc;
+      }
+
+      function i4Tick(dt) {
+        if (!I4.enabled || currentScopeId) {
+          I4.sysAlpha = 0;
+          I4.puffFade = 1;
+          I4.band = currentScopeId ? 'system' : agDepthBandFor(camRadius, false).band;
+          return;
+        }
+        const b = agDepthBandFor(camRadius, false);
+        I4.band = b.band;
+
+        // Release diveTarget if user zoomed well back out into galaxy
+        if (I4.diveTargetId && camRadius > 8.5 && goalRadius > 8.5) I4.diveTargetId = null;
+
+        const tgt = I4.diveTargetId ? entById(I4.diveTargetId) : null;
+        if (tgt && i4IsDiveStar(tgt) && camRadius <= 8.0) {
+          i4BuildSystemScene(tgt);
+        }
+
+        // Smooth galaxy puff fade 1 -> 0 over 1.5 -> 0.30 wu; Low keeps only 50% in stellar neighbourhood
+        const inNeigh = camRadius < 1.5 && camRadius > 0.30;
+        const puffFade = camRadius <= 0.30 ? 0.0 : optSmooth(0.30, 1.50, camRadius);
+        const lowHalf = (OPT.tier === 'low' && inNeigh) ? 0.5 : 1.0;
+        I4.puffFade = puffFade;
+
+        if (OPT.clouds) {
+          OPT.clouds.visible = puffFade > 0.004;
+          if (OPT.clouds.material && OPT.clouds.material.uniforms) {
+            OPT.clouds.material.uniforms.uPuffFade.value = puffFade;
+            OPT.clouds.material.uniforms.uLowHalf.value = lowHalf;
+          }
+        }
+        if (OPT.nebKnots) {
+          OPT.nebKnots.visible = puffFade > 0.004;
+          if (OPT.nebKnots.material && OPT.nebKnots.material.uniforms) {
+            OPT.nebKnots.material.uniforms.uPuffFade.value = puffFade;
+            OPT.nebKnots.material.uniforms.uLowHalf.value = lowHalf;
+          }
+        }
+
+        // System crossfade weight: 0 at >= 1.20 wu, 1 at <= 0.30 wu
+        const sysAlpha = (tgt && I4.sysScene) ? optSmooth(1.20, 0.30, camRadius) : 0.0;
+        I4.sysAlpha = sysAlpha;
+
+        // Fade galaxy disk, core/halo sprites, and galaxy stars smoothly as system fades in
+        const galFade = 1.0 - 0.92 * sysAlpha;
+        if (OPT.disk && OPT.disk.material && OPT.disk.material.uniforms) {
+          OPT.disk.visible = sysAlpha < 0.995;
+          OPT.disk.material.uniforms.uDiskFade.value = galFade;
+        }
+        if (OPT.stars && OPT.stars.material && OPT.stars.material.uniforms) {
+          OPT.stars.material.uniforms.uStarFade.value = 1.0 - 0.85 * sysAlpha;
+        }
+        if (OPT.micro && OPT.micro.material && OPT.micro.material.uniforms) {
+          OPT.micro.material.uniforms.uStarFade.value = 1.0 - 0.85 * sysAlpha;
+        }
+        if (OPT.haloSprite) {
+          OPT.haloSprite.visible = sysAlpha < 0.995;
+          OPT.haloSprite.material.opacity = 0.12 * (1.0 - sysAlpha);
+        }
+        if (OPT.coreSprite) {
+          OPT.coreSprite.visible = sysAlpha < 0.995;
+          OPT.coreSprite.material.opacity = 0.22 * (1.0 - sysAlpha);
+        }
+
+        // Hide nonessential galaxy overlays during dual-scene crossfade to protect draw-call budget & prevent ring/grid z-fighting
+        if (sysAlpha > 0.001) {
+          if (!I4.hiddenForCrossfade) {
+            I4.hiddenForCrossfade = true;
+            Object.keys(layers).forEach(k => {
+              if (k !== 'optical' && k !== 'systemView' && layers[k]) layers[k].visible = false;
+            });
+          }
+          if (OPT.arches) OPT.arches.visible = false;
+          // Update star-local system camera with JS-double camera-relative origin
+          const dSys = 56.0 * Math.pow(Math.max(0.15, camRadius) / 0.30, 0.52);
+          I4.dSys = dSys;
+          const sinPhi = Math.sin(camPhi);
+          const cx = dSys * sinPhi * Math.sin(camTheta);
+          const cy = dSys * Math.cos(camPhi);
+          const cz = dSys * sinPhi * Math.cos(camTheta);
+          // Camera stays at exact float32 origin (0,0,0); root shifts by -camPos in JS doubles
+          I4.sysRoot.position.set(-cx, -cy, -cz);
+          I4.sysCamera.fov = camera.fov;
+          I4.sysCamera.aspect = camera.aspect;
+          const sNear = Math.max(0.02, 0.01 * dSys);
+          const sFar = Math.min(sNear * 9999, Math.max(dSys + 180, 300));
+          I4.sysNear = sNear; I4.sysFar = sFar;
+          I4.sysCamera.near = sNear; I4.sysCamera.far = sFar;
+          I4.sysCamera.updateProjectionMatrix();
+          I4.sysCamera.position.set(0, 0, 0);
+          I4.sysCamera.lookAt(-cx, -cy, -cz);
+          // Apply smooth reversible opacity across system materials
+          for (let i = 0; i < I4.sysMats.length; i++) {
+            const m = I4.sysMats[i];
+            const baseOp = m.userData.i4BaseOpacity;
+            m.opacity = baseOp * sysAlpha;
+            if (sysAlpha < 0.99) {
+              m.transparent = true;
+              m.depthWrite = m.userData.i4BaseDepthWrite && sysAlpha > 0.35;
+            } else {
+              m.transparent = m.userData.i4BaseTransparent;
+              m.depthWrite = m.userData.i4BaseDepthWrite;
+            }
+          }
+          if (I4.sysRoot) Placeholders.tick(dt);
+        } else if (I4.hiddenForCrossfade) {
+          I4.hiddenForCrossfade = false;
+          syncOverlayVisibility();
+        }
+      }
+
+      
+      // Capture-phase wheel hook (leaves label-touch & all 6 camera functions 100% byte-identical!)
+      (function i4BindWheelCapture() {
+        const handler = (e) => {
+          if (!I4.enabled || currentScopeId) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          i4HandleWheel(e);
+        };
+        const c = renderer && renderer.domElement;
+        if (c) c.addEventListener('wheel', handler, { passive: false, capture: true });
+        const ll = document.getElementById('labels-layer');
+        if (ll) ll.addEventListener('wheel', handler, { passive: false, capture: true });
+      })();
+
+      window.__atlas.v084.i4 = {
+        state: () => ({
+          enabled: I4.enabled,
+          band: I4.band,
+          camRadius,
+          goalRadius,
+          near: camera.near,
+          far: camera.far,
+          ratio: camera.far / camera.near,
+          logDepth: !!(renderer && renderer.capabilities && renderer.capabilities.logarithmicDepthBuffer),
+          diveTargetId: I4.diveTargetId,
+          sysEntityId: I4.sysEntityId,
+          sysAlpha: +I4.sysAlpha.toFixed(4),
+          puffFade: +I4.puffFade.toFixed(4),
+          dSys: +I4.dSys.toFixed(2),
+          sysNear: +I4.sysNear.toFixed(4),
+          sysFar: +I4.sysFar.toFixed(2),
+          sysRatio: +(I4.sysFar / Math.max(1e-6, I4.sysNear)).toFixed(2),
+          camRelOrigin: I4.sysCamera ? I4.sysCamera.position.toArray() : [0, 0, 0],
+          sysRootPos: I4.sysRoot ? I4.sysRoot.position.toArray().map(v => +v.toFixed(4)) : [0, 0, 0],
+          dualCalls: I4.lastDualCalls,
+          pass1Calls: I4.lastPass1Calls,
+          pass2Calls: I4.lastPass2Calls,
+          dualTris: I4.lastDualTris
+        }),
+        setEnabled: (v) => { I4.enabled = !!v; if (!I4.enabled) i4ResetDive(); return I4.enabled; },
+        setDiveTarget: (id) => {
+          const e = id ? entById(id) : null;
+          if (e && i4IsDiveStar(e)) { I4.diveTargetId = e.id; return e.id; }
+          I4.diveTargetId = null; return null;
+        },
+        diveTo: (id, radius) => {
+          const e = id ? entById(id) : null;
+          if (!e || !i4IsDiveStar(e)) return null;
+          if (currentScopeId) openScope('');
+          I4.diveTargetId = e.id;
+          opticalVisualPos(e, I4._tmpV);
+          camGoalTarget.copy(I4._tmpV); camTarget.copy(I4._tmpV);
+          goalRadius = optClamp(Number(radius), I4.MIN_R, CAM_MAX_R);
+          camRadius = goalRadius;
+          updateCameraTransform(true);
+          OPT.kSnapNext = true;
+          return window.__atlas.v084.i4.state();
+        },
+        reset: () => { i4ResetDive(); return window.__atlas.v084.i4.state(); },
+        depthFor: (d, inSys) => agDepthBandFor(d, !!inSys)
+      };
+
 
 
       // =========================================================================
@@ -19590,8 +20079,30 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         s2Tick(now);   // v0.8.3b
         s3bTick();   // v0.8.3b landmark distance look
         opticalTick(dt);   // v0.8.4 Pass 3 optical galaxy layering
+        if (typeof i4Tick === 'function') i4Tick(dt);   // v0.8.4 I-4 continuous zoom & system crossfade
         s2ReactiveTick();   // v0.8.4 Stage 2 reactive audio
-        renderer.render(scene, camera);
+        if (typeof I4 !== 'undefined' && I4.enabled && !currentScopeId && I4.sysAlpha > 0.001 && I4.sysScene && I4.sysCamera) {
+          renderer.autoClear = true;
+          renderer.render(scene, camera);
+          const c1 = renderer.info.render.calls, t1 = renderer.info.render.triangles;
+          renderer.autoClear = false;
+          renderer.clearDepth();
+          renderer.render(I4.sysScene, I4.sysCamera);
+          renderer.autoClear = true;
+          I4.lastPass1Calls = c1;
+          I4.lastPass2Calls = renderer.info.render.calls;
+          I4.lastDualCalls = c1 + renderer.info.render.calls;
+          I4.lastDualTris = t1 + renderer.info.render.triangles;
+        } else {
+          renderer.autoClear = true;
+          renderer.render(scene, camera);
+          if (typeof I4 !== 'undefined') {
+            I4.lastPass1Calls = renderer.info.render.calls;
+            I4.lastPass2Calls = 0;
+            I4.lastDualCalls = renderer.info.render.calls;
+            I4.lastDualTris = renderer.info.render.triangles;
+          }
+        }
         if (typeof v084PerfTick === 'function') v084PerfTick(now, dt);
       }
 
