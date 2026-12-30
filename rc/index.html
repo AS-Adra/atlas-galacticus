@@ -4346,7 +4346,21 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             faction: str(e.faction, 200).trim(),
             x: Math.round(num(e.x, 0, -320000, 320000)),
             y: Math.round(num(e.y, 0, -320000, 320000)),
-            z: Math.round(num(e.z, 0, -140000, 140000)),
+            z: (function () {
+              const hasZ = e.z !== undefined && e.z !== null && e.z !== '' && isFinite(Number(e.z));
+              if (hasZ) return Math.round(num(e.z, 0, -140000, 140000));
+              const t0 = TYPES.includes(e.type) ? e.type : 'star';
+              const id0 = String(e.id || '').toLowerCase();
+              const sub0 = String(e.subtype || '').toLowerCase();
+              const isSat0 = tagsRaw.some(t => String(t).trim().toLowerCase() === 'satellite-galaxy') || /^sos-sat\d+/.test(id0) || /satellite\s+galaxy/.test(sub0);
+              if (t0 === 'nebula' && !isSat0) {
+                let hh = 2166136261; const ks = 'neb3d-z|' + String(e.id || e.name || '');
+                for (let i = 0; i < ks.length; i++) { hh ^= ks.charCodeAt(i); hh = Math.imul(hh, 16777619); }
+                const u = (((hh ^ (hh >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+                return Math.round(u * 1.5 * 2500);   // N3: seeded within +/- h_young (1.5 wu = 3750 ly)
+              }
+              return 0;
+            })(),
             color: HEX_RE.test(e.color) ? e.color : '#e0e7ff',
             scale: num(e.scale, 1.2, 0.4, 3),
             notes: str(e.notes),
@@ -4369,6 +4383,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             headingDeg: (e.headingDeg != null && e.headingDeg !== '' && isFinite(Number(e.headingDeg))) ? num(e.headingDeg, 0, 0, 359.9) : null,
             voidModel: (typeof e.voidModel === 'string' && VOID_MODEL_IDS.indexOf(e.voidModel) >= 0) ? e.voidModel : ''   // v0.8.3a (schema 6, additive): canon void kind; '' = from the object type
           };
+          if (e.shear !== undefined && e.shear !== null && e.shear !== '' && isFinite(Number(e.shear))) ent.shear = Math.max(0, Math.min(1, Number(e.shear)));
+          if (e.dustiness !== undefined && e.dustiness !== null && e.dustiness !== '' && isFinite(Number(e.dustiness))) ent.dustiness = Math.max(0, Math.min(1, Number(e.dustiness)));
           // schema 4 -> 5: retag the old borrowed kinds ONCE (gate = the save's own version, so a GM's later re-typing is never overridden)
           if (report.fromVersion < 5 && !(opts && opts.legacyProbe)) {
             const mk = AtlasObjectLooks.migrateKinds(ent);
@@ -16873,7 +16889,27 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         astrolabe: () => OPT.arches ? { rings: 9, visible: OPT.arches.visible, simTime: OPT.simTime, timeScale: OPT.timeScale, haloFade: OPT.arches.material.uniforms.uHaloFade.value, uSimTime: OPT.arches.material.uniforms.uSimTime.value, uTimeScale: OPT.arches.material.uniforms.uTimeScale.value } : null,
         setSimTime: (t, scale) => { OPT.simTimeAuto = false; OPT.simTime = Number(t) || 0; if (scale !== undefined) OPT.timeScale = Number(scale); if (OPT.arches) { OPT.arches.material.uniforms.uSimTime.value = OPT.simTime; OPT.arches.material.uniforms.uTimeScale.value = OPT.timeScale; } },
         setTimeScale: (scale) => { OPT.timeScale = Number(scale); if (OPT.arches) OPT.arches.material.uniforms.uTimeScale.value = OPT.timeScale; },
-        clouds: () => OPT.clouds ? { puffs: OPT.clouds.userData.puffs, sector: OPT.clouds.userData.sector, hysteresisDeg: OPT.clouds.userData.hysteresisDeg, edge: OPT.clouds.material.uniforms.uEdge.value, edgeDust: OPT.clouds.material.uniforms.uEdgeDust.value, dustEdgeFloor: OPT.clouds.userData.dustEdgeFloor } : null
+        clouds: () => OPT.clouds ? {
+          puffs: OPT.clouds.userData.puffs, armPuffs: OPT.clouds.userData.armPuffs || 0, bankPuffs: OPT.clouds.userData.bankPuffs || 0,
+          bankDark: OPT.clouds.userData.bankDark || 0, bankHaze: OPT.clouds.userData.bankHaze || 0,
+          bankYRange: OPT.clouds.userData.bankYRange || [0, 0],
+          sector: OPT.clouds.userData.sector, hysteresisDeg: OPT.clouds.userData.hysteresisDeg,
+          edge: OPT.clouds.material.uniforms.uEdge.value, edgeDust: OPT.clouds.material.uniforms.uEdgeDust.value,
+          bankFade: OPT.clouds.material.uniforms.uBankFade ? OPT.clouds.material.uniforms.uBankFade.value : 0,
+          haze: OPT.clouds.material.uniforms.uHaze ? OPT.clouds.material.uniforms.uHaze.value : 0,
+          fogK: OPT.clouds.material.uniforms.uFogK ? OPT.clouds.material.uniforms.uFogK.value : 0,
+          dustEdgeFloor: OPT.clouds.userData.dustEdgeFloor, vertexCollapse: true, noCorePorthole: true
+        } : null,
+        nebulae: () => OPT.nebKnots && OPT.nebKnots.userData && OPT.nebKnots.userData.nebulaBatch ? {
+          batch: true, flatDecalsOff: !OPT.nebAtlas, tier: OPT.tier,
+          puffs: OPT.nebKnots.userData.puffs, catalogue: OPT.nebKnots.userData.catalogueCount,
+          decorative: OPT.nebKnots.userData.decorativeCount,
+          renderOrder: OPT.nebKnots.renderOrder,
+          perObject: OPT.nebKnots.userData.perObject,
+          envKnobs: (id) => { const e = entById(id); return e ? optNebulaEnvKnobs(e, getGalaxyConfig()) : null; }
+        } : null,
+        overdraw: () => optMeasureOverdraw(),
+        mem: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures })
       };
       let lastTime = performance.now();
       let fpsNow = 0, fpsFrames = 0, fpsT0 = performance.now();
@@ -17226,15 +17262,28 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       const OPT_VOL_VS = [
         'attribute vec2 aCorner; attribute vec2 aSize; attribute vec3 aEmit; attribute vec2 aEA; attribute float aSeed; attribute float aKind; attribute float aStrat; attribute vec3 aTan;',
-        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc;',
+        'uniform float uBankFade; uniform float uFogK; uniform float uFogLin; uniform float uHaze; uniform float uHazeV;',
+        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc; varying float vNear; varying float vFog; varying float vWorldR;',
         'void main(){',
         '  vC = aCorner; vEmit = aEmit; vEA = aEA; vKind = aKind; vStrat = aStrat;',
         '  float isDust = step(0.5, aKind) * step(aKind, 1.5);',
+        '  float isBank = step(3.5, aKind) * step(aKind, 5.5);',
         '  float tx = floor(fract(aSeed * 7.13) * 1.999);',
-        '  float ty = isDust;',   // row 0 = soft cloud puffs, row 1 = elongated branching dust filaments
+        '  float ty = isDust;',   // row 0 = soft cloud puffs (arm, bank, nebula), row 1 = elongated branching arm dust filaments
         '  vec2 tuv = aCorner * 0.5 + 0.5; tuv = tuv * 0.92 + 0.04;',
         '  vUv = vec2((tx + tuv.x) * 0.5, (ty + tuv.y) * 0.5);',
         '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+        '  float dist = length(mv.xyz);',
+        '  float pr = max(aSize.x, aSize.y);',
+        '  float nearF = smoothstep(1.5 * pr, 3.0 * pr, dist);',
+        '  if (isBank > 0.5) nearF *= uBankFade * smoothstep(18.0, 9.0, dist);',
+        '  vNear = nearF;',
+        '  // Vertex-shader quad collapse: zero fragment fill for near-faded, overview-faded, or behind-camera quads',
+        '  if (nearF < 0.005 || mv.z > -0.01) {',
+        '    vFog = 0.0; vWorldR = 0.0; vPhase = 0.0; vLc = vec2(0.0);',
+        '    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);',
+        '    return;',
+        '  }',
         '  vec2 q;',
         '  if (isDust > 0.5) {',
         '    vec2 tv = (modelViewMatrix * vec4(aTan, 0.0)).xy;',
@@ -17259,6 +17308,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '  float p = (1.0 - k * k) / (dd * dd);',
         '  vPhase = p / (1.0 + 0.35 * p);',
         '  vLc = (coreV - mv.xyz).xy;',
+        '  vWorldR = length((modelMatrix * vec4(position, 1.0)).xz);',
+        '  vFog = uHaze > 0.001 ? min(0.92, (1.0 - exp(-dist * uFogK)) + dist * uFogLin) * uHaze : 0.0;',
         '  mv.xy += q;',
         '  gl_Position = projectionMatrix * mv;',
         '}'
@@ -17266,10 +17317,12 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       // Zero discard in cloud shader (TBDR-friendly smooth alpha).
       // Dust-vein tweaks: uEdgeDust floor = 0.70 (0.70 -> 1.0); E = 0 in dark dust vein core.
+      // Kind 0: arm luminous, 1: locked inner dust filament, 2: extra crest, 3: outer dust branch,
+      // Kind 4: I-2 haze bank, 5: I-2 dark dust bank (H5, no core porthole), 6: I-2b nebula luminous, 7: I-2b nebula dark dust.
       const OPT_VOL_FS = [
         'precision mediump float;',
-        'uniform sampler2D uMap; uniform float uEdge; uniform float uEdgeDust; uniform float uRimK;',
-        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc;',
+        'uniform sampler2D uMap; uniform float uEdge; uniform float uEdgeDust; uniform float uRimK; uniform float uBankRimK;',
+        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc; varying float vNear; varying float vFog; varying float vWorldR;',
         'void main(){',
         '  vec4 m = texture2D(uMap, vUv);',
         '  float body = m.r, rimM = m.g, noise = m.b, extM = m.a;',
@@ -17280,6 +17333,47 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '  float ll = length(vLc); vec2 Ls = ll > 0.001 ? vLc / ll : vec2(0.0);',
         '  float facing = smoothstep(-0.2, 0.8, dot(dir, Ls));',
         '  float fwd = clamp((vPhase - 0.55) / 1.6, 0.0, 1.0);',
+        '  // I-2 inside-arm world-space bank puffs (kinds 4 = haze, 5 = dark dust): H5 bank-only mask, NO core porthole',
+        '  if (vKind > 3.5 && vKind < 5.5) {',
+        '    float isBD = step(4.5, vKind);',
+        '    float soft = 1.0 - smoothstep(0.10, 1.0, lc);',
+        '    float bBody = soft * (0.70 + 0.30 * noise);',
+        '    float bRimM = soft * 0.55 * (0.55 + 0.45 * noise);',
+        '    float bExtM = soft * (0.78 + 0.22 * noise);',
+        '    float bRim = bRimM * (0.35 + 0.65 * rimShape) * facing * (0.25 + 0.95 * fwd) * uBankRimK;',
+        '    float bA = clamp(bExtM * vEA.y * (0.8 + 0.2 * noise), 0.0, 0.85);',
+        '    vec3 bE;',
+        '    if (isBD > 0.5) {',
+        '      bE = vEmit * bBody * 1.4 + vec3(1.0, 0.60, 0.28) * bRim * 0.6 * bRimM * facing;',
+        '    } else {',
+        '      bE = vEmit * vEA.x * vEA.y * bBody * (0.72 + 0.28 * noise);',
+        '      bE *= 1.0 + bRim * 0.45;',
+        '    }',
+        '    vec3 fogCol = mix(vec3(0.42, 0.24, 0.14), vec3(0.12, 0.16, 0.34), smoothstep(8.0, 34.0, vWorldR));',
+        '    vec3 lit = mix(bE, fogCol * bA * (isBD > 0.5 ? 0.0 : 0.25) + bE * (isBD > 0.5 ? 1.0 : 0.85), vFog);',
+        '    gl_FragColor = vec4(lit * vNear, bA * vNear);',
+        '    return;',
+        '  }',
+        '  // I-2b true 3D nebula puffs (kinds 6 = luminous, 7 = dark dust): shared premultiplied + fog + near-fade',
+        '  if (vKind > 5.5) {',
+        '    float isND = step(6.5, vKind);',
+        '    float edgeN = mix(uEdge, uEdgeDust, isND);',
+        '    float nA = clamp(extM * vEA.y * edgeN * (0.8 + 0.2 * noise), 0.0, 0.88);',
+        '    float nRim = rimM * (0.35 + 0.65 * rimShape) * facing * (0.25 + 0.95 * fwd) * uRimK;',
+        '    vec3 nRimCol = mix(vEmit, vec3(1.0, 0.88, 0.66), 0.45 + 0.35 * fwd);',
+        '    vec3 nE;',
+        '    if (isND > 0.5) {',
+        '      float fringe = smoothstep(0.32, 0.04, extM);',
+        '      nE = nRimCol * nRim * 0.20 * rimM * vEA.y * fringe * uEdge;',
+        '    } else {',
+        '      nE = vEmit * vEA.x * vEA.y * body * (0.72 + 0.28 * noise);',
+        '      nE *= (1.0 + nRim * 0.45) * uEdge;',
+        '    }',
+        '    vec3 fogCol = mix(vec3(0.42, 0.24, 0.14), vec3(0.12, 0.16, 0.34), smoothstep(8.0, 34.0, vWorldR));',
+        '    vec3 lit = mix(nE, fogCol * nA * (isND > 0.5 ? 0.0 : 0.35) + nE * (isND > 0.5 ? 1.0 : 0.78), vFog);',
+        '    gl_FragColor = vec4(lit * vNear, nA * vNear);',
+        '    return;',
+        '  }',
         '  float isDust = step(0.5, vKind) * step(vKind, 1.5);',
         '  float edgeK = mix(uEdge, uEdgeDust, isDust);',
         '  float A = extM * vEA.y * edgeK * (0.8 + 0.2 * noise);',
@@ -17304,7 +17398,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '    E = vec3(1.0, 0.57, 0.25) * rimM * facing * (0.35 + 0.65 * fwd) * 0.12;',
         '  }',
         '  A = clamp(A, 0.0, 0.88);',
-        '  gl_FragColor = vec4(E, A);',
+        '  gl_FragColor = vec4(E * vNear, A * vNear);',
         '}'
       ].join('\n');
 
@@ -17473,6 +17567,72 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           }
         }
 
+        const armPuffs = centres.length;
+
+        // 4. I-2 world-space inside-arm cloud banks (H1-H4, H6, H7; merged into arm batch: +0 draw calls)
+        let bankDark = 0, bankHaze = 0, bankMinY = 1e9, bankMaxY = -1e9;
+        {
+          const H_GAS = V084_SCALE_HEIGHTS.gas * galScale;   // locked 2.0 wu * galScale
+          const allSp = optSpines();
+          let primaries = allSp.filter(sp => (sp.weight || 0.15) >= 0.20);
+          if (!primaries.length && allSp.length) primaries = allSp.slice(0, 2);
+          const acrossAll = [-13, -9.5, -6.5, -3.5, -1, 2.5, 5.5];   // wu along armNormal (- = inner/core side)
+          const strata = [
+            { y: -1.0, kind: 1 }, { y: -0.60, kind: 0 }, { y: -0.15, kind: 0 },
+            { y:  0.35, kind: 0 }, { y:  0.70, kind: 0 }, { y:  1.0, kind: 1 }
+          ];
+          const isLow = tier === 'low';
+          const isHigh = tier === 'high';
+          primaries.forEach((sp, spIdx) => {
+            // Arc-length table along primary spine
+            const table = []; let total = 0, prev = null;
+            for (let i = 0; i <= 600; i++) {
+              const t = i / 600, q = optSpinePoint(sp, t), v = optW(q.x, q.y, 0);
+              if (prev) total += v.distanceTo(prev);
+              table.push({ t, s: total }); prev = v;
+            }
+            const atS = s => {
+              let i = 1; while (i < table.length - 1 && table[i].s < s) i++;
+              const a = table[i - 1], b = table[i];
+              return a.t + (b.t - a.t) * (s - a.s) / Math.max(1e-6, b.s - a.s);
+            };
+            // Park-Miller LCG from fixed seed 7 for SP-A (matches 06br2 deterministic grid), offset seed for SP-B+
+            let seed = spIdx === 0 ? 7 : (7 + spIdx * 1013);
+            const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+            // Core V4 segment: s = 21 + si*2.9 wu (si = 0..9, 20..48 wu). Extend along primary arms in fixed stations.
+            const siStep = isLow ? 2 : 1;
+            const siMax = isHigh ? 14 : 10;
+            for (let si = 0; si < siMax; si += siStep) {
+              for (let ai = 0; ai < acrossAll.length; ai++) {
+                for (let li = 0; li < strata.length; li++) {
+                  const j1 = rnd(), j2 = rnd(), j3 = rnd(), j4 = rnd(), j5 = rnd(), j6 = rnd(), j7 = rnd();
+                  const L = strata[li];
+                  const clump = 0.5 + 0.5 * Math.sin(si * 1.37 + ai * 1.91 + li * 0.83 + 0.4) * Math.cos(si * 0.61 - ai * 1.13 + li * 1.7);
+                  if (j7 > (isLow ? 0.22 : 0.32) + (isLow ? 0.28 : 0.36) * clump) continue;
+                  const s = (21 + si * 2.9 + (j1 - 0.5) * 1.6) * galScale;
+                  if (s < 4 || s > total - 2) continue;
+                  const t = atS(s), fr = optSpineFrame(sp, t), q = fr.p;
+                  const off = (acrossAll[ai] + (j2 - 0.5) * 1.8 + (li % 2 ? 0.6 : -0.6)) * galScale;
+                  const wp = optW(q.x + fr.nx * off / K, q.y + fr.ny * off / K, 0);
+                  const hy = optClamp(H_GAS * (L.y + (Math.abs(L.y) === 1 ? -Math.sign(L.y) * 0.10 * j3 : (j3 - 0.5) * 0.22)), -H_GAS, H_GAS);
+                  if (hy < bankMinY) bankMinY = hy;
+                  if (hy > bankMaxY) bankMaxY = hy;
+                  const sd = rnd();   // H7: single aSeed shared across all 4 vertices
+                  if (L.kind === 1 || (li === 3 && j6 > 0.55)) {
+                    const size = (1.15 + j4 * 0.65) * galScale * (isLow ? 0.68 : 0.78);
+                    pushPuff(wp.x, hy, wp.z, size * 1.35, size * 0.95, [0.05, 0.07, 0.12], 0.02, 0.12 + 0.16 * j5, sd, 5, 1.5, fr.tx, -fr.ty);
+                    bankDark++;
+                  } else {
+                    const size = (1.35 + j4 * 0.75) * galScale * (isLow ? 0.68 : 0.78);
+                    pushPuff(wp.x, hy, wp.z, size * 1.35, size * 0.95, [0.24, 0.32, 0.58], 4.0 + j5 * 1.0, 0.06 + 0.04 * ((j3 * 7) % 1), sd, 4, 1.5, fr.tx, -fr.ty);
+                    bankHaze++;
+                  }
+                }
+              }
+            }
+          });
+        }
+
         if (!centres.length) return null;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -17497,14 +17657,22 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         }
 
         const m = new THREE.ShaderMaterial({
-          uniforms: { uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.55 } },
+          uniforms: {
+            uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.55 }, uBankRimK: { value: 0.40 },
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.040 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }
+          },
           vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
           transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
           blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, fog: false
         });
         const mesh = new THREE.Mesh(g, m);
         mesh.renderOrder = 22; mesh.frustumCulled = false;
-        mesh.userData = { cloudBatch: true, optDust: 0, orders, sector: -1, sectorAz: -1, sectorHemi: -1, hysteresisDeg: 2, dustEdgeFloor: 0.70, puffs: centres.length };
+        mesh.userData = {
+          cloudBatch: true, optDust: 0, orders, centres, sector: -1, sectorAz: -1, sectorHemi: -1, hysteresisDeg: 2,
+          dustEdgeFloor: 0.70, puffs: centres.length, armPuffs, bankPuffs: bankDark + bankHaze, bankDark, bankHaze,
+          bankYRange: bankDark + bankHaze > 0 ? [+bankMinY.toFixed(3), +bankMaxY.toFixed(3)] : [0, 0],
+          lastNearSortPos: null
+        };
         optApplyCloudSector(mesh, camTheta, camPhi);
         return mesh;
       }
@@ -17535,6 +17703,25 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         else if (hemi === 1 && elevDeg > HYST) hemi = 0;
 
         const key = hemi * 16 + azIdx;
+        // Inside an arm (camRadius < 25), sort puffs back-to-front along camera forward vector when camera moves
+        if (camRadius < 25 && ud.centres && ud.centres.length && typeof camera !== 'undefined' && camera) {
+          const cp = camera.position;
+          const prev = ud.lastNearSortPos;
+          if (!prev || prev.distanceToSquared(cp) > 0.25 || ud.sector !== -99) {
+            const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+            const sorted = ud.centres.map(c => ({ b: c.base, d: (c.x - cp.x) * fwd.x + (c.y - cp.y) * fwd.y + (c.z - cp.z) * fwd.z })).sort((a, b) => b.d - a.d);
+            const Arr = ud.centres.length * 4 > 65535 ? Uint32Array : Uint16Array;
+            const idx = new Arr(sorted.length * 6);
+            for (let i = 0; i < sorted.length; i++) {
+              const b = sorted[i].b, o = i * 6;
+              idx[o] = b; idx[o + 1] = b + 1; idx[o + 2] = b + 2; idx[o + 3] = b; idx[o + 4] = b + 2; idx[o + 5] = b + 3;
+            }
+            mesh.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
+            ud.lastNearSortPos = cp.clone();
+            ud.sector = -99; ud.sectorAz = azIdx; ud.sectorHemi = hemi;
+          }
+          return key;
+        }
         if (ud.sector === key) return key;
         mesh.geometry.setIndex(new THREE.BufferAttribute(ud.orders[key], 1));
         ud.sector = key; ud.sectorAz = azIdx; ud.sectorHemi = hemi;
@@ -17603,53 +17790,361 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         return t;
       }
 
-      function optBuildNebulaKnots(tier, atlas) {
-        const K = 1000 / UNIT_LY;
-        const pos = [], uv = [], uvr = [], misc = [];
-        const pr = optRng('neb');
-        const push = (cx, cy, size, kind, tile, rot, op) => {
-          const wp = optW(cx, cy, 0);
-          const u0 = tile / OPT_NEB_N, v0 = 1 - (kind + 1) / OPT_NEB_N;
-          const cs = Math.cos(rot), sn = Math.sin(rot);
-          const corners = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
-          for (const [sx, sy] of corners) {
-            const rx = sx * cs - sy * sn, ry = sx * sn + sy * cs;
-            pos.push(wp.x, 0.03, wp.z);
-            uv.push(sx, sy);
-            uvr.push(u0, v0, rot);
-            misc.push(size, op, rx, ry);
+      // ---- I-2b: True 3D Volumetric Nebulae (N1-N11, +1 draw call, flat decals OFF) ----
+      const OPT_NEB3D_SUB = {
+        N01: 'hii', N02: 'dark', N03: 'snr', N04: 'reflection', N05: 'hii', N06: 'dark',
+        N07: 'hii', N08: 'dark', N09: 'snr', N10: 'dark', N11: 'reflection', N12: 'reflection',
+        SF01: 'hii', SF02: 'hii', SF03: 'hii', SF04: 'hii', SF05: 'hii', SF06: 'hii', SF07: 'hii', SF08: 'hii'
+      };
+      // N6 & N7 updated palette: dusty rose [.90,.38,.44], muted teal [.35,.72,.75]
+      const OPT_NEB3D_PAL = {
+        hii:        { body: [0.90, 0.38, 0.44], core: [0.35, 0.72, 0.75], dust: 0.30 },
+        reflection: { body: [0.36, 0.58, 1.10], core: [0.62, 0.80, 1.25], dust: 0.15 },
+        dark:       { body: [0.05, 0.045, 0.05], core: [0.05, 0.045, 0.05], dust: 1.00 },
+        snr:        { body: [0.90, 0.38, 0.44], core: [0.35, 0.72, 0.75], dust: 0.10 },
+        decor:      { body: [0.90, 0.38, 0.44], core: [0.35, 0.72, 0.75], dust: 0.20 }
+      };
+      const OPT_NEB3D_STATIC_ALLOC = { low: 6, medium: 10, high: 16 };   // N10: + 12*4 decor = 168 / 248 / 368
+      const OPT_NEB3D_TRUE_R = 0.22;   // N4: 0.22 wu inside arm -> 1.54 wu (x7) at overview
+      const OPT_NEB3D_EXAG = 7.0;
+
+      function optGauss(r) {
+        let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function optIs3DNebulaEntity(ent) {
+        if (!ent || ent.type !== 'nebula') return false;
+        const id = String(ent.id || '').toLowerCase();
+        const sub = String(ent.subtype || '').toLowerCase();
+        const tags = Array.isArray(ent.tags) ? ent.tags : [];
+        if (tags.includes('satellite-galaxy') || /^sos-sat\d+/.test(id) || /satellite\s+galaxy/.test(sub)) return false;
+        if (/^sos-(snr|dr|ex)\d+/.test(id)) return false;
+        const form = String(ent.form || '').toLowerCase();
+        if (form === 'supernova_remnant' || form === 'dark_rift' || form === 'exotic_hazard') return false;
+        return true;
+      }
+
+      function optNeb3DSubtype(ent) {
+        const id = String((ent && ent.id) || '');
+        const sub = String((ent && ent.subtype) || '');
+        let m = /(N\d\d|SF\d\d)$/i.exec(id);
+        if (!m) m = /\(SoS-(N\d\d|SF\d\d)\)/i.exec(sub);
+        if (m) {
+          const k = m[1].toUpperCase();
+          if (OPT_NEB3D_SUB[k]) return OPT_NEB3D_SUB[k];
+        }
+        const sl = sub.toLowerCase();
+        if (/dark|obscur|molecular wall|carbonaceous|cold.*filament/.test(sl)) return 'dark';
+        if (/reflect|silicate|tidal/.test(sl)) return 'reflection';
+        if (/snr|remnant|shock/.test(sl)) return 'snr';
+        return 'hii';
+      }
+
+      // N7: deterministic shear & dustiness from per-entity seed + local optSpineFrame tangent / rho_gas; respects explicit ent.shear / ent.dustiness
+      function optNebulaEnvKnobs(ent, cfg) {
+        const xk = (Number(ent.x) || 0) / 1000, yk = (Number(ent.y) || 0) / 1000;
+        const spines = (cfg && cfg.spines) ? cfg.spines : optSpines();
+        let bestD = 1e9, bestTx = 1, bestTy = 0, bestW = 8;
+        for (const sp of spines) {
+          for (let i = 0; i <= 48; i++) {
+            const t = i / 48, p = optSpinePoint(sp, t);
+            const d = Math.hypot(xk - p.x, yk - p.y);
+            if (d < bestD) {
+              bestD = d;
+              const fr = optSpineFrame(sp, t);
+              bestTx = fr.tx; bestTy = fr.ty; bestW = Math.max(2, fr.p.w || 8);
+            }
           }
+        }
+        const seedKey = typeof v084DensitySeedKey === 'function' ? v084DensitySeedKey(cfg || getGalaxyConfig()) : 'default';
+        const rnd = optMul(optFnv('neb-env|' + seedKey + '|' + String(ent.id || '')));
+        const r1 = rnd(), r2 = rnd();
+        const spineProx = optSmooth(bestW * 1.8, 0, bestD);
+        const rNorm = Math.hypot(xk, yk) / Math.max(30, (cfg && cfg.galR) || 125);
+        const derivedShear = optClamp(0.15 + 0.55 * spineProx * (1.0 - 0.35 * rNorm) + (r1 - 0.5) * 0.30, 0, 1);
+        const F = typeof v084SampleDensity === 'function' ? v084SampleDensity(xk, yk) : { gas: 0.35 };
+        const derivedDustiness = optClamp(optClamp((F.gas || 0) / 0.85, 0, 1) * 0.65 + r2 * 0.35, 0, 1);
+        const hasShear = typeof ent.shear === 'number' && isFinite(ent.shear);
+        const hasDust = typeof ent.dustiness === 'number' && isFinite(ent.dustiness);
+        return {
+          shear: hasShear ? optClamp(ent.shear, 0, 1) : +derivedShear.toFixed(4),
+          dustiness: hasDust ? optClamp(ent.dustiness, 0, 1) : +derivedDustiness.toFixed(4),
+          derivedShear: +derivedShear.toFixed(4),
+          derivedDustiness: +derivedDustiness.toFixed(4),
+          tanX: bestTx, tanZ: -bestTy   // canon (tx, ty) -> world (tx, 0, -ty)
         };
-        const nebEnts = state.entities.filter(e => e.type === 'nebula' && optEntityShownOnMap(e));
-        for (const ent of nebEnts) {
-          const sub = OPT_NEB_SUB[ent.id] || ent.subtype || 'emission_ionized';
-          const [kind, sc] = OPT_NEB_KIND[sub] || [Math.floor(pr() * 4), 1.0];
-          const big = (ent.scale || 1) >= 1.3 || (ent.tags || []).indexOf('major') >= 0;
-          const size = (big ? 5.2 : 4.2) * sc * K * 1.1 * (ent.scale || 1);
-          push(ent.x / 1000, ent.y / 1000, size, kind, Math.floor(pr() * 4), pr() * Math.PI * 2, 0.92);
+      }
+
+      function optNeb3DScaleFactor(dNeb) {
+        return optSmooth(3, 30, dNeb);
+      }
+
+      function optBuildNebulae3D(tier, tex) {
+        if (!tex) return null;
+        const cfg = getGalaxyConfig();
+        const galScale = (cfg.galR || 125) / 125;
+        const H_YOUNG = V084_SCALE_HEIGHTS.young * galScale;
+        const H_GAS = V084_SCALE_HEIGHTS.gas * galScale;
+        const catPuffsEach = OPT_NEB3D_STATIC_ALLOC[tier] || 10;
+        const showNeb = state.overlays.nebula !== false;
+        const items = [];
+        if (showNeb) {
+          for (const ent of state.entities) {
+            if (!optEntityShownOnMap(ent) || !optIs3DNebulaEntity(ent)) continue;
+            const env = optNebulaEnvKnobs(ent, cfg);
+            items.push({
+              id: ent.id, name: ent.name, x: ent.x / 1000, y: ent.y / 1000, z: (Number(ent.z) || 0) / 1000,
+              sub: optNeb3DSubtype(ent), cat: true, n: catPuffsEach,
+              shear: env.shear, dustiness: env.dustiness, tanX: env.tanX, tanZ: env.tanZ
+            });
+          }
+          // N9: 12 decorative knots at every tier, 4 puffs each = 48 puffs, rejection-sampled from rho_young * rho_gas
+          const seedKey = typeof v084DensitySeedKey === 'function' ? v084DensitySeedKey(cfg) : 'default';
+          const pr = optMul(optFnv('neb3d-decor|' + seedKey));
+          const spanKly = Math.min(120, (cfg.galR || 125) * 0.96);
+          let placed = 0, tries = 0;
+          while (placed < 12 && tries < 20000) {
+            tries++;
+            const x = (pr() * 2 - 1) * spanKly, y = (pr() * 2 - 1) * spanKly;
+            const F = typeof v084SampleDensity === 'function' ? v084SampleDensity(x, y) : { young: 0.5, gas: 0.3 };
+            const w = Math.min(1, (F.young / 1.2) * (F.gas / 0.5) * 2.2);
+            if (pr() < w) {
+              const yWu = (pr() * 2 - 1) * 0.6 * H_YOUNG;
+              const zKly = yWu * UNIT_LY / 1000;
+              const env = optNebulaEnvKnobs({ id: 'decor-' + placed, x: x * 1000, y: y * 1000, z: zKly * 1000 }, cfg);
+              items.push({
+                id: 'decor-' + placed, name: 'Decorative Knot ' + placed, x, y, z: zKly,
+                sub: 'decor', cat: false, n: 4,
+                shear: env.shear, dustiness: env.dustiness, tanX: env.tanX, tanZ: env.tanZ
+              });
+              placed++;
+            }
+          }
         }
-        // Decorative knots embedded along arm ridges & spur roots when Nebulae layer is visible
-        const extra = (state.overlays.nebula !== false) ? (OPT_TIERS[tier].nebExtra || 22) : 0;
-        const sps = optSpines();
-        for (let i = 0; i < extra && sps.length; i++) {
-          const sp = sps[Math.floor(pr() * sps.length)];
-          const t = 0.15 + pr() * 0.75, fr = optSpineFrame(sp, t), p = fr.p;
-          const off = (pr() - 0.5) * p.w * 1.2;
-          const kind = pr() < 0.45 ? 0 : pr() < 0.7 ? 1 : 2;
-          push(p.x + fr.nx * off, p.y + fr.ny * off, (1.8 + pr() * 1.6) * K * 1.15, kind, Math.floor(pr() * 4), pr() * Math.PI * 2, 0.7);
+        if (!items.length) return null;
+
+        const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        const pos = [], cor = [], siz = [], emit = [], ea = [], sed = [], knd = [], strat = [], tan = [];
+        const puffMeta = [];   // unit-scale offsets for smooth R(dNeb) update without rebuilding geometry
+        const objects = [];
+        const perObject = {};
+        let catCount = 0, decorCount = 0;
+
+        for (const it of items) {
+          if (it.cat) catCount++; else decorCount++;
+          const wp = optW(it.x, it.y, it.z);
+          const pal = OPT_NEB3D_PAL[it.sub] || OPT_NEB3D_PAL.hii;
+          const rnd = optMul(optFnv('neb3d|' + it.id));
+          const nl = 3 + Math.floor(rnd() * 3);
+          const lobes = [];
+          for (let i = 0; i < nl; i++) {
+            lobes.push([optGauss(rnd) * 0.55, optGauss(rnd) * 0.25, optGauss(rnd) * 0.55, 0.5 + rnd() * 0.6]);
+          }
+          // Shear transform along local world tangent (tanX, tanZ)
+          const tx = it.tanX, tz = it.tanZ, px = -tz, pz = tx;
+          const stretchA = 1.0 + 1.1 * it.shear;
+          const compressP = 1.0 - 0.35 * it.shear;
+          const applyShear = (ox, oz) => {
+            const along = (ox * tx + oz * tz) * stretchA;
+            const perp = (ox * px + oz * pz) * compressP;
+            return [tx * along + px * perp, tz * along + pz * perp];
+          };
+          // Coupled physical reddening from dustiness (attenuates blue/teal faster than red H-alpha)
+          const d = it.dustiness;
+          const redden = col => [col[0] * (1 - 0.12 * d), col[1] * (1 - 0.36 * d), col[2] * (1 - 0.52 * d)];
+
+          const objIdx = objects.length;
+          const maxVertK = it.sub === 'snr' ? 2.2 : 2.5;
+          const objRec = { id: it.id, wp, sub: it.sub, cat: it.cat, n: it.n, maxVertK, shear: it.shear, dustiness: it.dustiness, R: 1.54, f: 1, d: 80 };
+          objects.push(objRec);
+
+          const push = (lx, ly, lz, su, sv, col, emis, ext, kind) => {
+            const base = pos.length / 3;
+            const sd = rnd();
+            for (const q of CORN) {
+              pos.push(wp.x + lx, wp.y + ly, wp.z + lz);
+              cor.push(q[0], q[1]); siz.push(su, sv);
+              emit.push(col[0], col[1], col[2]); ea.push(emis, ext);
+              sed.push(sd); knd.push(kind); strat.push(0.5); tan.push(tx, 0, tz);
+            }
+            puffMeta.push({ objIdx, base, lx, ly, lz, su, sv, wx: wp.x + lx, wy: wp.y + ly, wz: wp.z + lz });
+          };
+
+          const n = it.n;
+          if (it.sub === 'snr') {
+            for (let i = 0; i < n; i++) {
+              const a = (i / n) * Math.PI * 2 + (rnd() - 0.5) * 0.3;
+              const rr = 1.05 * (0.9 + rnd() * 0.2);
+              const [sx, sz] = applyShear(Math.cos(a) * rr, Math.sin(a) * rr);
+              const sy = Math.sin(a) * rr * 0.35;
+              const col = redden(i % 3 === 0 ? pal.core : pal.body);
+              push(sx, sy, sz, 0.50, 0.45, col, 3.6, 0.06, 6);
+            }
+          } else if (it.sub === 'dark') {
+            for (let i = 0; i < n; i++) {
+              const L = lobes[Math.floor(rnd() * nl)];
+              const [sx, sz] = applyShear(L[0] + optGauss(rnd) * 0.40, L[2] + optGauss(rnd) * 0.40);
+              const sy = L[1] + optGauss(rnd) * 0.15;
+              const s = 0.40 + rnd() * 0.30;
+              push(sx, sy, sz, s, s, pal.body, 0.0, 0.07, 7);
+            }
+          } else {
+            const dustFrac = optClamp(pal.dust * (0.45 + 1.15 * d), 0.05, 0.65);
+            const nDust = Math.min(n - 1, Math.round(n * dustFrac));
+            const nGas = n - nDust;
+            for (let i = 0; i < nGas; i++) {
+              const L = lobes[Math.floor(rnd() * nl)];
+              const isCore = i < Math.max(1, Math.round(nGas * 0.25));
+              const [sx, sz] = applyShear(L[0] + optGauss(rnd) * 0.45 * L[3], L[2] + optGauss(rnd) * 0.45 * L[3]);
+              const sy = L[1] + optGauss(rnd) * 0.22;
+              const s = (0.55 + rnd() * 0.40) * (isCore ? 0.70 : 1.0);
+              const col = redden(isCore ? pal.core : pal.body);
+              const emis = isCore ? 4.5 : (3.2 + rnd() * 0.4);   // N6: 3.2-3.6 body, 4.5 core
+              const ext = 0.05 + rnd() * 0.02;                   // N6: 0.05-0.07 (<= 0.075)
+              push(sx, sy, sz, s, s, col, emis, ext, 6);
+            }
+            for (let i = 0; i < nDust; i++) {
+              const L = lobes[Math.floor(rnd() * nl)];
+              const [sx, sz] = applyShear(L[0] + optGauss(rnd) * 0.40, L[2] + optGauss(rnd) * 0.40);
+              const sy = L[1] + optGauss(rnd) * 0.15 + 0.10;
+              const s = 0.26 + rnd() * 0.25;
+              push(sx, sy, sz, s, s, [0.05, 0.04, 0.045], 0.0, 0.07, 7);
+            }
+          }
+          perObject[it.id] = { n, sub: it.sub, cat: it.cat, y: +wp.y.toFixed(3), shear: it.shear, dustiness: it.dustiness, R: 1.54, f: 1 };
         }
+
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.setAttribute('aCorner', new THREE.Float32BufferAttribute(uv, 2));
-        g.setAttribute('aTile', new THREE.Float32BufferAttribute(uvr, 3));
-        g.setAttribute('aMisc', new THREE.Float32BufferAttribute(misc, 4));
-        const vs = 'attribute vec2 aCorner; attribute vec3 aTile; attribute vec4 aMisc; varying vec2 vUv; varying float vOp; void main(){ float cs=cos(aTile.z), sn=sin(aTile.z); vec2 q=vec2(aCorner.x*cs - aCorner.y*sn, aCorner.x*sn + aCorner.y*cs)*aMisc.x; vec3 p=position + vec3(q.x, 0.0, -q.y); vUv = aTile.xy + (aCorner*0.5+0.5)*0.25; vOp=aMisc.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }';
-        const fs = 'precision mediump float; uniform sampler2D uMap; varying vec2 vUv; varying float vOp; void main(){ vec4 t=texture2D(uMap, vUv); gl_FragColor=vec4(t.rgb, t.a*vOp); }';
-        const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: atlas } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+        g.setAttribute('aCorner', new THREE.Float32BufferAttribute(cor, 2));
+        g.setAttribute('aSize', new THREE.Float32BufferAttribute(siz, 2));
+        g.setAttribute('aEmit', new THREE.Float32BufferAttribute(emit, 3));
+        g.setAttribute('aEA', new THREE.Float32BufferAttribute(ea, 2));
+        g.setAttribute('aSeed', new THREE.Float32BufferAttribute(sed, 1));
+        g.setAttribute('aKind', new THREE.Float32BufferAttribute(knd, 1));
+        g.setAttribute('aStrat', new THREE.Float32BufferAttribute(strat, 1));
+        g.setAttribute('aTan', new THREE.Float32BufferAttribute(tan, 3));
+        const initIdx = new Uint16Array(puffMeta.length * 6);
+        for (let i = 0; i < puffMeta.length; i++) {
+          const b = puffMeta[i].base, o = i * 6;
+          initIdx[o] = b; initIdx[o + 1] = b + 1; initIdx[o + 2] = b + 2; initIdx[o + 3] = b; initIdx[o + 4] = b + 2; initIdx[o + 5] = b + 3;
+        }
+        g.setIndex(new THREE.BufferAttribute(initIdx, 1));
+
+        const m = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.65 }, uBankRimK: { value: 0.40 },
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.040 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }
+          },
+          vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
+          transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+          blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, fog: false
+        });
         const mesh = new THREE.Mesh(g, m);
-        mesh.renderOrder = 34; mesh.frustumCulled = false;
-        mesh.userData = { optNebulaKnots: true, optNebulae: nebEnts.length, totalKnots: nebEnts.length + extra };
+        mesh.renderOrder = 23; mesh.frustumCulled = false;
+        mesh.userData = {
+          nebulaBatch: true, optNebulaKnots: false, optNebulae: catCount, totalKnots: catCount + decorCount,
+          catalogueCount: catCount, decorativeCount: decorCount, puffs: puffMeta.length,
+          objects, puffMeta, perObject, H_GAS, lastCamPos: null
+        };
+        if (typeof camera !== 'undefined' && camera) optUpdateNebulae3D(mesh, camera.position, true);
         return mesh;
+      }
+
+      // Smoothly updates per-nebula R(dNeb) in [0.22..1.54 wu] & vertK and sorts back-to-front without rebuilding geometry
+      function optUpdateNebulae3D(mesh, camPos, force) {
+        if (!mesh || !mesh.userData || !mesh.userData.nebulaBatch || !camPos) return;
+        const ud = mesh.userData;
+        if (!force && ud.lastCamPos && ud.lastCamPos.distanceToSquared(camPos) < 0.01) return;
+        ud.lastCamPos = camPos.clone();
+        const objs = ud.objects, pm = ud.puffMeta, H_GAS = ud.H_GAS || 2.0;
+        for (let i = 0; i < objs.length; i++) {
+          const o = objs[i];
+          const dNeb = camPos.distanceTo(o.wp);
+          const f = optNeb3DScaleFactor(dNeb);
+          const R = OPT_NEB3D_TRUE_R * optLerp(1, OPT_NEB3D_EXAG, f);
+          const vertK = Math.min(o.maxVertK, optLerp(1, H_GAS / (R * 0.9 + 1e-3), f));
+          o.d = dNeb; o.f = f; o.R = R; o.vertK = vertK;
+          if (ud.perObject[o.id]) {
+            ud.perObject[o.id].R = +R.toFixed(3);
+            ud.perObject[o.id].f = +f.toFixed(3);
+            ud.perObject[o.id].d = +dNeb.toFixed(2);
+          }
+        }
+        const posArr = mesh.geometry.attributes.position.array;
+        const sizArr = mesh.geometry.attributes.aSize.array;
+        for (let i = 0; i < pm.length; i++) {
+          const p = pm[i], o = objs[p.objIdx];
+          const wx = o.wp.x + p.lx * o.R, wy = o.wp.y + p.ly * o.R * o.vertK, wz = o.wp.z + p.lz * o.R;
+          p.wx = wx; p.wy = wy; p.wz = wz;
+          const sx = p.su * o.R, sy = p.sv * o.R;
+          for (let v = 0; v < 4; v++) {
+            const vi = (p.base + v) * 3, si = (p.base + v) * 2;
+            posArr[vi] = wx; posArr[vi + 1] = wy; posArr[vi + 2] = wz;
+            sizArr[si] = sx; sizArr[si + 1] = sy;
+          }
+        }
+        mesh.geometry.attributes.position.needsUpdate = true;
+        mesh.geometry.attributes.aSize.needsUpdate = true;
+        // Sort back-to-front by distance from camera
+        const order = pm.map(p => ({ b: p.base, d2: (p.wx - camPos.x) * (p.wx - camPos.x) + (p.wy - camPos.y) * (p.wy - camPos.y) + (p.wz - camPos.z) * (p.wz - camPos.z) })).sort((a, b) => b.d2 - a.d2);
+        const idxArr = mesh.geometry.index.array;
+        for (let i = 0; i < order.length; i++) {
+          const b = order[i].b, o = i * 6;
+          idxArr[o] = b; idxArr[o + 1] = b + 1; idxArr[o + 2] = b + 2; idxArr[o + 3] = b; idxArr[o + 4] = b + 2; idxArr[o + 5] = b + 3;
+        }
+        mesh.geometry.index.needsUpdate = true;
+      }
+
+      // Screen-space quad-coverage overdraw measurement (accounts for vertex-shader near-fade & bank-fade collapse)
+      function optMeasureOverdraw() {
+        if (!camera || !OPT.built) return null;
+        camera.updateMatrixWorld();
+        const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+        const vpArea = W * H;
+        const proj = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        const mvMat = camera.matrixWorldInverse;
+        const v = new THREE.Vector3(), p4 = new THREE.Vector4();
+        const measureMesh = (mesh) => {
+          if (!mesh || !mesh.visible || !mesh.geometry) return { quads: 0, drawn: 0, collapsed: 0, coverage: 0 };
+          const pos = mesh.geometry.attributes.position, siz = mesh.geometry.attributes.aSize, knd = mesh.geometry.attributes.aKind;
+          const uBankFade = mesh.material.uniforms.uBankFade ? mesh.material.uniforms.uBankFade.value : 0;
+          const n = pos.count / 4;
+          let drawn = 0, collapsed = 0, area = 0, armArea = 0, bankArea = 0, armDrawn = 0, bankDrawn = 0;
+          const fy = camera.projectionMatrix.elements[5];
+          const fx = camera.projectionMatrix.elements[0];
+          const nearZ = Math.max(0.03, camera.near || 0.03);
+          for (let i = 0; i < n; i++) {
+            const vi = i * 4;
+            v.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(mvMat);
+            const sx = siz.getX(vi), sy = siz.getY(vi), k = knd.getX(vi);
+            const pr = Math.max(sx, sy), dist = v.length();
+            let nearF = optSmooth(1.5 * pr, 3.0 * pr, dist);
+            const isBank = k > 3.5 && k < 5.5;
+            if (isBank) nearF *= uBankFade * optSmooth(18.0, 9.0, dist);
+            if (nearF < 0.005 || v.z > -nearZ) { collapsed++; continue; }
+            const z = -v.z;
+            p4.set(v.x, v.y, v.z, 1).applyMatrix4(camera.projectionMatrix);
+            const ndcX = p4.x / p4.w, ndcY = p4.y / p4.w;
+            const halfW = (sx * fx / z) * (W * 0.5), halfH = (sy * fy / z) * (H * 0.5);
+            const cx = (ndcX * 0.5 + 0.5) * W, cy = (0.5 - ndcY * 0.5) * H;
+            if (cx + halfW <= 0 || cx - halfW >= W || cy + halfH <= 0 || cy - halfH >= H) continue;
+            const x0 = Math.max(0, cx - halfW), x1 = Math.min(W, cx + halfW);
+            const y0 = Math.max(0, cy - halfH), y1 = Math.min(H, cy + halfH);
+            const a = (x1 - x0) * (y1 - y0);
+            drawn++;
+            area += a;
+            if (isBank) { bankDrawn++; bankArea += a; } else { armDrawn++; armArea += a; }
+          }
+          return { quads: n, drawn, collapsed, coverage: +(area / vpArea).toFixed(3), armDrawn, armCov: +(armArea / vpArea).toFixed(3), bankDrawn, bankCov: +(bankArea / vpArea).toFixed(3) };
+        };
+        const clouds = measureMesh(OPT.clouds);
+        const nebulae = measureMesh(OPT.nebKnots);
+        return {
+          tier: OPT.tier, clouds, nebulae,
+          totalCoverage: +(clouds.coverage + nebulae.coverage).toFixed(3)
+        };
       }
 
       // ---- Pass 3: 9-ring Sea of Souls virtual astrolabe (1 batched LineSegments, bold 12-35 deg tilts, signed uSimTime) ----
@@ -17746,13 +18241,15 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       const OPT_STAR_VS = [
         'attribute float aSize; attribute vec3 aColor;',
-        'uniform float uPx;',
-        'varying vec3 vC;',
+        'uniform float uPx; uniform float uHaze;',
+        'varying vec3 vC; varying float vD;',
         'void main(){ vC=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0);',
-        ' gl_PointSize = aSize * uPx;',
+        ' vD = length(mv.xyz);',
+        ' float szK = mix(1.0, clamp(1.2 - vD / 50.0, 0.55, 1.2), uHaze);',
+        ' gl_PointSize = aSize * uPx * szK;',
         ' gl_Position=projectionMatrix*mv; }'].join('\n');
       const OPT_STAR_FS = [
-        'precision mediump float; varying vec3 vC; uniform float uCross;',
+        'precision mediump float; varying vec3 vC; varying float vD; uniform float uCross; uniform highp float uHaze; uniform float uK;',
         'void main(){ vec2 p = gl_PointCoord*2.0-1.0;',
         ' float r=length(p);',
         ' float core = smoothstep(0.30, 0.0, r);',
@@ -17762,9 +18259,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         ' float a = clamp(core + (sx+sy)*0.85*uCross + halo, 0.0, 1.0);',
         ' if(a<0.02) discard;',
         ' vec3 col = mix(vC, vec3(1.0), core);',
-        ' gl_FragColor = vec4(col, a); }'].join('\n');
+        ' float tr = mix(1.0, exp(-vD * uK * 0.6), uHaze);',
+        ' col = mix(vec3(0.48, 0.55, 0.90), col, tr);',
+        ' gl_FragColor = vec4(col, a * tr); }'].join('\n');
       function optStarMaterial(cross) {
-        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: !cross ? true : false, blending: THREE.AdditiveBlending });
+        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uK: { value: 0.040 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: !cross ? true : false, blending: THREE.AdditiveBlending });
       }
       function optBackground(tier) {
         const T = OPT_TIERS[tier], pr = optRng('bg'), pos = [], sz = [], col = [];
@@ -17791,7 +18290,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
       function opticalVisualPos(ent, out) {
         out = out || new THREE.Vector3();
-        out.set(ent.x / UNIT_LY, opticalStalkHeight(ent), -ent.y / UNIT_LY);
+        const y = optIs3DNebulaEntity(ent) ? ((Number(ent.z) || 0) / UNIT_LY) : opticalStalkHeight(ent);
+        out.set(ent.x / UNIT_LY, y, -ent.y / UNIT_LY);
         return out;
       }
       function optEntityShownOnMap(ent) {
@@ -17821,11 +18321,15 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const baked = optBakeDisk(T.disk, tier);
         OPT.diskTex = baked.tex;
         const span = 2 * baked.R * 1000 / UNIT_LY;
-        const disk = new THREE.Mesh(
-          new THREE.PlaneGeometry(span, span),
-          new THREE.MeshBasicMaterial({ map: baked.tex, transparent: false, depthWrite: false, side: THREE.DoubleSide })
-        );
+        const diskMat = new THREE.ShaderMaterial({
+          uniforms: { uMap: { value: baked.tex }, uHaze: { value: 0.0 }, uK: { value: 0.040 } },
+          vertexShader: 'varying vec2 vUv; varying float vD; varying float vR; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vD=length(mv.xyz); vR=length((modelMatrix*vec4(position,1.0)).xz); gl_Position=projectionMatrix*mv; }',
+          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uHaze; uniform float uK; varying vec2 vUv; varying float vD; varying float vR; void main(){ vec3 col=texture2D(uMap,vUv).rgb; if(uHaze<0.001){ gl_FragColor=vec4(col,1.0); return; } float f=min(0.94,1.0-exp(-vD*uK*1.6))*uHaze; vec3 fc=mix(vec3(0.50,0.26,0.11),vec3(0.10,0.13,0.30),smoothstep(8.0,30.0,vR)); float da=mix(1.0,1.0-smoothstep(14.0,40.0,vD),uHaze); gl_FragColor=vec4(mix(col,fc,f),da); }',
+          transparent: true, depthWrite: false, side: THREE.DoubleSide
+        });
+        const disk = new THREE.Mesh(new THREE.PlaneGeometry(span, span), diskMat);
         disk.rotation.x = -Math.PI / 2; disk.renderOrder = 10; disk.userData.optDisk = true;
+        OPT.disk = disk;
         layers.optical.add(disk);
         // Core golden-amber additive halo (64 x 38 wu, opacity 0.12 per R9)
         const haloT = optGlowTex('rgba(255,196,112,0.40)', 'rgba(214,120,40,0.16)');
@@ -17842,8 +18346,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         cs.scale.set(12, 8, 1); cs.position.y = 0.6; cs.renderOrder = 31; layers.optical.add(cs);
         // 9-ring Sea of Souls virtual astrolabe (OFF in Natural, ON in Strategic & Aether)
         const arches = optBuildAstrolabe(); OPT.arches = arches; layers.optical.add(arches);
-        // Shared 1024x1024 Macro Nebula cloud-knot atlas (reused by optSyncNebulaKnots)
-        OPT.nebAtlas = optBakeNebulaAtlas();
+        // I-2b: flat optBuildNebulaKnots decals are OFF; 3D nebulae share OPT.cloudMaskTex
+        OPT.nebAtlas = null;
         OPT.stars = null; OPT.stalks = null; OPT.micro = null; OPT.nebKey = null;
         opticalRefreshMarkers();
         opticalRestyleGrid();
@@ -17897,12 +18401,14 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
 
       function optSyncNebulaKnots() {
-        if (!OPT.built || !OPT.nebAtlas || currentScopeId) return;
-        const ids = (state.overlays.nebula !== false ? '1|' : '0|') + state.entities.filter(e => e.type === 'nebula' && optEntityShownOnMap(e)).map(e => e.id + ':' + (e.subtype || '') + ':' + (e.scale || 1) + ':' + e.x + ':' + e.y + ':' + e.z).join('|');
+        if (!OPT.built || !OPT.cloudMaskTex || currentScopeId) return;
+        const cfg = getGalaxyConfig();
+        const seedKey = typeof v084DensitySeedKey === 'function' ? v084DensitySeedKey(cfg) : 'default';
+        const ids = OPT.tier + '|' + seedKey + '|' + (state.overlays.nebula !== false ? '1|' : '0|') + state.entities.filter(e => optIs3DNebulaEntity(e) && optEntityShownOnMap(e)).map(e => e.id + ':' + (e.subtype || '') + ':' + e.x + ':' + e.y + ':' + e.z + ':' + (e.shear ?? '') + ':' + (e.dustiness ?? '')).join('|');
         if (OPT.nebKey === ids) return;
         OPT.nebKey = ids;
         if (OPT.nebKnots) { layers.optical.remove(OPT.nebKnots); OPT.nebKnots.geometry.dispose(); OPT.nebKnots.material.dispose(); OPT.nebKnots = null; }
-        const m = optBuildNebulaKnots(OPT.tier, OPT.nebAtlas);
+        const m = optBuildNebulae3D(OPT.tier, OPT.cloudMaskTex);
         OPT.nebKnots = m;
         if (m) layers.optical.add(m);
       }
@@ -18028,8 +18534,28 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         layers.grid.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         layers.routes.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         if (OPT.labelAtlas) OPT.labelAtlas.material.uniforms.uK.value = 1;
-        // Pass 3: update cloud sector sort (2-deg hysteresis) & edge-on extinction uniforms
-        if (OPT.clouds) optApplyCloudSector(OPT.clouds, camTheta, camPhi);
+        // Pass 3 + I-2 + I-2b: update cloud sector sort, overview bank fade, inside-arm haze, and 3D nebulae scale/sort
+        const bankFade = 1.0 - optSmooth(6, 22, camRadius);    // 1 inside arm (V4), gentle at V6, 0 at overview (V1/V2)
+        const armHaze = optSmooth(35, 10, camRadius);          // 0 at overview (V1/V2), 1 inside arm (V4)
+        if (OPT.clouds) {
+          optApplyCloudSector(OPT.clouds, camTheta, camPhi);
+          const cu = OPT.clouds.material.uniforms;
+          cu.uBankFade.value = bankFade;
+          cu.uHaze.value = armHaze;
+          cu.uFogK.value = 0.040;
+        }
+        if (OPT.nebKnots && OPT.nebKnots.userData && OPT.nebKnots.userData.nebulaBatch) {
+          const nu = OPT.nebKnots.material.uniforms;
+          nu.uEdge.value = 1.0;
+          nu.uEdgeDust.value = 1.0;
+          nu.uHaze.value = armHaze;
+          nu.uFogK.value = 0.040;
+          optUpdateNebulae3D(OPT.nebKnots, camera.position, false);
+        }
+        if (OPT.disk && OPT.disk.material && OPT.disk.material.uniforms) OPT.disk.material.uniforms.uHaze.value = armHaze;
+        if (OPT.stars && OPT.stars.material && OPT.stars.material.uniforms) OPT.stars.material.uniforms.uHaze.value = armHaze;
+        if (OPT.micro && OPT.micro.material && OPT.micro.material.uniforms) OPT.micro.material.uniforms.uHaze.value = armHaze;
+        if (OPT.stalks && OPT.stalks.material) OPT.stalks.material.opacity = optLerp(0.62, 0.30, armHaze);
         // Pass 3: 9-ring armillary synced to signed uSimTime & uTimeScale; hidden in Natural view
         if (OPT.arches) {
           if (OPT.simTimeAuto && OPT.timeScale !== 0) OPT.simTime += (dt || 0);
@@ -18464,7 +18990,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           const ent = entById('sos-n05') || entById('sos-n04') || state.entities.find(e => e.type === 'nebula' && !e.parentId && !(e.tags || []).includes('satellite-galaxy'));
           const wp = ent ? optW(ent.x / 1000, ent.y / 1000, (ent.z || 0) / 1000) : (primary ? optW(optSpinePoint(primary, 0.44).x, optSpinePoint(primary, 0.44).y, 0) : new THREE.Vector3(-1.5, 0, 17));
           const theta = Math.atan2(wp.x, wp.z) + 0.55;
-          return { id: 'V6', label: 'V6 Nebula-in-arm', preset: 'natural', elevDeg: 12, theta, phi: (90 - 12) * OPT_D2R, radius: 12, target: [wp.x, 0, wp.z], targetEntityId: ent ? ent.id : null, equivalent: true, note: 'Nearest current equivalent: catalogue arm nebula (' + (ent ? ent.name : 'arm') + ') at 12° framing current Macro Nebula knot (3D nebula volumes in I-2b)' };
+          return { id: 'V6', label: 'V6 Nebula-in-arm', preset: 'natural', elevDeg: 12, theta, phi: (90 - 12) * OPT_D2R, radius: 12, target: [wp.x, wp.y, wp.z], targetEntityId: ent ? ent.id : null, equivalent: false, note: 'Catalogue arm nebula (' + (ent ? ent.name : 'arm') + ') at 12° framing true 3D volumetric nebula (I-2b)' };
         }
         return null;
       }
@@ -18477,7 +19003,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (bm.preset && LAYER_PRESETS[bm.preset]) applyLayerPreset(bm.preset, false);
         goalTheta = bm.theta;
         goalPhi = bm.phi;
-        goalRadius = optClamp(bm.radius, CAM_MIN_R, CAM_MAX_R);
+        goalRadius = (opts && isFinite(Number(opts.radius))) ? optClamp(Number(opts.radius), 1.5, CAM_MAX_R) : optClamp(bm.radius, CAM_MIN_R, CAM_MAX_R);
         camGoalTarget.set(bm.target[0], bm.target[1], bm.target[2]);
         if (!opts || opts.instant !== false) {
           camTheta = goalTheta;
