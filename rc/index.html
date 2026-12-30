@@ -16982,6 +16982,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const img = g.createImageData(size, size), d = img.data;
         const IA = OPT_POLISH.interArm, BL = OPT_POLISH.barLane;
         const uMax = BL.uMax * (barA / 22);
+        const clumpSeed = optFnv('disk-clumps|' + v084DensitySeedKey(cfg));
+        const clumpX = ((clumpSeed & 1023) / 1024) * 37.3, clumpY = (((clumpSeed >>> 10) & 1023) / 1024) * 41.7;
         for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
           const x = (i + 0.5 - cx) / k, y = (cx - j - 0.5) / k, r = Math.hypot(x, y);
           const idx = (j * size + i) * 4;
@@ -17099,22 +17101,21 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           R0 = optLerp(R0, R0 * dcol[0] + 9, dAll);
           G0 = optLerp(G0, G0 * dcol[1] + 6, dAll);
           B0 = optLerp(B0, B0 * dcol[2] + 5, dAll);
-          // Density-driven arm & disk light (R3/R4) with locked inner/bar dust restoration
+          // Density-driven arm & disk light with seed-based arm clumpiness
           {
             const F = v084SampleDensity(x, y);
+            F.young *= 0.78 + 0.44 * optSmooth(0.32, 0.68, optFbm(x / (8 * galScale) + clumpX, y / (8 * galScale) + clumpY, 3));
             const tint = optDensityTint(F);
             const coreOld = optSmooth(0.65, 1.25, F.old);
             const q = F.young / (F.young + F.old + 1e-5);
             const grain = optLerp(1.0, 0.88 + 0.24 * nMid, q * (1.0 - coreOld));
             const light = optDensityLight(F) * grain * optLerp(0.80, 0.92, coreOld);
             const spL = spur * 5.0 * Math.exp(-r / (90 * galScale));
-            const nR = light * tint[0] + spL * 0.43;
-            const nG = light * tint[1] + spL * 0.72;
-            const nB = light * tint[2] + spL * 1.43;
-            const lock = optSmooth(0.02, 0.24, Math.max(dust, barDust * BL.strength));
-            R0 = optLerp(optLerp(nR, nR * dcol[0] + 9, dAll), R0, lock);
-            G0 = optLerp(optLerp(nG, nG * dcol[1] + 6, dAll), G0, lock);
-            B0 = optLerp(optLerp(nB, nB * dcol[2] + 5, dAll), B0, lock);
+            // Locked dust lanes: purely multiplicative warm-brown absorption
+            const dustMask = optSmooth(0.02, 0.24, Math.max(dust, barDust * BL.strength));
+            R0 = (light * tint[0] + spL * 0.43) * optLerp(1.0, 0.30, dustMask);
+            G0 = (light * tint[1] + spL * 0.72) * optLerp(1.0, 0.22, dustMask);
+            B0 = (light * tint[2] + spL * 1.43) * optLerp(1.0, 0.18, dustMask);
           }
           // Outer ragged cool wisps beyond r 95
           if (r > 95 * galScale) {
