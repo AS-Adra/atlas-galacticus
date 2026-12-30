@@ -6256,8 +6256,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         'void main() {',
         '  float r = length(vP);',
         '  vec4 n = texture2D(uNoise, vN * 1.7);',
-        '  float x = (r - 0.7) / 0.17;',
-        '  float ring = exp(-x * x) * (1.0 - smoothstep(0.86, 0.94, r));',   // aether piling up at the edge of the thin zone
+        '  float x = (r - 0.42) / 0.34;',
+        '  float ring = exp(-x * x) * (1.0 - smoothstep(0.80, 0.96, r)) * 0.55;',   // CM-44: soft halo instead of the legacy bubble rim ring
         '  float g = vDG.y * ring * (0.55 + 0.9 * n.g);',
         '  gl_FragColor = vec4(vTint * g, 1.0);',
         '}'
@@ -6283,7 +6283,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2;
             [[0, 0], [Math.cos(a0), Math.sin(a0)], [Math.cos(a1), Math.sin(a1)]].forEach(c => {
               pos[k * 3] = cx; pos[k * 3 + 1] = cy; pos[k * 3 + 2] = cz; cor[k * 2] = c[0]; cor[k * 2 + 1] = c[1];
-              par[k * 4] = v.r / UNIT_LY; par[k * 4 + 1] = st.icon * ic; par[k * 4 + 2] = st.depth; par[k * 4 + 3] = st.glow;
+              par[k * 4] = v.r / UNIT_LY; par[k * 4 + 1] = st.icon * ic * (glow ? 0.8 : 0.72); par[k * 4 + 2] = st.depth; par[k * 4 + 3] = 0;   // dark void pocket kept, legacy bubble glow retired
               tint[k * 3] = st.tint[0]; tint[k * 3 + 1] = st.tint[1]; tint[k * 3 + 2] = st.tint[2]; seed[k] = sd; k++;
             });
           }
@@ -14297,7 +14297,7 @@ const HELP_DATA = {
       // =========================================================================
       var qcOpen = false, qcShieldTimer = 0, qcSecTimer = 0, qcTopPx = -1;
       const QC_SECTIONS = [['layers', 'Layers'], ['labels', 'Labels'], ['compass', 'Compass'], ['graphics', 'Graphics']];
-      const QC_PRESET_NAMES = { natural: 'Natural', currents: 'Aether currents', astrolabe: 'Tactical', politics: 'Politics', handout: 'Handout' };
+      const QC_PRESET_NAMES = { natural: 'Natural', currents: 'Aether currents', astrolabe: 'Strategic', politics: 'Politics', handout: 'Handout' };
       const QC_LAYER_SWITCHES = [['stars', 'Stars'], ['nebula', 'Nebulae'], ['satellites', 'Satellites'], ['hazards', 'Hazards']];
       const QC_MORE_SWITCHES = [['labels', 'Labels'], ['factions', 'Territories'], ['routes', 'Routes'], ['grid', 'Grid'], ['heatmap', 'Aether map'], ['streamlines', 'Flow lines'], ['stalks', 'Stalks']];
       var qcMoreOpen = false, ctxCurrentMode = 'aether';
@@ -14527,7 +14527,7 @@ const HELP_DATA = {
         } else {
           const m = qcLayerMatch();
           if (m === 'politics') { mode = 'politics'; title = 'Politics'; sub = 'Preset: Politics'; }
-          else if (m === 'astrolabe') { mode = 'grid'; title = 'Tactical'; sub = 'Preset: Tactical · Grid and arms'; }
+          else if (m === 'astrolabe') { mode = 'grid'; title = 'Strategic'; sub = 'Preset: Strategic · Grid and arms'; }
           else if (m === 'handout') { mode = 'handout'; title = 'Handout'; sub = 'Preset: Handout'; }
           else if (m === 'currents') { mode = 'aether'; title = 'Aether Current Chart'; sub = 'Preset: Aether currents'; }
           else if (m === 'natural') { mode = 'natural'; title = 'Natural view'; sub = 'Preset: Natural'; }
@@ -16840,7 +16840,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         optical: () => ({ tier: OPT.tier, stalks: layers.stalks.children.filter(c => c.isLineSegments).length, stalkHeights: state.entities.filter(e => !e.parentId).map(e => Math.abs(opticalStalkHeight(e))), opticalVisible: layers.optical.visible, legacyVisible: ['contours', 'volumetrics', 'ismHaze', 'ambient'].filter(k => layers[k].visible) }),
         depth: () => ({ near: camera.near, far: camera.far, radius: camRadius, minR: CAM_MIN_R }),
         ui: () => ({ mode: devicePrefs.hudMode, resolved: uiResolvedMode(), scale: devicePrefs.uiScale }),
-        setMode: uiSetMode, setScale: uiSetScale, fill: fillRandomDetailSpread
+        setMode: uiSetMode, setScale: uiSetScale, fill: fillRandomDetailSpread,
+        astrolabe: () => OPT.arches ? { rings: 9, visible: OPT.arches.visible, simTime: OPT.simTime, timeScale: OPT.timeScale, haloFade: OPT.arches.material.uniforms.uHaloFade.value, uSimTime: OPT.arches.material.uniforms.uSimTime.value, uTimeScale: OPT.arches.material.uniforms.uTimeScale.value } : null,
+        setSimTime: (t, scale) => { OPT.simTimeAuto = false; OPT.simTime = Number(t) || 0; if (scale !== undefined) OPT.timeScale = Number(scale); if (OPT.arches) { OPT.arches.material.uniforms.uSimTime.value = OPT.simTime; OPT.arches.material.uniforms.uTimeScale.value = OPT.timeScale; } },
+        setTimeScale: (scale) => { OPT.timeScale = Number(scale); if (OPT.arches) OPT.arches.material.uniforms.uTimeScale.value = OPT.timeScale; },
+        clouds: () => OPT.clouds ? { puffs: OPT.clouds.userData.puffs, sector: OPT.clouds.userData.sector, hysteresisDeg: OPT.clouds.userData.hysteresisDeg, edge: OPT.clouds.material.uniforms.uEdge.value, edgeDust: OPT.clouds.material.uniforms.uEdgeDust.value, dustEdgeFloor: OPT.clouds.userData.dustEdgeFloor } : null
       };
       let lastTime = performance.now();
       let fpsNow = 0, fpsFrames = 0, fpsT0 = performance.now();
@@ -16848,15 +16852,20 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       // =========================================================================
       // v0.8.4 Stage 1: Homeworld-scale optical galaxy (procedural, WebGL1, no post-processing)
       // =========================================================================
-      var OPT = { group: null, tier: '', diskTex: null, diskSize: 0, stars: null, stalks: null, micro: null, starIds: [], built: false, gridMerged: null, labelAtlas: null, key: '' };
+      var OPT = {
+        group: null, tier: '', diskTex: null, diskSize: 0, stars: null, stalks: null, micro: null,
+        clouds: null, cloudMaskTex: null, nebAtlas: null, nebKnots: null, obPts: null, arches: null,
+        starIds: [], built: false, gridMerged: null, labelAtlas: null, key: '', nebKey: null,
+        simTime: 0, timeScale: 1, simTimeAuto: true
+      };
       layers.optical = new THREE.Group();
       scene.add(layers.optical);
       const OPT_D2R = Math.PI / 180;
       function optTier() { const q = qualityLevel(); return (q === 'high') ? 'high' : (q === 'mid') ? 'medium' : 'low'; }
       const OPT_TIERS = {
-        low:    { disk: 1024, banks: 1, seg: 120, fil: 0.45, bg: 1400, puffs: 0, arches: 2, micro: false, rim: 0.8 },
-        medium: { disk: 2048, banks: 2, seg: 200, fil: 1.0, bg: 3200, puffs: 90, arches: 3, micro: false, rim: 1.0 },
-        high:   { disk: 2048, banks: 3, seg: 260, fil: 2.3, bg: 7000, puffs: 170, arches: 3, micro: true, rim: 1.45 }
+        low:    { disk: 1024, banks: 1, bg: 1400, micro: false, nebExtra: 10 },
+        medium: { disk: 2048, banks: 2, bg: 3200, micro: false, nebExtra: 22 },
+        high:   { disk: 2048, banks: 3, bg: 7000, micro: true,  nebExtra: 34 }
       };
       function optMul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
       function optFnv(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -16867,6 +16876,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       function optHash2(x, y) { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
       function optVnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return optLerp(optLerp(optHash2(xi, yi), optHash2(xi + 1, yi), u), optLerp(optHash2(xi, yi + 1), optHash2(xi + 1, yi + 1), u), v); }
       function optFbm(x, y, o) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < (o || 4); i++) { s += a * optVnoise(x * f, y * f); n += a; a *= 0.5; f *= 2.03; } return s / n; }
+      function optLum709(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+      function optSegDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; let t = L > 0 ? ((px - ax) * dx + (py - ay) * dy) / L : 0; t = optClamp(t, 0, 1); return { d: Math.hypot(px - ax - dx * t, py - ay - dy * t), t }; }
       // canon frame (x east, y north, kly) -> world (x, up, -north); 1 wu = UNIT_LY ly
       function optW(xk, yk, zk) { return new THREE.Vector3(xk * 1000 / UNIT_LY, (zk || 0) * 1000 / UNIT_LY, -yk * 1000 / UNIT_LY); }
       function optSpinePoint(sp, t) {
@@ -16875,210 +16886,757 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
       function optSpines() { return getGalaxyConfig().spines; }
 
-      function optBakeDisk(size, tier) {
-        const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
-        const R = 140, k = size / (2 * R), cx = size / 2;
-        const cfg = getGalaxyConfig();
-        const S = optSpines().map(sp => { const pts = []; const N = Math.round(sp.sweep * 1.2); for (let s = 0; s <= N; s++) { const t = s / N; pts.push(Object.assign(optSpinePoint(sp, t), { t })); } return { sp, pts }; });
-        const ba = (cfg.barAngle || 75) * OPT_D2R, bx = Math.sin(ba), by = Math.cos(ba);
-        const img = g.createImageData(size, size), d = img.data;
-        for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
-          const x = (i + 0.5 - cx) / k, y = (cx - j - 0.5) / k, r = Math.hypot(x, y);
-          if (r > R) continue;
-          const wx = x + (optFbm(x * 0.05 + 3, y * 0.05 + 9, 3) - 0.5) * 7, wy = y + (optFbm(x * 0.05 + 17, y * 0.05 + 1, 3) - 0.5) * 7;
-          const nBig = optFbm(wx * 0.035 + 5, wy * 0.035 + 2, 4), nMid = optFbm(wx * 0.09 + 8, wy * 0.09 + 4, 4), nFine = optFbm(x * 0.25, y * 0.25, 3);
-          let disk = (Math.exp(-r / 48) * 0.30 + Math.exp(-r / 20) * 0.22) * (0.6 + 0.8 * nBig);
-          const u = x * bx + y * by, v = -x * by + y * bx;
-          const bar = 0.55 * Math.exp(-Math.pow(Math.abs(u) / ((cfg.barA || 22) * 1.1), 2.4) - Math.pow(Math.abs(v) / ((cfg.barB || 4) * 1.6), 2)) * (0.7 + 0.6 * nMid);
-          let arm = 0, dust = 0;
-          for (const { sp, pts } of S) {
-            let best = 1e9, bp = null;
-            for (let q = 0; q < pts.length; q++) { const p = pts[q]; const dx = wx - p.x, dy = wy - p.y, dd = dx * dx + dy * dy; if (dd < best) { best = dd; bp = p; } }
-            const dist = Math.sqrt(best), w = bp.w * 1.35;
-            if (dist < w * 2.6) {
-              const prof = Math.exp(-Math.pow(dist / w, 1.6));
-              const ends = optSmooth(0, 0.06, bp.t) * optSmooth(1.0, 0.86, bp.t);
-              arm += prof * ends * (0.35 + 1.3 * (sp.weight || 0.15) / 0.27) * (0.45 + 1.1 * nMid) * (0.7 + 0.6 * nFine) * 0.55;
-              const side = ((wx - bp.x) * Math.cos(bp.a) + (wy - bp.y) * (-Math.sin(bp.a)));
-              const dl = Math.exp(-Math.pow((side + 0.38 * bp.w) / (0.22 * bp.w), 2)) * ends;
-              dust = Math.max(dust, dl * (0.55 + 0.45 * nMid));
+      // True unit tangent and outward (convex) normal at spine parameter t
+      function optSpineFrame(sp, t) {
+        const p = optSpinePoint(sp, t);
+        const p2 = optSpinePoint(sp, Math.min(1, t + 0.004));
+        const p0 = optSpinePoint(sp, Math.max(0, t - 0.004));
+        let tx = p2.x - p0.x, ty = p2.y - p0.y;
+        const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        let nx = -ty, ny = tx;
+        if (nx * p.x + ny * p.y < 0) { nx = -nx; ny = -ny; }   // +n = outward/convex, -n = inward/concave
+        return { p, tx, ty, nx, ny };
+      }
+
+      // ---- Pass 3: Inter-arm fill + opaque disk bake + branching dark dust veins ----
+      const OPT_POLISH = {
+        lumCeil: 232,
+        chanCeil: 244,
+        interArm: { L0: 112, h: 52, floor: 26 },
+        barLane: { d0: 1.7, curve: 1.3, uMax: 21.5, halfW: 0.85, strength: 0.88 },
+        spur: { pitchDeg: 50, groups: 3 }
+      };
+      function optBuildSpurs() {
+        const out = [], pr = optRng('spurs');
+        for (const sp of optSpines()) {
+          if ((sp.weight || 0.15) < 0.08) continue;
+          const groups = (sp.weight || 0.15) > 0.2 ? 4 : 2;
+          for (let gi = 0; gi < groups; gi++) {
+            const tg = 0.22 + (gi + 0.5) / groups * 0.62 + (pr() - 0.5) * 0.06;
+            const n = 2 + Math.floor(pr() * 2.2);
+            for (let s = 0; s < n; s++) {
+              const t = optClamp(tg + s * 0.035, 0.05, 0.97);
+              const fr = optSpineFrame(sp, t), p = fr.p;
+              const pitch = (OPT_POLISH.spur.pitchDeg + (pr() - 0.5) * 14) * OPT_D2R;
+              const dx = fr.tx * Math.cos(pitch) + fr.nx * Math.sin(pitch);
+              const dy = fr.ty * Math.cos(pitch) + fr.ny * Math.sin(pitch);
+              const len = (4 + pr() * 5.5) * optLerp(1, 1.35, p.r / 125);
+              const sx = p.x + fr.nx * p.w * 0.55, sy = p.y + fr.ny * p.w * 0.55;
+              const ex = sx + dx * len + fr.tx * len * 0.35, ey = sy + dy * len + fr.ty * len * 0.35;
+              out.push({ sx, sy, ex, ey, w: 0.55 + pr() * 0.45, r: p.r, a: 0.55 + pr() * 0.35 });
             }
           }
-          let v0 = (disk + bar + arm) * optSmooth(R, R * 0.8, r);
-          const t = optSmooth(14, 105, r);
-          let cr = optLerp(255, 118, t), cg = optLerp(214, 146, t), cb = optLerp(160, 196, t);
-          const core = Math.exp(-Math.pow(r / 9, 1.5));
-          cr = optLerp(cr, 255, core); cg = optLerp(cg, 244, core); cb = optLerp(cb, 214, core);
-          const dk = 1 - 0.78 * dust * (1 - core);
-          const alpha = Math.pow(optClamp(v0, 0, 1), 0.9);
+        }
+        return out;
+      }
+
+      function optBakeDisk(size, tier) {
+        const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+        const cfg = getGalaxyConfig();
+        const galScale = (cfg.galR || 125) / 125;
+        const R = 140 * galScale, k = size / (2 * R), cx = size / 2;
+        const S = optSpines().map(sp => {
+          const pts = [], N = Math.max(36, Math.round(sp.sweep * 0.75));
+          let rMin = 1e9, rMax = 0, wMax = 0;
+          for (let s = 0; s <= N; s++) {
+            const t = s / N, fr = optSpineFrame(sp, t);
+            if (fr.p.r < rMin) rMin = fr.p.r;
+            if (fr.p.r > rMax) rMax = fr.p.r;
+            if (fr.p.w > wMax) wMax = fr.p.w;
+            pts.push({ x: fr.p.x, y: fr.p.y, r: fr.p.r, a: fr.p.a, w: fr.p.w, t, nx: fr.nx, ny: fr.ny });
+          }
+          return { sp, pts, rMin: Math.max(0, rMin - wMax * 3.8 - 8), rMax: rMax + wMax * 3.8 + 8 };
+        });
+        const SPURS = optBuildSpurs();
+        const ba = (cfg.barAngle || 75) * OPT_D2R, bx = Math.sin(ba), by = Math.cos(ba);
+        const barA = cfg.barA || 22, barB = cfg.barB || 4;
+        const img = g.createImageData(size, size), d = img.data;
+        const IA = OPT_POLISH.interArm, BL = OPT_POLISH.barLane;
+        const uMax = BL.uMax * (barA / 22);
+        for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+          const x = (i + 0.5 - cx) / k, y = (cx - j - 0.5) / k, r = Math.hypot(x, y);
           const idx = (j * size + i) * 4;
-          d[idx] = cr * dk; d[idx + 1] = cg * dk; d[idx + 2] = cb * dk; d[idx + 3] = optClamp(alpha * 255, 0, 255);
+          if (r > R) { d[idx] = 3; d[idx + 1] = 4; d[idx + 2] = 8; d[idx + 3] = 255; continue; }
+          const wx = x + (optFbm(x * 0.05 + 3, y * 0.05 + 9, 3) - 0.5) * 7;
+          const wy = y + (optFbm(x * 0.05 + 17, y * 0.05 + 1, 3) - 0.5) * 7;
+          const nBig = optFbm(wx * 0.035 + 5, wy * 0.035 + 2, 4);
+          const nMid = optFbm(wx * 0.09 + 8, wy * 0.09 + 4, 4);
+          const nFine = optFbm(x * 0.25, y * 0.25, 3);
+          const nGrain = optFbm(x * 0.55 + 11, y * 0.55 + 3, 3);
+          // Exponential filled inner inter-arm stellar disk (never black inside optical disk)
+          let diskL = IA.L0 * Math.exp(-r / (IA.h * galScale)) + 10 * Math.exp(-r / (18 * galScale));
+          diskL *= 0.86 + 0.28 * nBig;
+          diskL = Math.max(diskL * optSmooth(R, R * 0.72, r), 0);
+          // Warm luminous bar lozenge
+          const u = x * bx + y * by, v = -x * by + y * bx;
+          const barM = Math.exp(-Math.pow(Math.abs(u) / (barA * 1.09), 2.4) - Math.pow(Math.abs(v) / (barB * 1.55), 2));
+          // Arms + branching dark dust filaments along concave/leading inner edge
+          let arm = 0, dust = 0;
+          for (const { sp, pts, rMin, rMax } of S) {
+            if (r < rMin || r > rMax) continue;
+            let best = 1e9, bi = 0;
+            for (let q = 0; q < pts.length; q++) {
+              const p = pts[q], dx = wx - p.x, dy = wy - p.y, dd = dx * dx + dy * dy;
+              if (dd < best) { best = dd; bi = q; }
+            }
+            let dist = Math.sqrt(best), bp = pts[bi];
+            for (let ia = Math.max(0, bi - 3); ia < Math.min(pts.length - 1, bi + 3); ia++) {
+              const A = pts[ia], B = pts[ia + 1];
+              const ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1;
+              const tt = optClamp(((wx - A.x) * ex + (wy - A.y) * ey) / L2, 0, 1);
+              const qx = A.x + ex * tt, qy = A.y + ey * tt, dd = Math.hypot(wx - qx, wy - qy);
+              if (dd < dist) {
+                dist = dd;
+                bp = { x: qx, y: qy, r: optLerp(A.r, B.r, tt), w: optLerp(A.w, B.w, tt), t: optLerp(A.t, B.t, tt), nx: optLerp(A.nx, B.nx, tt), ny: optLerp(A.ny, B.ny, tt) };
+              }
+            }
+            const w = bp.w * 1.25;
+            if (dist < w * 2.8) {
+              const ends = optSmooth(0, 0.05, bp.t) * optSmooth(1.0, 0.80, bp.t);
+              const ragged = optLerp(1, 0.55 + 0.9 * optFbm(wx * 0.16 + bp.t * 3, wy * 0.16, 3), optSmooth(0.35, 0.95, bp.t));
+              const prof = Math.exp(-Math.pow(dist / w, 1.6));
+              const spW = sp.weight || 0.15;
+              arm += prof * ends * (0.35 + 1.3 * spW / 0.27) * (0.45 + 1.1 * nMid) * (0.7 + 0.6 * nFine) * ragged * 0.62;
+              // Signed distance along outward normal: - = concave/leading inner edge, + = outer/convex edge
+              const side = (wx - bp.x) * bp.nx + (wy - bp.y) * bp.ny;
+              const isPrimary = spW >= 0.20 ? 1.0 : 0.45;
+              const innerWeight = optSmooth(0.78, 0.08, bp.t) * optSmooth(98 * galScale, 24 * galScale, bp.r) * isPrimary;
+              // Narrow, sinuous, branching dark filament (textured dust, not a vector line)
+              const wander = (optFbm(bp.t * 22 + spW * 31, side * 0.35, 3) - 0.5) * 0.26 * bp.w;
+              const mainC = -0.40 * bp.w + wander;
+              const texVein = 0.45 + 0.55 * optFbm(bp.t * 54 + spW * 47, (side - mainC) * 1.4, 3);
+              const mainFil = Math.exp(-Math.pow((side - mainC) / (0.075 * bp.w), 2)) * texVein;
+              // Secondary branching feather splitting inward/outward off the primary dust lane
+              const brPhase = bp.t * 30 + spW * 19;
+              const brMask = optSmooth(0.42, 0.72, optFbm(bp.t * 14 + spW * 13, 2.7, 2));
+              const brOff = mainC + Math.sin(brPhase) * 0.22 * bp.w;
+              const brFil = Math.exp(-Math.pow((side - brOff) / (0.052 * bp.w), 2)) * brMask * (0.5 + 0.5 * nFine) * 0.72;
+              const dl = Math.max(mainFil, brFil) * ends * (0.72 + 0.28 * nMid);
+              // Inner primary lanes boosted ~1.5x; outer-arm dust stays light
+              const laneGain = optLerp(0.32, 0.96, innerWeight);
+              dust = Math.max(dust, dl * laneGain);
+            }
+          }
+          // Feathered spurs on outer edges
+          let spur = 0, spurDust = 0;
+          for (const s of SPURS) {
+            if (wx < Math.min(s.sx, s.ex) - 3.5 || wx > Math.max(s.sx, s.ex) + 3.5 || wy < Math.min(s.sy, s.ey) - 3.5 || wy > Math.max(s.sy, s.ey) + 3.5) continue;
+            const q = optSegDist(wx, wy, s.sx, s.sy, s.ex, s.ey);
+            if (q.d < 3.2) {
+              const prof = Math.exp(-Math.pow(q.d / s.w, 1.7)) * optSmooth(1, 0.55, q.t) * optSmooth(0, 0.12, q.t + 0.05);
+              spur = Math.max(spur, prof * s.a * (0.6 + 0.6 * nMid));
+              const fd = Math.exp(-Math.pow((q.d - s.w * 1.3) / (s.w * 0.55), 2)) * optSmooth(1, 0.6, q.t);
+              spurDust = Math.max(spurDust, fd * 0.45 * s.a);
+            }
+          }
+          // Two offset curved bar dust lanes (narrower branching textured filaments along leading sides)
+          let barDust = 0;
+          {
+            const uu = u + (optFbm(u * 0.24, v * 0.24, 3) - 0.5) * 1.4;
+            for (const s of [-1, 1]) {
+              const un = optClamp(uu / uMax, -1.3, 1.3);
+              let vc = s * (BL.d0 + BL.curve * (1 - un * un));
+              const hook = optSmooth(0.78, 1.25, Math.abs(un));
+              vc += s * hook * 2.6;
+              const along = optSmooth(2.0, 4.4, Math.abs(uu)) * optSmooth(1.32, 1.12, Math.abs(un));
+              const bWarp = (optFbm(uu * 0.55 + s * 4, v * 0.55, 3) - 0.5) * 0.45;
+              const mainB = Math.exp(-Math.pow((v - (vc + bWarp)) / (BL.halfW * 0.48 * (1 + 0.45 * hook)), 2));
+              const brB = Math.exp(-Math.pow((v - (vc + s * 0.55 + bWarp * 1.6)) / (BL.halfW * 0.34), 2)) * optSmooth(0.45, 0.78, optFbm(uu * 0.35 + s * 7, 1.3, 2)) * 0.65;
+              const dl = Math.max(mainB, brB) * along * (0.55 + 0.45 * optFbm(uu * 1.1, v * 1.1, 3));
+              barDust = Math.max(barDust, dl);
+            }
+          }
+          // Compose luminance
+          const core = Math.exp(-Math.pow(r / (8.5 * galScale), 1.5));
+          let L = diskL;
+          L += barM * 66 * (0.82 + 0.36 * nMid) * (0.9 + 0.2 * nGrain);
+          L += arm * 92 * optLerp(1.0, 0.62, optSmooth(40 * galScale, 120 * galScale, r));
+          L += spur * 62 * optLerp(1.0, 0.6, optSmooth(60 * galScale, 125 * galScale, r));
+          L += core * 118 * (0.86 + 0.2 * nGrain + 0.08 * nFine);
+          if (r < 6 * galScale) { const a = Math.atan2(y, x); const ns = Math.cos(2 * (a - Math.log(Math.max(r, 0.6)) * 2.2)); L += core * 10 * ns * (0.5 + 0.5 * nMid); }
+          const dAll = optClamp(Math.max(dust, Math.max(barDust * BL.strength, spurDust * 0.32)) * (1 - 0.28 * core), 0, 0.96);
+          // Colour ramp by radius
+          const t = optSmooth(16 * galScale, 100 * galScale, r);
+          const warm = [1.07, 0.985, 0.86], neutral = [1.02, 0.985, 0.95], cool = [0.86, 0.92, 1.10];
+          const h1 = optSmooth(0, 0.45, t), h2 = optSmooth(0.4, 1, t);
+          let cr = optLerp(optLerp(warm[0], neutral[0], h1), cool[0], h2);
+          let cg = optLerp(optLerp(warm[1], neutral[1], h1), cool[1], h2);
+          let cb = optLerp(optLerp(warm[2], neutral[2], h1), cool[2], h2);
+          const wm = Math.max(barM * 0.8, core);
+          cr = optLerp(cr, 1.10, wm); cg = optLerp(cg, 0.975, wm); cb = optLerp(cb, 0.84, wm);
+          let R0 = L * cr, G0 = L * cg, B0 = L * cb;
+          // Dark warm-brown dust tint (rich dark cosmic dust, never neutral black)
+          const dcol = [0.34, 0.24, 0.18];
+          R0 = optLerp(R0, R0 * dcol[0] + 9, dAll);
+          G0 = optLerp(G0, G0 * dcol[1] + 6, dAll);
+          B0 = optLerp(B0, B0 * dcol[2] + 5, dAll);
+          // Outer ragged cool wisps beyond r 95
+          if (r > 95 * galScale) {
+            const wf = optSmooth(0.56, 0.72, optFbm(wx * 0.07 + 31, wy * 0.07 + 7, 3)) * optSmooth(95 * galScale, 112 * galScale, r) * optSmooth(R, R * 0.86, r);
+            R0 += wf * 10; G0 += wf * 12; B0 += wf * 18;
+          }
+          const bg = [3, 4, 8];
+          const cover = optSmooth(R, R * 0.80, r);
+          let fr = optLerp(bg[0], R0, cover), fg = optLerp(bg[1], G0, cover), fb = optLerp(bg[2], B0, cover);
+          const Lc = optLum709(fr, fg, fb);
+          const knee = OPT_POLISH.lumCeil * 0.86;
+          if (Lc > knee) {
+            const over = Lc - knee;
+            const comp = knee + (OPT_POLISH.lumCeil - knee) * (1 - Math.exp(-over / (OPT_POLISH.lumCeil - knee)));
+            const sc = comp / Lc; fr *= sc; fg *= sc; fb *= sc;
+          }
+          const mx = Math.max(fr, fg, fb);
+          if (mx > OPT_POLISH.chanCeil) { const sc = OPT_POLISH.chanCeil / mx; fr *= sc; fg *= sc; fb *= sc; }
+          const dth = (optHash2(i, j) - 0.5);
+          d[idx] = optClamp(fr + dth, 0, 255); d[idx + 1] = optClamp(fg + dth, 0, 255); d[idx + 2] = optClamp(fb + dth, 0, 255); d[idx + 3] = 255;
         }
         g.putImageData(img, 0, 0);
+        // Fine arm star speckles
         const ps = optRng('speck');
         g.globalCompositeOperation = 'lighter';
         for (const sp of optSpines()) {
-          const N = Math.round((tier === 'low' ? 0 : tier === 'medium' ? 900 : 1600) * (sp.weight || 0.15) / 0.1);
+          const N = Math.round((tier === 'low' ? 0 : tier === 'medium' ? 700 : 1300) * (sp.weight || 0.15) / 0.1);
           for (let s = 0; s < N; s++) {
-            const t = ps(), p = optSpinePoint(sp, t);
+            const t = ps(), fr = optSpineFrame(sp, t), p = fr.p;
             const off = (ps() + ps() + ps() - 1.5) * p.w * 1.1;
-            const nx = Math.cos(p.a), ny = -Math.sin(p.a);
-            const px = cx + (p.x + nx * off) * k, py = cx - (p.y + ny * off) * k;
-            const b = ps(); g.fillStyle = 'rgba(255,' + Math.round(226 + 26 * b) + ',' + Math.round(196 + 50 * b) + ',' + (0.12 + 0.45 * b * b).toFixed(2) + ')';
-            const sz = (b > 0.95 ? 2.2 : 1.1); g.fillRect(px, py, sz, sz);
+            const px = cx + (p.x + fr.nx * off) * k, py = cx - (p.y + fr.ny * off) * k;
+            const b = ps(), cool = optSmooth(0.3, 1, t);
+            g.fillStyle = 'rgba(' + Math.round(optLerp(255, 200, cool)) + ',' + Math.round(optLerp(232, 214, cool)) + ',' + Math.round(optLerp(210, 255, cool)) + ',' + (0.08 + 0.32 * b * b).toFixed(2) + ')';
+            const sz = (b > 0.95 ? 1.8 : 1.0) * (tier === 'low' ? 1.6 : 1.0);
+            g.fillRect(px, py, sz, sz);
           }
         }
         g.globalCompositeOperation = 'source-over';
-        const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4;
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
         tex.userData = { ownedByMaterial: true };
-        return tex;
+        return { tex, R };
       }
 
-      // v0.8.4 /rc polish: soft organic cloud-puff mask (replaces the dust-curtain strip texture). Alpha reaches 0 before the quad edge.
-      function optDustTexture() {
-        const s = 128, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
-        const img = g.createImageData(s, s), d = img.data;
-        for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
-          const x = (i + 0.5) / s * 2 - 1, y = (j + 0.5) / s * 2 - 1;
-          const r = Math.hypot(x, y), an = Math.atan2(y, x);
-          const lobe = 0.80 + 0.13 * (optFbm(Math.cos(an) * 1.6 + 3.1, Math.sin(an) * 1.6 + 1.7, 3) - 0.5) * 2 + 0.08 * (optFbm(Math.cos(an) * 3.3 + 8.0, Math.sin(an) * 3.3, 2) - 0.5) * 2;
-          const lump = 0.72 + 0.5 * optFbm(x * 2.2 + 5.0, y * 2.2 + 9.0, 4);
-          let a = optSmooth(lobe, lobe * 0.28, r) * lump;
-          a *= optSmooth(1.0, 0.86, r);
-          const idx = (j * s + i) * 4; d[idx] = 255; d[idx + 1] = 255; d[idx + 2] = 255; d[idx + 3] = Math.round(optClamp(a, 0, 1) * 255);
+      // ---- Pass 3: True-3D volumetric arm clouds (premultiplied emission + absorption) + dark dust-vein tweaks ----
+      // 4-channel mask atlas, 2x2 tiles of 128 px:
+      //   Row 0 (tiles 0,1): soft organic volumetric cloud puffs for luminous arm gas & outer wisps
+      //   Row 1 (tiles 2,3): elongated, branching dark filamentary dust wisps (textured dust, not vector lines)
+      var OPT_PUFF_MASK_CACHE = null;
+      function optPuffMaskAtlas() {
+        if (OPT_PUFF_MASK_CACHE) return OPT_PUFF_MASK_CACHE;
+        const T = 128, N = 2, S = T * N, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+        const img = g.createImageData(S, S), d = img.data;
+        for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) {
+          const seed = tx * 7.3 + ty * 13.1 + 2.0;
+          const isFil = ty === 1;
+          for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+            const x = (i + 0.5) / T * 2 - 1, y = (j + 0.5) / T * 2 - 1;
+            let body, rim, fb, ext;
+            if (!isFil) {
+              const wx = x + (optFbm(x * 1.4 + seed, y * 1.4 + seed, 3) - 0.5) * 0.45;
+              const wy = y + (optFbm(x * 1.4 + seed + 5, y * 1.4 + seed * 0.6, 3) - 0.5) * 0.45;
+              const r = Math.hypot(wx, wy), an = Math.atan2(wy, wx);
+              const lobe = 0.86 + 0.10 * (optFbm(Math.cos(an) * 1.7 + seed, Math.sin(an) * 1.7, 3) - 0.5) * 2;
+              const lump = 0.70 + 0.45 * optFbm(x * 2.4 + seed, y * 2.4 + seed, 4);
+              body = optSmooth(lobe, lobe * 0.25, r) * lump * optSmooth(1.0, 0.84, r);
+              rim = optSmooth(0.42, 0.66, r) * (1.0 - optSmooth(0.74, 0.96, r)) * (0.7 + 0.5 * optFbm(Math.cos(an) * 2.5 + seed, Math.sin(an) * 2.5, 2));
+              fb = optFbm(x * 3.1 + seed * 2, y * 3.1, 4);
+              ext = Math.pow(optSmooth(lobe * 0.95, 0.0, r), 1.2) * (0.75 + 0.35 * lump) * optSmooth(1.0, 0.84, r);
+            } else {
+              // Elongated branching dark dust filament: soft ragged textured fbm along X with organic side tendrils
+              const wx = x + (optFbm(x * 1.8 + seed, y * 2.2 + seed, 3) - 0.5) * 0.30;
+              const wy = y + (optFbm(x * 2.0 + seed + 5, y * 2.0 + seed * 0.7, 3) - 0.5) * 0.34;
+              const alongEnv = optSmooth(0.96, 0.22, Math.abs(wx));
+              const spineY = 0.14 * Math.sin(wx * 3.1 + seed) + (optFbm(wx * 2.8 + seed, 1.1, 3) - 0.5) * 0.24;
+              const mainW = 0.24 + 0.10 * optFbm(wx * 3.5 + seed, 3.2, 2);
+              const mainD = Math.exp(-Math.pow((wy - spineY) / mainW, 2));
+              // Organic branching tendril forking off the main filament
+              const forkX = (tx === 0 ? 0.15 : -0.18);
+              const forkY = spineY + (tx === 0 ? 1 : -1) * (0.14 + 0.38 * optSmooth(forkX - 0.35, forkX + 0.45, wx));
+              const forkEnv = optSmooth(0.92, 0.35, Math.abs(wx - forkX * 0.6)) * optSmooth(forkX - 0.45, forkX + 0.10, wx);
+              const forkD = Math.exp(-Math.pow((wy - forkY) / 0.16, 2)) * forkEnv * 0.78;
+              // Secondary ragged dust tuft on opposite flank
+              const tuftY = spineY - (tx === 0 ? 1 : -1) * (0.22 + 0.20 * optSmooth(-0.5, 0.3, -wx));
+              const tuftD = Math.exp(-Math.pow((wy - tuftY) / 0.18, 2)) * optSmooth(0.85, 0.15, Math.abs(wx + forkX)) * 0.55;
+              const grain = 0.55 + 0.65 * optFbm(wx * 5.2 + seed, wy * 5.2 + seed * 1.3, 4);
+              const border = optSmooth(1.0, 0.84, Math.max(Math.abs(x), Math.abs(y)));
+              const raw = optClamp(Math.max(mainD, Math.max(forkD, tuftD)) * alongEnv * grain, 0, 1);
+              ext = Math.pow(raw, 1.05) * border;
+              body = ext * 0.5;
+              rim = optSmooth(0.10, 0.38, raw) * (1.0 - optSmooth(0.45, 0.82, raw)) * border;
+              fb = optFbm(x * 3.8 + seed * 2, y * 3.8, 4);
+            }
+            const idx = ((ty * T + j) * S + tx * T + i) * 4;
+            d[idx] = Math.round(optClamp(body, 0, 1) * 255);
+            d[idx + 1] = Math.round(optClamp(rim, 0, 1) * 255);
+            d[idx + 2] = Math.round(optClamp(fb, 0, 1) * 255);
+            d[idx + 3] = Math.round(optClamp(ext, 0, 1) * 255);
+          }
         }
         g.putImageData(img, 0, 0);
-        const tx = new THREE.CanvasTexture(c); tx.minFilter = THREE.LinearMipmapLinearFilter; tx.generateMipmaps = true; tx.userData = { ownedByMaterial: true }; return tx;
+        const tx = new THREE.CanvasTexture(c);
+        tx.minFilter = THREE.LinearFilter; tx.generateMipmaps = false; tx.premultiplyAlpha = false;
+        tx.userData = { shared: true };
+        OPT_PUFF_MASK_CACHE = tx;
+        return tx;
       }
-      // camera-facing billboarded puffs: corner offsets are applied in view space, so no quad can ever show a vertical curtain edge
-      const OPT_DUST_VS = 'attribute vec2 aCorner; attribute vec2 aSize; attribute vec4 aRim; attribute float aSeed; varying vec2 vUv; varying vec2 vC; varying vec4 vRim; varying float vSeed; void main(){ vUv=aCorner*0.5+0.5; vC=aCorner; vRim=aRim; vSeed=aSeed; float c=cos(aSeed*6.2831), s=sin(aSeed*6.2831); vec2 q=vec2(aCorner.x*c-aCorner.y*s, aCorner.x*s+aCorner.y*c); vec4 mv=modelViewMatrix*vec4(position,1.0); mv.xy+=q*aSize; gl_Position=projectionMatrix*mv; }';
-      const OPT_DUST_FS = [
-        'precision mediump float;', 'uniform sampler2D uMap; uniform float uRim; uniform float uOpacity;',
-        'varying vec2 vUv; varying vec2 vC; varying vec4 vRim; varying float vSeed;',
-        'void main(){',
-        '  float m = texture2D(uMap, vUv).a;',
-        '  float r = length(vC);',
-        '  float a = m * vRim.a * uOpacity;',
-        '  float rim = smoothstep(0.22, 0.62, r) * (1.0 - smoothstep(0.70, 0.98, r));',
-        '  float under = smoothstep(0.35, -0.85, vC.y);',
-        '  vec3 core = vec3(0.075, 0.060, 0.058) * (0.8 + 0.4 * m);',
-        '  vec3 col = mix(core, vRim.rgb, rim * uRim * 1.0);',
-        '  col *= mix(1.0, 0.55, under);',
-        '  col += vRim.rgb * rim * (1.0 - under) * 0.18 * uRim;',
-        '  gl_FragColor = vec4(col, a);',
-        '}'].join('\n');
 
-      // all spines of one bank row merged into ONE mesh of billowy puff clusters (1 draw call per row)
-      function optDustRow(bank, tier, tex) {
-        const T = OPT_TIERS[tier];
-        const pos = [], cor = [], siz = [], rim = [], sed = [], idx = [];
-        let base = 0;
+      const OPT_VOL_VS = [
+        'attribute vec2 aCorner; attribute vec2 aSize; attribute vec3 aEmit; attribute vec2 aEA; attribute float aSeed; attribute float aKind; attribute float aStrat; attribute vec3 aTan;',
+        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc;',
+        'void main(){',
+        '  vC = aCorner; vEmit = aEmit; vEA = aEA; vKind = aKind; vStrat = aStrat;',
+        '  float isDust = step(0.5, aKind) * step(aKind, 1.5);',
+        '  float tx = floor(fract(aSeed * 7.13) * 1.999);',
+        '  float ty = isDust;',   // row 0 = soft cloud puffs, row 1 = elongated branching dust filaments
+        '  vec2 tuv = aCorner * 0.5 + 0.5; tuv = tuv * 0.92 + 0.04;',
+        '  vUv = vec2((tx + tuv.x) * 0.5, (ty + tuv.y) * 0.5);',
+        '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+        '  vec2 q;',
+        '  if (isDust > 0.5) {',
+        '    vec2 tv = (modelViewMatrix * vec4(aTan, 0.0)).xy;',
+        '    float tl = length(tv);',
+        '    vec2 dir = tl > 0.001 ? tv / tl : vec2(1.0, 0.0);',
+        '    float jit = (aSeed - 0.5) * 0.48;',   // slight +/-14 deg organic branching jitter
+        '    float cj = cos(jit), sj = sin(jit);',
+        '    dir = vec2(dir.x * cj - dir.y * sj, dir.x * sj + dir.y * cj);',
+        '    vec2 perp = vec2(-dir.y, dir.x);',
+        '    q = dir * (aCorner.x * aSize.x) + perp * (aCorner.y * aSize.y);',
+        '  } else {',
+        '    float c = cos(aSeed * 6.2831), s = sin(aSeed * 6.2831);',
+        '    vec2 rq = vec2(aCorner.x * c - aCorner.y * s, aCorner.x * s + aCorner.y * c);',
+        '    q = rq * aSize;',
+        '  }',
+        '  vec3 coreV = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;',
+        '  vec3 inc = mv.xyz - coreV; vec3 toCam = -mv.xyz;',
+        '  float li = length(inc); float lt = length(toCam);',
+        '  float cosT = (li > 0.001 && lt > 0.001) ? dot(inc / li, toCam / lt) : 0.0;',
+        '  float g = 0.48; float k = g * (1.55 - 0.55 * g * g);',
+        '  float dd = max(1.0 - k * cosT, 0.05);',
+        '  float p = (1.0 - k * k) / (dd * dd);',
+        '  vPhase = p / (1.0 + 0.35 * p);',
+        '  vLc = (coreV - mv.xyz).xy;',
+        '  mv.xy += q;',
+        '  gl_Position = projectionMatrix * mv;',
+        '}'
+      ].join('\n');
+
+      // Zero discard in cloud shader (TBDR-friendly smooth alpha).
+      // Dust-vein tweaks: uEdgeDust floor = 0.70 (0.70 -> 1.0); E = 0 in dark dust vein core.
+      const OPT_VOL_FS = [
+        'precision mediump float;',
+        'uniform sampler2D uMap; uniform float uEdge; uniform float uEdgeDust; uniform float uRimK;',
+        'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc;',
+        'void main(){',
+        '  vec4 m = texture2D(uMap, vUv);',
+        '  float body = m.r, rimM = m.g, noise = m.b, extM = m.a;',
+        '  float rr = dot(vC, vC);',
+        '  float nz = sqrt(max(0.0, 1.0 - rr));',
+        '  float rimShape = (1.0 - nz) * (1.0 - nz);',
+        '  float lc = length(vC); vec2 dir = lc > 0.001 ? vC / lc : vec2(0.0, 1.0);',
+        '  float ll = length(vLc); vec2 Ls = ll > 0.001 ? vLc / ll : vec2(0.0);',
+        '  float facing = smoothstep(-0.2, 0.8, dot(dir, Ls));',
+        '  float fwd = clamp((vPhase - 0.55) / 1.6, 0.0, 1.0);',
+        '  float isDust = step(0.5, vKind) * step(vKind, 1.5);',
+        '  float edgeK = mix(uEdge, uEdgeDust, isDust);',
+        '  float A = extM * vEA.y * edgeK * (0.8 + 0.2 * noise);',
+        '  vec3 E = vEmit * vEA.x * vEA.y * body * (0.72 + 0.28 * noise);',
+        '  float rim = rimM * (0.35 + 0.65 * rimShape) * facing * (0.25 + 0.95 * fwd) * uRimK;',
+        '  vec3 rimCol = mix(vEmit, vec3(1.0, 0.88, 0.66), 0.45 + 0.35 * fwd);',
+        '  E += rimCol * rim * max(body, rimM * 0.6) * max(vEA.y, 0.04);',
+        '  E *= uEdge;',
+        '  E *= mix(0.90, 1.08, vStrat);',
+        '  if (isDust > 0.5) {',
+        '    A *= 1.0 + 0.38 * facing * fwd;',
+        '    // Dust veins: E = 0 in the dark dust vein core; faint backlit outer-fringe rim only where extM is low',
+        '    float fringe = smoothstep(0.32, 0.04, extM);',
+        '    E = rimCol * rim * 0.28 * rimM * vEA.y * fringe * uEdge;',
+        '  }',
+        '  A = clamp(A, 0.0, 0.88);',
+        '  gl_FragColor = vec4(E, A);',
+        '}'
+      ].join('\n');
+
+      function optBuildVolumetricClouds(tier, tex) {
         const K = 1000 / UNIT_LY;
+        const cfg = getGalaxyConfig();
+        const galScale = (cfg.galR || 125) / 125;
         const tierK = tier === 'low' ? 0.8 : tier === 'high' ? 1.15 : 1.0;
         const stepK = tier === 'low' ? 1.35 : tier === 'high' ? 0.8 : 1.0;
-        const cluster = tier === 'low' ? 3 : tier === 'high' ? 5 : 4;
+        const cluster = tier === 'low' ? 2 : 3;
         const CORN = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-        for (const sp of optSpines()) {
-          if ((sp.weight || 0.15) < 0.07 && tier !== 'high') continue;
-          if (bank === 2 && (sp.weight || 0.15) < 0.2) continue;
-          const pr = optRng('cloudbank' + sp.id + bank);
-          const phase = pr() * 10;
-          const offK = bank === 0 ? -0.42 : bank === 1 ? 0.38 : -0.05;
-          const t0 = bank === 2 ? 0.25 : 0.02, t1 = 0.98;
-          // walk the spine by arc length so puff spacing stays even from core to rim
-          let prev = optSpinePoint(sp, t0), acc = 0, nextAt = 0;
-          const NS = 600;
-          for (let s = 1; s <= NS; s++) {
-            const t = optLerp(t0, t1, s / NS), p = optSpinePoint(sp, t);
-            acc += Math.hypot(p.x - prev.x, p.y - prev.y); prev = p;
-            const spacing = Math.max(0.9, p.w * 0.30) * stepK;
-            if (acc < nextAt) continue;
-            nextAt = acc + spacing * (0.75 + 0.5 * pr());
-            const fade = optSmooth(t0, t0 + 0.06, t) * optSmooth(t1, t1 - 0.08, t);
-            if (fade < 0.08) continue;
-            const wob = (optFbm(t * 7 + phase, bank * 3.1, 3) - 0.5) * p.w * 0.5;
-            const off = offK * p.w + wob;
-            const nx = Math.cos(p.a), ny = -Math.sin(p.a);
-            const p2 = optSpinePoint(sp, Math.min(1, t + 0.005));
-            let dx = p2.x - p.x, dy = p2.y - p.y; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-            const und = (optFbm(t * 5 + phase, bank + 0.5, 3) - 0.5);
-            for (let c = 0; c < cluster; c++) {
-              const along = (pr() - 0.5) * spacing * 1.3, across = (pr() - 0.5) * p.w * 0.55;
-              const cx = p.x + nx * (off + across) + dx * along, cy = p.y + ny * (off + across) + dy * along;
-              const rr = pr(), rr2 = pr(), rr3 = pr(), rr4 = pr();
-              const wide = p.w * K * (1.15 + 0.85 * rr) * tierK * (c === 0 ? 1.35 : 0.95);
-              const sx = wide * 0.5, sy = wide * 0.5 * (0.62 + 0.3 * rr2);
-              // gentle vertical undulation: clusters roll up and down along the arm, small puffs ride higher
-              const hy = (0.3 + 1.3 * (und + 0.5) + rr3 * 0.9 + (c === 0 ? 0 : 0.35)) * tierK;
-              const wp = optW(cx, cy, 0);
-              const tt = optSmooth(0.18, 0.85, p.r / 125);
-              const warm = [0.96, 0.60, 0.20], cool = [0.30, 0.43, 0.62];
-              const side = offK < 0 ? 0.0 : 0.25;
-              const mixT = optClamp(tt + side + (bank === 1 ? 0.1 : 0), 0, 1);
-              const rc = [optLerp(warm[0], cool[0], mixT), optLerp(warm[1], cool[1], mixT), optLerp(warm[2], cool[2], mixT)];
-              const al = (c === 0 ? 0.70 : 0.52) * fade * (0.8 + 0.4 * rr4) * (bank === 0 ? 1.0 : 0.85);
-              for (const q of CORN) { pos.push(wp.x, hy, wp.z); cor.push(q[0], q[1]); siz.push(sx, sy); rim.push(rc[0], rc[1], rc[2], al); sed.push(rr2); }
-              idx.push(base, base + 1, base + 2, base, base + 2, base + 3); base += 4;
+        const warmA = [1.0, 0.863, 0.659], warmB = [0.957, 0.710, 0.447];
+        const coolA = [0.620, 0.796, 1.0], coolB = [0.408, 0.596, 0.847];
+        const pos = [], cor = [], siz = [], emit = [], ea = [], sed = [], knd = [], strat = [], tan = [];
+        const centres = [];
+        const rows = OPT_TIERS[tier].banks;
+        const STRATA = [-1.5, -0.5, 0.5, 1.5];
+
+        const pushPuff = (wx, hy, wz, sx, sy, col, emis, ext, seed, kind, si, tanX, tanZ) => {
+          const base = pos.length / 3;
+          for (const q of CORN) {
+            pos.push(wx, hy, wz); cor.push(q[0], q[1]); siz.push(sx, sy);
+            emit.push(col[0], col[1], col[2]); ea.push(emis, ext);
+            sed.push(seed); knd.push(kind); strat.push(si / 3); tan.push(tanX, 0, tanZ);
+          }
+          centres.push({ x: wx, y: hy, z: wz, base });
+        };
+
+        // 1. Spiral-arm luminous clouds + concave inner-lane branching dark dust filaments
+        for (let bank = 0; bank < rows; bank++) {
+          for (const sp of optSpines()) {
+            const spW = sp.weight || 0.15;
+            if (spW < 0.07 && tier !== 'high') continue;
+            if (bank === 2 && spW < 0.2) continue;
+            const pr = optRng('volbank' + (sp.id || '') + bank);
+            const phase = pr() * 10;
+            // bank 0 = inner/concave edge (-0.38*w), bank 1 = outer/convex (+0.26*w), bank 2 = spine core
+            const offK = bank === 0 ? -0.38 : bank === 1 ? 0.26 : 0.0;
+            const t0 = bank === 2 ? 0.25 : 0.02, t1 = 0.99;
+            let prev = optSpinePoint(sp, t0), acc = 0, nextAt = 0;
+            const NS = 600;
+            for (let s = 1; s <= NS; s++) {
+              const t = optLerp(t0, t1, s / NS), fr = optSpineFrame(sp, t), p = fr.p;
+              acc += Math.hypot(p.x - prev.x, p.y - prev.y); prev = p;
+              const spacing = Math.max(0.9, p.w * 0.30) * stepK * 2.2;
+              if (acc < nextAt) continue;
+              nextAt = acc + spacing * (0.75 + 0.5 * pr());
+              const fade = optSmooth(t0, t0 + 0.06, t) * optSmooth(t1 + 0.02, t1 - 0.10, t);
+              if (fade < 0.05) continue;
+              const disp = optLerp(1.0, 2.0 + 1.0 * pr(), optSmooth(0.25, 0.95, t));
+              const spurBias = bank === 1 ? 0.35 * p.w * optSmooth(0.3, 0.9, t) : 0;
+              const wob = (optFbm(t * 7 + phase, bank * 3.1, 3) - 0.5) * p.w * 0.48 * disp;
+              const off = offK * p.w + wob + spurBias;
+              // World-space tangent along the arm: canon (tx, ty) -> Three (tx, 0, -ty)
+              const wTanX = fr.tx, wTanZ = -fr.ty;
+              for (let c = 0; c < cluster; c++) {
+                const rr = pr(), rr2 = pr(), rr3 = pr(), rr4 = pr();
+                const isPrimary = spW >= 0.20;
+                const dust = bank === 0 && rr4 < (isPrimary ? 0.60 : 0.42);
+                const along = (pr() - 0.5) * spacing * (dust ? 1.05 : 1.3 * disp);
+                // Keep inner-lane dust tightly hugged to the concave inner edge
+                const across = (pr() - 0.5) * p.w * (dust ? 0.24 : 0.55 * disp);
+                const cx = p.x + fr.nx * (off + across) + fr.tx * along;
+                const cy = p.y + fr.ny * (off + across) + fr.ty * along;
+                const wide = p.w * K * (1.15 + 0.85 * rr) * tierK * (c === 0 ? 1.3 : 0.95) * optLerp(1.0, 1.5, optSmooth(0.25, 0.95, t)) * 0.85;
+                const si = Math.floor(rr3 * 4) % 4;
+                const hy = STRATA[si] * (dust ? 0.42 : 1.0) * tierK * (0.85 + 0.3 * rr2);
+                const wp = optW(cx, cy, 0);
+                const tt = optSmooth(0.12, 0.80, p.r / (125 * galScale));
+                const warm = [optLerp(warmA[0], warmB[0], rr2), optLerp(warmA[1], warmB[1], rr2), optLerp(warmA[2], warmB[2], rr2)];
+                const cool = [optLerp(coolA[0], coolB[0], rr2), optLerp(coolA[1], coolB[1], rr2), optLerp(coolA[2], coolB[2], rr2)];
+                let col = [optLerp(warm[0], cool[0], tt), optLerp(warm[1], cool[1], tt), optLerp(warm[2], cool[2], tt)];
+                let kind = 0, ext, emis, sx = wide * 0.5, sy = wide * 0.5 * (0.66 + 0.28 * rr2);
+                if (dust) {
+                  kind = 1;
+                  // Dust veins: elongated narrow branching dust filament (~2.7:1) aligned to arm tangent
+                  sx = wide * (0.58 + 0.16 * rr);
+                  sy = wide * (0.19 + 0.08 * rr2);
+                  // Inner primary arms raised ~1.55x (within 1.4-1.8x); outer-arm absorption stays light
+                  const innerBoost = isPrimary ? optLerp(0.58, 1.60, optSmooth(0.72, 0.08, t) * optSmooth(92 * galScale, 26 * galScale, p.r)) : 0.70;
+                  ext = (0.18 + 0.08 * rr) * innerBoost * fade;
+                  emis = 0.0;   // E = 0 in dark dust vein core
+                  col = [0.36, 0.25, 0.18];
+                } else if (t > 0.82) {
+                  kind = 2; ext = (0.03 + 0.035 * rr) * fade; emis = 1.3 + 0.8 * rr2;
+                } else {
+                  ext = (0.06 + 0.05 * rr) * fade; emis = optLerp(0.85, 1.35, tt) + 0.2 * rr2;
+                }
+                pushPuff(wp.x, hy, wp.z, sx, sy, col, emis, ext, rr2, kind, si, wTanX, wTanZ);
+              }
             }
           }
         }
-        if (!idx.length) return null;
+
+        // 2. Dedicated elongated dark absorption filaments along both curved bar leading dust lanes
+        {
+          const pr = optRng('bardust');
+          const ba = (cfg.barAngle || 75) * OPT_D2R, bx = Math.sin(ba), by = Math.cos(ba);
+          const barA = cfg.barA || 22, BL = OPT_POLISH.barLane, uMax = BL.uMax * (barA / 22);
+          const NB = tier === 'low' ? 14 : tier === 'medium' ? 24 : 32;
+          for (const sideS of [-1, 1]) {
+            for (let i = 0; i < NB; i++) {
+              const frac = (i + 0.5) / NB;
+              const u = sideS * optLerp(3.2, uMax * 1.15, frac);
+              const un = optClamp(u / uMax, -1.3, 1.3);
+              const hook = optSmooth(0.78, 1.25, Math.abs(un));
+              const vc = sideS * (BL.d0 + BL.curve * (1 - un * un)) + sideS * hook * 2.6;
+              // Tangent along the curved bar dust lane
+              const u2 = u + sideS * 0.6, un2 = optClamp(u2 / uMax, -1.3, 1.3);
+              const hook2 = optSmooth(0.78, 1.25, Math.abs(un2));
+              const vc2 = sideS * (BL.d0 + BL.curve * (1 - un2 * un2)) + sideS * hook2 * 2.6;
+              const px1 = u * bx - vc * by, py1 = u * by + vc * bx;
+              const px2 = u2 * bx - vc2 * by, py2 = u2 * by + vc2 * bx;
+              let tx = px2 - px1, ty = py2 - py1; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+              const rr = pr(), rr2 = pr(), rr3 = pr();
+              const wp = optW(px1 + (rr - 0.5) * 0.6, py1 + (rr2 - 0.5) * 0.6, 0);
+              const si = Math.floor(rr3 * 4) % 4;
+              const hy = STRATA[si] * 0.35 * tierK;
+              const sx = (2.1 + 1.1 * rr) * K * tierK;
+              const sy = (0.68 + 0.28 * rr2) * K * tierK;
+              const ext = (0.30 + 0.11 * rr) * optSmooth(0.0, 0.12, frac) * optSmooth(1.0, 0.85, frac);
+              pushPuff(wp.x, hy, wp.z, sx, sy, [0.36, 0.25, 0.18], 0.0, ext, rr2, 1, si, tx, -ty);
+            }
+          }
+        }
+
+        if (!centres.length) return null;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('aCorner', new THREE.Float32BufferAttribute(cor, 2));
         g.setAttribute('aSize', new THREE.Float32BufferAttribute(siz, 2));
-        g.setAttribute('aRim', new THREE.Float32BufferAttribute(rim, 4));
+        g.setAttribute('aEmit', new THREE.Float32BufferAttribute(emit, 3));
+        g.setAttribute('aEA', new THREE.Float32BufferAttribute(ea, 2));
         g.setAttribute('aSeed', new THREE.Float32BufferAttribute(sed, 1));
-        g.setIndex(idx);
-        const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: tex }, uRim: { value: T.rim }, uOpacity: { value: bank === 0 ? 0.95 : 0.8 } },
-          vertexShader: OPT_DUST_VS, fragmentShader: OPT_DUST_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-        const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 20 + bank; mesh.frustumCulled = false; mesh.userData.optDust = bank;
+        g.setAttribute('aKind', new THREE.Float32BufferAttribute(knd, 1));
+        g.setAttribute('aStrat', new THREE.Float32BufferAttribute(strat, 1));
+        g.setAttribute('aTan', new THREE.Float32BufferAttribute(tan, 3));
+
+        // 32 precomputed back-to-front sector sort index orders (16 azimuth x 2 hemispheres)
+        const orders = [];
+        for (let hemi = 0; hemi < 2; hemi++) for (let s = 0; s < 16; s++) {
+          const az = (s + 0.5) / 16 * Math.PI * 2, el = (hemi === 0 ? 1 : -1) * 25 * OPT_D2R;
+          const vx = Math.sin(az) * Math.cos(el), vy = Math.sin(el), vz = Math.cos(az) * Math.cos(el);
+          const sorted = centres.map(c => ({ c, d: c.x * vx + c.y * vy + c.z * vz })).sort((a, b) => a.d - b.d);
+          const idx = [];
+          for (const { c } of sorted) { const b = c.base; idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+          orders.push(centres.length * 4 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx));
+        }
+
+        const m = new THREE.ShaderMaterial({
+          uniforms: { uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.55 } },
+          vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
+          transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+          blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, fog: false
+        });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.renderOrder = 22; mesh.frustumCulled = false;
+        mesh.userData = { cloudBatch: true, optDust: 0, orders, sector: -1, sectorAz: -1, sectorHemi: -1, hysteresisDeg: 2, dustEdgeFloor: 0.70, puffs: centres.length };
+        optApplyCloudSector(mesh, camTheta, camPhi);
         return mesh;
       }
 
-      function optFilaments(tier) {
-        const T = OPT_TIERS[tier], pos = [], col = [], idx = []; let vi = 0;
-        const pr = optRng('fil');
-        for (const sp of optSpines()) {
-          const lines = Math.max(1, Math.round(((sp.weight || 0.15) > 0.2 ? 6 : 3) * T.fil));
-          for (let L = 0; L < lines; L++) {
-            const lane = (L / (Math.max(1, lines - 1) || 1) - 0.5) * 1.7;
-            const t0 = pr() * 0.15, t1 = 0.75 + pr() * 0.25;
-            const N = Math.round(sp.sweep * 1.1), phase = pr() * 20;
-            let prev = -1;
-            for (let s = 0; s <= N; s++) {
-              const t = optLerp(t0, t1, s / N), p = optSpinePoint(sp, t);
-              const wob = (optFbm(t * 9 + phase, L * 1.7, 3) - 0.5) * 0.35;
-              const off = (lane + wob) * p.w;
-              const nx = Math.cos(p.a), ny = -Math.sin(p.a);
-              const x = p.x + nx * off, y = p.y + ny * off;
-              const p2 = optSpinePoint(sp, Math.min(1, t + 0.005));
-              let dx = p2.x - p.x, dy = p2.y - p.y; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-              const px = -dy, py = dx;
-              const wdt = 0.045 + 0.02 * pr();
-              const brk = optFbm(t * 6 + phase * 0.3, L + 7, 2);
-              const vis = optSmooth(0.40, 0.52, brk);
-              const fade = optSmooth(t0, t0 + 0.08, t) * optSmooth(t1, t1 - 0.1, t);
-              const tt = optSmooth(0.15, 0.9, p.r / 125);
-              const c = [optLerp(1.0, 0.80, tt), optLerp(0.95, 0.84, tt), optLerp(0.86, 0.92, tt)];
-              const al = (0.26 + 0.22 * (sp.weight || 0.15) / 0.27) * fade * vis * (tier === 'low' ? 0.8 : 1);
-              const hgt = 0.05 + (L % 3) * 0.12;
-              const A = optW(x + px * wdt, y + py * wdt, 0), B = optW(x - px * wdt, y - py * wdt, 0);
-              pos.push(A.x, hgt, A.z, B.x, hgt, B.z);
-              col.push(c[0], c[1], c[2], al, c[0], c[1], c[2], al);
-              if (prev >= 0) idx.push(prev, prev + 1, vi, prev + 1, vi + 1, vi);
-              prev = vi; vi += 2;
+      // Sector sort with documented 2-degree hysteresis around sector & hemisphere boundaries
+      function optApplyCloudSector(mesh, thetaRad, phiRad) {
+        if (!mesh || !mesh.userData.orders) return -1;
+        const ud = mesh.userData;
+        const azDeg = (((thetaRad / OPT_D2R) % 360) + 360) % 360;
+        const elevDeg = (Math.PI / 2 - phiRad) / OPT_D2R;
+        const sinEl = Math.abs(Math.sin(elevDeg * OPT_D2R));
+        const tEdge = optSmooth(0.05, 0.45, sinEl);
+        mesh.material.uniforms.uEdge.value = optLerp(0.50, 1.0, tEdge);
+        mesh.material.uniforms.uEdgeDust.value = optLerp(0.70, 1.0, tEdge);   // Dust veins: 0.70 -> 1.0 edge-on floor for dark dust
+
+        const HYST = ud.hysteresisDeg || 2.0;
+        let azIdx = ud.sectorAz;
+        if (azIdx < 0) {
+          azIdx = Math.floor(azDeg / 22.5) % 16;
+        } else {
+          const centerDeg = (azIdx + 0.5) * 22.5;
+          let diff = ((azDeg - centerDeg + 540) % 360) - 180;
+          if (Math.abs(diff) > 11.25 + HYST) azIdx = Math.floor(azDeg / 22.5) % 16;
+        }
+        let hemi = ud.sectorHemi;
+        if (hemi < 0) hemi = elevDeg >= 0 ? 0 : 1;
+        else if (hemi === 0 && elevDeg < -HYST) hemi = 1;
+        else if (hemi === 1 && elevDeg > HYST) hemi = 0;
+
+        const key = hemi * 16 + azIdx;
+        if (ud.sector === key) return key;
+        mesh.geometry.setIndex(new THREE.BufferAttribute(ud.orders[key], 1));
+        ud.sector = key; ud.sectorAz = azIdx; ud.sectorHemi = hemi;
+        return key;
+      }
+
+      // ---- Pass 3: Macro Nebula shared 1024x1024 cloud-knot atlas (4x4 tiles of 256 px, +1 draw call) ----
+      const OPT_NEB_TILE = 256, OPT_NEB_N = 4;
+      const OPT_NEB_KIND = {
+        emission_ionized: [0, 1.0], diffuse_emission: [0, 1.2], ionized_filament: [3, 1.1],
+        carbonaceous_dust: [2, 1.0], dark_obscuring: [2, 1.2], cold_molecular_wall: [2, 1.3],
+        molecular_pillar: [3, 0.9], shock_molecular: [3, 1.0], cold_filamentary: [3, 1.3],
+        silicate_reflection: [1, 1.0], blue_reflection: [1, 1.1], tidal_plume: [1, 1.4]
+      };
+      const OPT_NEB_SUB = {
+        'SoS-N01': 'emission_ionized', 'SoS-N02': 'carbonaceous_dust', 'SoS-N03': 'molecular_pillar',
+        'SoS-N04': 'silicate_reflection', 'SoS-N05': 'ionized_filament', 'SoS-N06': 'cold_molecular_wall',
+        'SoS-N07': 'diffuse_emission', 'SoS-N08': 'dark_obscuring', 'SoS-N09': 'shock_molecular',
+        'SoS-N10': 'cold_filamentary', 'SoS-N11': 'blue_reflection', 'SoS-N12': 'tidal_plume'
+      };
+      var OPT_NEB_ATLAS_CACHE = null;
+      function optBakeNebulaAtlas() {
+        if (OPT_NEB_ATLAS_CACHE) return OPT_NEB_ATLAS_CACHE;
+        const S = OPT_NEB_TILE * OPT_NEB_N, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+        const img = g.createImageData(S, S), d = img.data;
+        for (let ty = 0; ty < OPT_NEB_N; ty++) for (let tx = 0; tx < OPT_NEB_N; tx++) {
+          const kind = ty, seed = tx * 17.3 + ty * 5.1;
+          for (let j = 0; j < OPT_NEB_TILE; j++) for (let i = 0; i < OPT_NEB_TILE; i++) {
+            const x = (i + 0.5) / OPT_NEB_TILE * 2 - 1, y = (j + 0.5) / OPT_NEB_TILE * 2 - 1;
+            const wx = x + (optFbm(x * 1.3 + seed, y * 1.3 + seed * 0.7, 3) - 0.5) * 0.55;
+            const wy = y + (optFbm(x * 1.3 + seed + 9, y * 1.3 + seed * 0.3, 3) - 0.5) * 0.55;
+            let rr = Math.hypot(wx * (kind === 3 ? 0.55 : 1.0), wy * (kind === 3 ? 1.6 : 1.0));
+            if (kind === 1) rr = Math.hypot(wx * 1.1, wy * 0.9);
+            const n = optFbm(wx * 2.2 + seed, wy * 2.2 + seed, 4), n2 = optFbm(wx * 5.5 + seed * 2, wy * 5.5, 3);
+            let a = optSmooth(1.0, 0.15, rr + (n - 0.5) * 0.55);
+            a = Math.pow(a, 1.35) * (0.55 + 0.45 * n) * (0.75 + 0.25 * n2);
+            a *= optSmooth(1.0, 0.86, Math.max(Math.abs(x), Math.abs(y)));
+            let cr, cg, cb;
+            if (kind === 0) {
+              const k = optSmooth(0.2, 0.9, rr);
+              cr = optLerp(236, 196, k); cg = optLerp(176, 128, k); cb = optLerp(170, 150, k);
+              cr = optLerp(cr, 214, n2 * 0.3);
+            } else if (kind === 1) {
+              const k = optSmooth(0.1, 0.9, rr);
+              cr = optLerp(176, 96, k); cg = optLerp(200, 132, k); cb = optLerp(236, 196, k);
+            } else if (kind === 2) {
+              const lane = Math.exp(-Math.pow((wy - 0.12 * Math.sin(wx * 3 + seed)) / 0.30, 2)) * optSmooth(1.0, 0.3, Math.abs(wx));
+              const rim = Math.exp(-Math.pow((wy - 0.12 * Math.sin(wx * 3 + seed) - 0.34) / 0.16, 2)) * optSmooth(1.0, 0.3, Math.abs(wx));
+              cr = optLerp(150, 58, lane); cg = optLerp(120, 40, lane); cb = optLerp(112, 32, lane);
+              cr = optLerp(cr, 226, rim * 0.8); cg = optLerp(cg, 170, rim * 0.8); cb = optLerp(cb, 160, rim * 0.8);
+              a = Math.max(a * 0.55, Math.max(lane * 0.92, rim * 0.7)) * optSmooth(1.0, 0.86, Math.max(Math.abs(x), Math.abs(y)));
+            } else {
+              const k = optSmooth(0.1, 0.9, rr);
+              cr = optLerp(214, 150, k); cg = optLerp(176, 150, k); cb = optLerp(186, 190, k);
+              a *= 0.55 + 0.45 * optFbm(wx * 1.2 + seed, wy * 6 + seed, 3);
+            }
+            const idx = ((ty * OPT_NEB_TILE + j) * S + tx * OPT_NEB_TILE + i) * 4;
+            d[idx] = cr; d[idx + 1] = cg; d[idx + 2] = cb; d[idx + 3] = optClamp(a * 255, 0, 255);
+          }
+        }
+        g.putImageData(img, 0, 0);
+        const t = new THREE.CanvasTexture(c);
+        t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+        t.userData = { shared: true };
+        OPT_NEB_ATLAS_CACHE = t;
+        return t;
+      }
+
+      function optBuildNebulaKnots(tier, atlas) {
+        const K = 1000 / UNIT_LY;
+        const pos = [], uv = [], uvr = [], misc = [];
+        const pr = optRng('neb');
+        const push = (cx, cy, size, kind, tile, rot, op) => {
+          const wp = optW(cx, cy, 0);
+          const u0 = tile / OPT_NEB_N, v0 = 1 - (kind + 1) / OPT_NEB_N;
+          const cs = Math.cos(rot), sn = Math.sin(rot);
+          const corners = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+          for (const [sx, sy] of corners) {
+            const rx = sx * cs - sy * sn, ry = sx * sn + sy * cs;
+            pos.push(wp.x, 0.03, wp.z);
+            uv.push(sx, sy);
+            uvr.push(u0, v0, rot);
+            misc.push(size, op, rx, ry);
+          }
+        };
+        const nebEnts = state.entities.filter(e => e.type === 'nebula' && optEntityShownOnMap(e));
+        for (const ent of nebEnts) {
+          const sub = OPT_NEB_SUB[ent.id] || ent.subtype || 'emission_ionized';
+          const [kind, sc] = OPT_NEB_KIND[sub] || [Math.floor(pr() * 4), 1.0];
+          const big = (ent.scale || 1) >= 1.3 || (ent.tags || []).indexOf('major') >= 0;
+          const size = (big ? 5.2 : 4.2) * sc * K * 1.1 * (ent.scale || 1);
+          push(ent.x / 1000, ent.y / 1000, size, kind, Math.floor(pr() * 4), pr() * Math.PI * 2, 0.92);
+        }
+        // Decorative knots embedded along arm ridges & spur roots when Nebulae layer is visible
+        const extra = (state.overlays.nebula !== false) ? (OPT_TIERS[tier].nebExtra || 22) : 0;
+        const sps = optSpines();
+        for (let i = 0; i < extra && sps.length; i++) {
+          const sp = sps[Math.floor(pr() * sps.length)];
+          const t = 0.15 + pr() * 0.75, fr = optSpineFrame(sp, t), p = fr.p;
+          const off = (pr() - 0.5) * p.w * 1.2;
+          const kind = pr() < 0.45 ? 0 : pr() < 0.7 ? 1 : 2;
+          push(p.x + fr.nx * off, p.y + fr.ny * off, (1.8 + pr() * 1.6) * K * 1.15, kind, Math.floor(pr() * 4), pr() * Math.PI * 2, 0.7);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('aCorner', new THREE.Float32BufferAttribute(uv, 2));
+        g.setAttribute('aTile', new THREE.Float32BufferAttribute(uvr, 3));
+        g.setAttribute('aMisc', new THREE.Float32BufferAttribute(misc, 4));
+        const vs = 'attribute vec2 aCorner; attribute vec3 aTile; attribute vec4 aMisc; varying vec2 vUv; varying float vOp; void main(){ float cs=cos(aTile.z), sn=sin(aTile.z); vec2 q=vec2(aCorner.x*cs - aCorner.y*sn, aCorner.x*sn + aCorner.y*cs)*aMisc.x; vec3 p=position + vec3(q.x, 0.0, -q.y); vUv = aTile.xy + (aCorner*0.5+0.5)*0.25; vOp=aMisc.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }';
+        const fs = 'precision mediump float; uniform sampler2D uMap; varying vec2 vUv; varying float vOp; void main(){ vec4 t=texture2D(uMap, vUv); gl_FragColor=vec4(t.rgb, t.a*vOp); }';
+        const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: atlas } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.renderOrder = 34; mesh.frustumCulled = false;
+        mesh.userData = { optNebulaKnots: true, optNebulae: nebEnts.length, totalKnots: nebEnts.length + extra };
+        return mesh;
+      }
+
+      // ---- Pass 3: 9-ring Sea of Souls virtual astrolabe (1 batched LineSegments, bold 12-35 deg tilts, signed uSimTime) ----
+      const OPT_ASTROLABE_RINGS = [
+        { id: 1, name: 'Central Bulge',             rk: 8.0,   tx: 18,  tz: 12,  op: 0.26, col: '#ffbf6b', speed: 2.4,  ticks: 'broken', dash: false, halo: false },
+        { id: 2, name: 'Boiling Core Shear Wall',   rk: 15.0,  tx: -24, tz: 16,  op: 0.24, col: '#f2c46a', speed: 1.5,  ticks: 'major',  dash: false, halo: false },
+        { id: 3, name: 'Central Bar Tip',           rk: 22.0,  tx: 20,  tz: -26, op: 0.20, col: '#e8c27a', speed: 1.0,  ticks: 'fine',   dash: false, halo: false },
+        { id: 4, name: 'Shell I/II Boundary',       rk: 35.0,  tx: -28, tz: -14, op: 0.22, col: '#8fc9c2', speed: 0.60, ticks: 'major',  dash: false, halo: false },
+        { id: 5, name: 'Shell II/III Boundary',     rk: 65.0,  tx: 26,  tz: 22,  op: 0.20, col: '#5fb3b0', speed: 0.32, ticks: 'major',  dash: false, halo: false },
+        { id: 6, name: 'Shell III/IV Boundary',     rk: 95.0,  tx: -32, tz: 18,  op: 0.18, col: '#6fd3e6', speed: 0.20, ticks: 'fine',   dash: false, halo: false },
+        { id: 7, name: 'Outer Rim Cold Stream',     rk: 116.0, tx: 22,  tz: -30, op: 0.16, col: '#a6ecff', speed: 0.14, ticks: 'none',   dash: true,  halo: false },
+        { id: 8, name: 'Shell IV/V Boundary',       rk: 139.0, tx: -16, tz: 34,  op: 0.14, col: '#7f9fb8', speed: 0.09, ticks: 'fine',   dash: false, halo: false },
+        { id: 9, name: 'Shell Va/Vb Halo Boundary', rk: 200.0, tx: 30,  tz: -20, op: 0.12, col: '#7f9fb8', speed: 0.05, ticks: 'none',   dash: false, halo: true  }
+      ];
+
+      function optBuildAstrolabe() {
+        const K = 1000 / UNIT_LY;
+        const cfg = getGalaxyConfig();
+        const galScale = (cfg.galR || 125) / 125;
+        const pos = [], col = [], spd = [], tilt = [], halo = [];
+        const push = (a, b, c, o, s, R0) => {
+          pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+          for (let k = 0; k < 2; k++) {
+            col.push(c.r, c.g, c.b, o); spd.push(s); tilt.push(R0.tx * OPT_D2R, R0.tz * OPT_D2R); halo.push(R0.halo ? 1 : 0);
+          }
+        };
+        for (const R0 of OPT_ASTROLABE_RINGS) {
+          const R = R0.rk * galScale * K, c = new THREE.Color(R0.col), op = R0.op;
+          const P = (a, rad) => [Math.cos(a) * rad, 0, Math.sin(a) * rad];
+          const N = 720, step = Math.PI * 2 / N;
+          const gaps = R0.ticks === 'broken' ? 12 : 6, gapW = (R0.ticks === 'broken' ? 7 : 5) * OPT_D2R;
+          const phase = R0.id * 0.7;
+          for (let s = 0; s < N; s++) {
+            const a0 = s * step, a1 = (s + 1) * step, am = (a0 + a1) / 2;
+            let inGap = false;
+            for (let gI = 0; gI < gaps; gI++) {
+              const ga = phase + gI * Math.PI * 2 / gaps;
+              const d = Math.abs(((am - ga + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+              if (d < gapW / 2) { inGap = true; break; }
+            }
+            if (inGap) continue;
+            if (R0.dash && (Math.floor(am / (3.0 * OPT_D2R)) % 2 === 1)) continue;
+            push(P(a0, R), P(a1, R), c, op, R0.speed, R0);
+          }
+          if (R0.ticks !== 'none') {
+            const every = R0.ticks === 'fine' ? 5 : R0.ticks === 'broken' ? 15 : 10;
+            const len = (R0.ticks === 'fine' ? 0.35 : 0.6) * galScale;
+            for (let dgr = 0; dgr < 360; dgr += every) {
+              const a = dgr * OPT_D2R + phase, major = (dgr % (every * 3) === 0);
+              const L = len * (major ? 1.6 : 1.0);
+              push(P(a, R - L * 0.5), P(a, R + L * 0.5), c, op * (major ? 1.0 : 0.8), R0.speed, R0);
             }
           }
         }
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 4));
-        g.setIndex(idx);
-        const m = new THREE.ShaderMaterial({ vertexShader: 'attribute vec4 aCol; varying vec4 vC; void main(){vC=aCol; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-          fragmentShader: 'precision mediump float; varying vec4 vC; void main(){ gl_FragColor=vC; }',
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-        const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 30; mesh.frustumCulled = false; return mesh;
+        g.setAttribute('aRingSpeed', new THREE.Float32BufferAttribute(spd, 1));
+        g.setAttribute('aTilt', new THREE.Float32BufferAttribute(tilt, 2));
+        g.setAttribute('aHalo', new THREE.Float32BufferAttribute(halo, 1));
+        const m = new THREE.ShaderMaterial({
+          uniforms: { uSimTime: { value: OPT.simTime }, uTimeScale: { value: OPT.timeScale }, uHaloFade: { value: 0.0 } },
+          vertexShader: [
+            'attribute vec4 aCol; attribute float aRingSpeed; attribute vec2 aTilt; attribute float aHalo;',
+            'uniform float uSimTime; uniform float uTimeScale; uniform float uHaloFade;',
+            'varying vec4 vC;',
+            'void main(){',
+            '  vC = vec4(aCol.rgb, aCol.a * mix(1.0, uHaloFade, aHalo));',
+            '  float ang = aRingSpeed * 0.0174533 * uSimTime * uTimeScale;',
+            '  float c = cos(ang), s = sin(ang);',
+            '  vec3 p = vec3(c * position.x + s * position.z, position.y, -s * position.x + c * position.z);',
+            '  float cx = cos(aTilt.x), sx = sin(aTilt.x);',
+            '  p = vec3(p.x, cx * p.y - sx * p.z, sx * p.y + cx * p.z);',
+            '  float cz = cos(aTilt.y), sz = sin(aTilt.y);',
+            '  p = vec3(cz * p.x - sz * p.y, sz * p.x + cz * p.y, p.z);',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);',
+            '}'
+          ].join('\n'),
+          fragmentShader: 'precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }',
+          transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending
+        });
+        const ls = new THREE.LineSegments(g, m);
+        ls.renderOrder = 32; ls.frustumCulled = false; ls.userData = { astrolabe: true, rings: 9 };
+        return ls;
       }
 
       function optGlowTex(inner, outer) {
@@ -17087,69 +17645,6 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         grd.addColorStop(0, inner); grd.addColorStop(0.25, outer); grd.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = grd; g.fillRect(0, 0, s, s);
         const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.userData = { ownedByMaterial: true }; return t;
-      }
-
-      // core arches merged into one mesh
-      function optCoreArches(tier) {
-        const T = OPT_TIERS[tier];
-        const pos = [], col = [], idx = []; let base = 0;
-        const SEG = 120, RAD = 5;
-        for (let i = 0; i < T.arches; i++) {
-          const R = (9 + i * 4.5) * 1000 / UNIT_LY, tilt = (18 + i * 14) * OPT_D2R, rot = (i * 70 + 20) * OPT_D2R;
-          const pts = [];
-          for (let s = 0; s <= SEG; s++) { const a = s / SEG * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * R * (1 + 0.12 * i), 0, Math.sin(a) * R * 0.8)); }
-          const curve = new THREE.CatmullRomCurve3(pts, true);
-          const tg = new THREE.TubeGeometry(curve, SEG, 0.022 + 0.006 * i, RAD, true);
-          const ni = tg.index.array, pa = tg.attributes.position;
-          const m4 = new THREE.Matrix4().makeRotationY(rot).multiply(new THREE.Matrix4().makeRotationZ((i - 1) * 0.25)).multiply(new THREE.Matrix4().makeRotationX(tilt * 1.6));
-          const v = new THREE.Vector3();
-          const cc = new THREE.Color(i === 0 ? '#fff1cf' : '#f6d9a4'), op = 0.55 - 0.1 * i;
-          for (let q = 0; q < pa.count; q++) { v.fromBufferAttribute(pa, q).applyMatrix4(m4); pos.push(v.x, v.y + 0.2, v.z); col.push(cc.r, cc.g, cc.b, op); }
-          for (let q = 0; q < ni.length; q++) idx.push(ni[q] + base);
-          base += pa.count;
-          tg.dispose();
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 4));
-        g.setIndex(idx);
-        const m = new THREE.ShaderMaterial({ vertexShader: 'attribute vec4 aCol; varying vec4 vC; void main(){vC=aCol; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-          fragmentShader: 'precision mediump float; varying vec4 vC; void main(){ gl_FragColor=vec4(vC.rgb * vC.a, vC.a); }',
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-        const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 32; mesh.frustumCulled = false; return mesh;
-      }
-
-      function optPuffs(tier) {
-        const T = OPT_TIERS[tier]; if (!T.puffs) return;
-        const gt = optGlowTex('rgba(255,214,160,0.55)', 'rgba(210,130,60,0.18)');
-        const gd = optGlowTex('rgba(20,18,20,0.85)', 'rgba(14,12,14,0.45)');
-        for (const dark of [true, false]) {
-          const pr = optRng('puffs' + (dark ? 'd' : 'l'));
-          const pos = [], uv = [], col = [];
-          for (const sp of optSpines()) {
-            const cnt = Math.round(T.puffs * (sp.weight || 0.15) / 0.27 * 0.5);
-            for (let i = 0; i < cnt; i++) {
-              const t = pr(), p = optSpinePoint(sp, t), off = (pr() - 0.5) * p.w * 1.4;
-              const dk = pr() < 0.45, rr1 = pr(), rr2 = pr();
-              if (dk !== dark) continue;
-              const nx = Math.cos(p.a), ny = -Math.sin(p.a);
-              const wp = optW(p.x + nx * off, p.y + ny * off, 0), hy = (0.6 + rr1 * 1.6) * 1000 / UNIT_LY;
-              const sc = p.w * 1000 / UNIT_LY * (1.2 + rr2 * 1.4), sx = sc / 2, sy = sc * (dark ? 0.5 : 0.45) / 2;
-              const o = dark ? 0.55 : 0.35;
-              [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, -1, 0, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].forEach(q => { pos.push(wp.x, hy, wp.z); uv.push(q[2], q[3]); col.push(q[0] * sx, q[1] * sy, o); });
-            }
-          }
-          if (!pos.length) continue;
-          const g = new THREE.BufferGeometry();
-          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-          g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-          g.setAttribute('aOff', new THREE.Float32BufferAttribute(col, 3));
-          const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: dark ? gd : gt } },
-            vertexShader: 'attribute vec3 aOff; varying vec2 vUv; varying float vO; void main(){ vUv=uv; vO=aOff.z; vec4 mv=modelViewMatrix*vec4(position,1.0); mv.xy+=aOff.xy; gl_Position=projectionMatrix*mv; }',
-            fragmentShader: 'precision mediump float; uniform sampler2D uMap; varying vec2 vUv; varying float vO; void main(){ vec4 t=texture2D(uMap,vUv); gl_FragColor=vec4(t.rgb, t.a*vO); }',
-            transparent: true, depthWrite: false, blending: dark ? THREE.NormalBlending : THREE.AdditiveBlending });
-          const mesh = new THREE.Mesh(g, m); mesh.renderOrder = dark ? 24 : 26; mesh.frustumCulled = false; layers.optical.add(mesh);
-        }
       }
 
       const OPT_STAR_VS = [
@@ -17209,9 +17704,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
 
       function optDisposeGroup(g) {
-        // clearGroup frees material.map, but shader uniforms can hold CanvasTextures too: free those explicitly
         const texs = new Set();
-        g.traverse(o => { const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; mats.forEach(m => { if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture) texs.add(v); } }); });
+        g.traverse(o => { const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; mats.forEach(m => { if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && !(v.userData && v.userData.shared)) texs.add(v); } }); });
         clearGroup(g);
         texs.forEach(t => t.dispose());
       }
@@ -17223,25 +17717,36 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (!force && OPT.built && OPT.key === key) { opticalRefreshMarkers(); return; }
         optDisposeGroup(layers.optical);
         OPT.key = key; OPT.tier = tier; OPT.built = true;
+        OPT.clouds = null; OPT.cloudMaskTex = null; OPT.nebAtlas = null; OPT.nebKnots = null; OPT.arches = null;
         const T = OPT_TIERS[tier];
         layers.optical.add(optBackground(tier));
-        const tex = optBakeDisk(T.disk, tier);
-        OPT.diskTex = tex;
-        const R = 140, span = 2 * R * 1000 / UNIT_LY;
-        const disk = new THREE.Mesh(new THREE.PlaneGeometry(span, span), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-        disk.rotation.x = -Math.PI / 2; disk.renderOrder = 10; layers.optical.add(disk);
-        const haloT = optGlowTex('rgba(255,190,100,0.35)', 'rgba(200,90,23,0.16)');
-        const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-        hs.scale.set(44, 26, 1); hs.position.y = 0.5; hs.renderOrder = 12; layers.optical.add(hs);
-        const dtex = optDustTexture();
-        for (let b = 0; b < T.banks; b++) { const m = optDustRow(b, tier, dtex); if (m) layers.optical.add(m); }
-        optPuffs(tier);
-        layers.optical.add(optFilaments(tier));
+        const baked = optBakeDisk(T.disk, tier);
+        OPT.diskTex = baked.tex;
+        const span = 2 * baked.R * 1000 / UNIT_LY;
+        const disk = new THREE.Mesh(
+          new THREE.PlaneGeometry(span, span),
+          new THREE.MeshBasicMaterial({ map: baked.tex, transparent: false, depthWrite: false, side: THREE.DoubleSide })
+        );
+        disk.rotation.x = -Math.PI / 2; disk.renderOrder = 10; disk.userData.optDisk = true;
+        layers.optical.add(disk);
+        // Core golden-amber additive halo (64 x 38 wu, opacity 0.42)
+        const haloT = optGlowTex('rgba(255,196,112,0.40)', 'rgba(214,120,40,0.16)');
+        const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, opacity: 0.42, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+        hs.scale.set(64, 38, 1); hs.position.y = 0.5; hs.renderOrder = 12; layers.optical.add(hs);
+        // True-3D volumetric arm clouds (1 merged premultiplied emission + absorption batch)
+        const cmTex = optPuffMaskAtlas(); OPT.cloudMaskTex = cmTex;
+        const clouds = optBuildVolumetricClouds(tier, cmTex);
+        OPT.clouds = clouds;
+        if (clouds) layers.optical.add(clouds);
+        // Subtle core glow sprite (keeps core luminance below ceiling)
         const coreT = optGlowTex('rgba(255,248,222,0.95)', 'rgba(255,176,80,0.45)');
-        const cs = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-        cs.scale.set(17, 11, 1); cs.position.y = 0.6; cs.renderOrder = 31; layers.optical.add(cs);
-        layers.optical.add(optCoreArches(tier));
-        OPT.stars = null; OPT.stalks = null; OPT.micro = null;
+        const cs = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreT, transparent: true, opacity: 0.22, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+        cs.scale.set(12, 8, 1); cs.position.y = 0.6; cs.renderOrder = 31; layers.optical.add(cs);
+        // 9-ring Sea of Souls virtual astrolabe (OFF in Natural, ON in Strategic & Aether)
+        const arches = optBuildAstrolabe(); OPT.arches = arches; layers.optical.add(arches);
+        // Shared 1024x1024 Macro Nebula cloud-knot atlas (reused by optSyncNebulaKnots)
+        OPT.nebAtlas = optBakeNebulaAtlas();
+        OPT.stars = null; OPT.stalks = null; OPT.micro = null; OPT.nebKey = null;
         opticalRefreshMarkers();
         opticalRestyleGrid();
         opticalRestyleRoutes();
@@ -17251,7 +17756,6 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (!OPT.built || currentScopeId) return;
         if (OPT.stars) { layers.optical.remove(OPT.stars); OPT.stars.geometry.dispose(); OPT.stars.material.dispose(); OPT.stars = null; }
         if (OPT.micro) { layers.optical.remove(OPT.micro); OPT.micro.geometry.dispose(); OPT.micro.material.dispose(); OPT.micro = null; }
-        // stalks: rebuild the single LineSegments inside layers.stalks (keep selection ring)
         layers.stalks.children.slice().forEach(ch => { if (ch !== selectionRing) { layers.stalks.remove(ch); disposeObjectTree(ch); } });
         const pos = [], sz = [], col = [], st = [];
         const v = new THREE.Vector3();
@@ -17259,8 +17763,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           if (!optEntityShownOnMap(ent)) return;
           opticalVisualPos(ent, v);
           const big = ent.type === 'smbh' || (ent.scale || 1) >= 1.4 || (ent.tags || []).indexOf('major') >= 0;
-          pos.push(v.x, v.y, v.z); sz.push(big ? 9.5 : 7.5);
-          if (ent.type === 'nebula') col.push(1.0, 0.82, 0.62); else if (ent.type === 'rift') col.push(0.8, 0.75, 0.7); else col.push(0.86, 0.9, 1.0);
+          if (ent.type !== 'nebula') {   // Nebulae are soft Macro Nebula cloud knots, not star pinpricks
+            pos.push(v.x, v.y, v.z); sz.push(big ? 9.5 : 7.5);
+            if (ent.type === 'rift') col.push(0.8, 0.75, 0.7); else col.push(0.86, 0.9, 1.0);
+          }
           st.push(v.x, 0, v.z, v.x, v.y, v.z);
         });
         const g = new THREE.BufferGeometry();
@@ -17272,8 +17778,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (OPT_TIERS[OPT.tier].micro) {
           const pr = optRng('micro'), mp = [], ms = [], mc = [];
           for (const sp of optSpines()) for (let i = 0; i < 22; i++) {
-            const t = pr(), p = optSpinePoint(sp, t), off = (pr() - 0.5) * p.w * 1.6, nx = Math.cos(p.a), ny = -Math.sin(p.a);
-            const b = optW(p.x + nx * off, p.y + ny * off, 0), hh = (1.2 + pr() * 2.2) * 1000 / UNIT_LY;
+            const t = pr(), fr = optSpineFrame(sp, t), p = fr.p, off = (pr() - 0.5) * p.w * 1.6;
+            const b = optW(p.x + fr.nx * off, p.y + fr.ny * off, 0), hh = (1.2 + pr() * 2.2) * 1000 / UNIT_LY;
             mp.push(b.x, hh, b.z); ms.push(3.6); mc.push(0.8, 0.85, 1.0);
             st.push(b.x, 0, b.z, b.x, hh, b.z);
           }
@@ -17289,6 +17795,18 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const sl = new THREE.LineSegments(sg, sm); sl.renderOrder = 48; sl.userData = { optStalks: true, noBatch: true };
         layers.stalks.add(sl); OPT.stalks = sl;
         opticalHideLegacyMarkers();
+        optSyncNebulaKnots();
+      }
+
+      function optSyncNebulaKnots() {
+        if (!OPT.built || !OPT.nebAtlas || currentScopeId) return;
+        const ids = (state.overlays.nebula !== false ? '1|' : '0|') + state.entities.filter(e => e.type === 'nebula' && optEntityShownOnMap(e)).map(e => e.id + ':' + (e.subtype || '') + ':' + (e.scale || 1) + ':' + e.x + ':' + e.y + ':' + e.z).join('|');
+        if (OPT.nebKey === ids) return;
+        OPT.nebKey = ids;
+        if (OPT.nebKnots) { layers.optical.remove(OPT.nebKnots); OPT.nebKnots.geometry.dispose(); OPT.nebKnots.material.dispose(); OPT.nebKnots = null; }
+        const m = optBuildNebulaKnots(OPT.tier, OPT.nebAtlas);
+        OPT.nebKnots = m;
+        if (m) layers.optical.add(m);
       }
 
       const OPT_ENTITY_LAYERS = ['stars', 'rogue', 'megastructure', 'nebula', 'clusters', 'rifts', 'hazards', 'satellites'];
@@ -17340,9 +17858,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         entityLabelEls.forEach((rec, id) => { if (rec.ent && !rec.ent.parentId) rec.wp = opticalVisualPos(rec.ent, new THREE.Vector3()); });
       }
 
-      // ---- recessed tactical plane: veil grid + routes by the baked disk ----
+
+      // ---- recessed tactical plane: veil grid + routes by the baked opaque disk luminance ----
       const OPT_VEIL_VS = 'varying vec3 vW; void main(){ vW=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-      const OPT_VEIL_FS = 'precision mediump float; uniform sampler2D uDisk; uniform vec3 uCol; uniform float uOp; uniform float uVeil; varying vec3 vW; void main(){ vec2 uv=vec2(vW.x/112.0+0.5, 0.5-vW.z/112.0); vec4 d=texture2D(uDisk, uv); float lum=d.a; float veil=1.0 - uVeil*smoothstep(0.02, 0.30, lum); float core=1.0 - 0.55*smoothstep(6.0, 0.0, length(vW.xz)); gl_FragColor=vec4(uCol, uOp*veil*core); }';
+      const OPT_VEIL_FS = 'precision mediump float; uniform sampler2D uDisk; uniform vec3 uCol; uniform float uOp; uniform float uVeil; varying vec3 vW; void main(){ vec2 uv=vec2(vW.x/112.0+0.5, 0.5-vW.z/112.0); vec4 d=texture2D(uDisk, uv); float lum=dot(d.rgb, vec3(0.2126, 0.7152, 0.0722)); float veil=1.0 - uVeil*smoothstep(0.05, 0.45, lum); float core=1.0 - 0.55*smoothstep(6.0, 0.0, length(vW.xz)); gl_FragColor=vec4(uCol, uOp*veil*core); }';
       function optVeilMat(hex, op, veil) {
         return new THREE.ShaderMaterial({ uniforms: { uDisk: { value: OPT.diskTex }, uCol: { value: new THREE.Color(hex) }, uOp: { value: op }, uVeil: { value: veil } }, vertexShader: OPT_VEIL_VS, fragmentShader: OPT_VEIL_FS, transparent: true, depthWrite: false });
       }
@@ -17359,7 +17878,6 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
         const lines = new THREE.LineSegments(g, optVeilMat('#2da85c', 0.46, 0.92)); lines.renderOrder = 17; lines.userData.optGrid = true;
         layers.grid.add(lines); OPT.gridMerged = lines;
-        // bearing + range labels baked into one atlas mesh
         const labels = [];
         for (let d = 0; d < 360; d += 10) labels.push({ t: String(d).padStart(3, '0'), p: degPos(d, 55.6, 0.2), h: d % 30 === 0 ? 1.5 : 1.15, c: d % 30 === 0 ? '#86efac' : '#4ade80' });
         [10, 20, 30, 40, 50].forEach(r => labels.push({ t: Math.round(r * UNIT_LY / 1000) + 'k ly', p: degPos(4, r, 0.35), h: 1.05, c: '#bbf7d0' }));
@@ -17368,7 +17886,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const cx2 = cv2.getContext('2d'); cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
         labels.forEach((L, i) => { const x = (i % cols) * cw, y = Math.floor(i / cols) * chh; cx2.font = '600 34px monospace'; cx2.fillStyle = L.c; cx2.fillText(L.t, x + cw / 2, y + chh / 2); });
         const at = new THREE.CanvasTexture(cv2); at.minFilter = THREE.LinearFilter; at.generateMipmaps = false; at.userData = { ownedByMaterial: true };
-        const pos = [], uv = [], off = [], hs = [];
+        const pos = [], uv = [], off = [];
         labels.forEach((L, i) => {
           const u0 = (i % cols) / cols, u1 = u0 + 1 / cols, v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
           const hh = L.h, ww = hh * cw / chh;
@@ -17399,21 +17917,29 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           line.visible = false; line.userData.optHidden = true;
           line.parent.add(seg);
         });
-        // routes rebuilt later: handled by wrapping rebuildRoutes3D below
       }
 
-      function opticalTick() {
+      function opticalTick(dt) {
         const inSys = !!currentScopeId;
         layers.optical.visible = !inSys && !!state.overlays.contours;
         if (inSys) return;
         const pr = renderer.getPixelRatio();
         layers.optical.traverse(o => { if (o.isPoints && o.material.uniforms && o.material.uniforms.uPx) o.material.uniforms.uPx.value = pr; });
-        // legacy galaxy art is replaced by the optical layers
         ['contours', 'volumetrics', 'ismHaze', 'ambient'].forEach(k => { if (layers[k]) layers[k].visible = false; });
         opticalHideLegacyMarkers();
         layers.grid.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         layers.routes.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         if (OPT.labelAtlas) OPT.labelAtlas.material.uniforms.uK.value = 1;
+        // Pass 3: update cloud sector sort (2-deg hysteresis) & edge-on extinction uniforms
+        if (OPT.clouds) optApplyCloudSector(OPT.clouds, camTheta, camPhi);
+        // Pass 3: 9-ring armillary synced to signed uSimTime & uTimeScale; hidden in Natural view
+        if (OPT.arches) {
+          if (OPT.simTimeAuto && OPT.timeScale !== 0) OPT.simTime += (dt || 0);
+          OPT.arches.material.uniforms.uSimTime.value = OPT.simTime;
+          OPT.arches.material.uniforms.uTimeScale.value = OPT.timeScale;
+          OPT.arches.material.uniforms.uHaloFade.value = optSmooth(115, 185, camRadius);
+          OPT.arches.visible = qcLayerMatch() !== 'natural';
+        }
       }
 
 
@@ -17686,7 +18212,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         terrTick(dt);   // v0.8.2 emblem fade
         s2Tick(now);   // v0.8.3b
         s3bTick();   // v0.8.3b landmark distance look
-        opticalTick();   // v0.8.4 optical galaxy layering
+        opticalTick(dt);   // v0.8.4 Pass 3 optical galaxy layering
         s2ReactiveTick();   // v0.8.4 Stage 2 reactive audio
         renderer.render(scene, camera);
       }
