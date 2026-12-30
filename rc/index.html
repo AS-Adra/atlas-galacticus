@@ -17099,6 +17099,23 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           R0 = optLerp(R0, R0 * dcol[0] + 9, dAll);
           G0 = optLerp(G0, G0 * dcol[1] + 6, dAll);
           B0 = optLerp(B0, B0 * dcol[2] + 5, dAll);
+          // Density-driven arm & disk light (R3/R4) with locked inner/bar dust restoration
+          {
+            const F = v084SampleDensity(x, y);
+            const tint = optDensityTint(F);
+            const coreOld = optSmooth(0.65, 1.25, F.old);
+            const q = F.young / (F.young + F.old + 1e-5);
+            const grain = optLerp(1.0, 0.88 + 0.24 * nMid, q * (1.0 - coreOld));
+            const light = optDensityLight(F) * grain * optLerp(0.80, 0.92, coreOld);
+            const spL = spur * 5.0 * Math.exp(-r / (90 * galScale));
+            const nR = light * tint[0] + spL * 0.43;
+            const nG = light * tint[1] + spL * 0.72;
+            const nB = light * tint[2] + spL * 1.43;
+            const lock = optSmooth(0.02, 0.24, Math.max(dust, barDust * BL.strength));
+            R0 = optLerp(optLerp(nR, nR * dcol[0] + 9, dAll), R0, lock);
+            G0 = optLerp(optLerp(nG, nG * dcol[1] + 6, dAll), G0, lock);
+            B0 = optLerp(optLerp(nB, nB * dcol[2] + 5, dAll), B0, lock);
+          }
           // Outer ragged cool wisps beyond r 95
           if (r > 95 * galScale) {
             const wf = optSmooth(0.56, 0.72, optFbm(wx * 0.07 + 31, wy * 0.07 + 7, 3)) * optSmooth(95 * galScale, 112 * galScale, r) * optSmooth(R, R * 0.86, r);
@@ -17268,7 +17285,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '  vec3 E = vEmit * vEA.x * vEA.y * body * (0.72 + 0.28 * noise);',
         '  float rim = rimM * (0.35 + 0.65 * rimShape) * facing * (0.25 + 0.95 * fwd) * uRimK;',
         '  vec3 rimCol = mix(vEmit, vec3(1.0, 0.88, 0.66), 0.45 + 0.35 * fwd);',
-        '  E += rimCol * rim * max(body, rimM * 0.6) * max(vEA.y, 0.04);',
+        '  if (vKind < 0.5 || (vKind > 1.5 && vKind < 2.5)) {',
+        '    E *= 1.0 + rim * 0.45;',
+        '  } else {',
+        '    E += rimCol * rim * max(body, rimM * 0.6) * max(vEA.y, 0.04);',
+        '  }',
         '  E *= uEdge;',
         '  E *= mix(0.90, 1.08, vStrat);',
         '  if (isDust > 0.5) {',
@@ -17276,6 +17297,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '    // Dust veins: E = 0 in the dark dust vein core; faint backlit outer-fringe rim only where extM is low',
         '    float fringe = smoothstep(0.32, 0.04, extM);',
         '    E = rimCol * rim * 0.28 * rimM * vEA.y * fringe * uEdge;',
+        '  }',
+        '  if (vKind > 2.5) {',
+        '    A = extM * vEA.y * 0.9;',
+        '    E = vec3(1.0, 0.57, 0.25) * rimM * facing * (0.35 + 0.65 * fwd) * 0.12;',
         '  }',
         '  A = clamp(A, 0.0, 0.88);',
         '  gl_FragColor = vec4(E, A);',
@@ -17346,12 +17371,14 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
                 const wide = p.w * K * (1.15 + 0.85 * rr) * tierK * (c === 0 ? 1.3 : 0.95) * optLerp(1.0, 1.5, optSmooth(0.25, 0.95, t)) * 0.85;
                 const si = Math.floor(rr3 * 4) % 4;
                 const hy = STRATA[si] * (dust ? 0.42 : 1.0) * tierK * (0.85 + 0.3 * rr2);
-                const wp = optW(cx, cy, 0);
-                const tt = optSmooth(0.12, 0.80, p.r / (125 * galScale));
-                const warm = [optLerp(warmA[0], warmB[0], rr2), optLerp(warmA[1], warmB[1], rr2), optLerp(warmA[2], warmB[2], rr2)];
-                const cool = [optLerp(coolA[0], coolB[0], rr2), optLerp(coolA[1], coolB[1], rr2), optLerp(coolA[2], coolB[2], rr2)];
-                let col = [optLerp(warm[0], cool[0], tt), optLerp(warm[1], cool[1], tt), optLerp(warm[2], cool[2], tt)];
-                let kind = 0, ext, emis, sx = wide * 0.5, sy = wide * 0.5 * (0.66 + 0.28 * rr2);
+                let gx = cx, gy = cy;
+                if (!dust) {
+                  const o = -0.25 + [0, -0.12, 0.12][c] + (rr3 - 0.5) * 0.08;
+                  gx = p.x + fr.nx * o * p.w + fr.tx * (rr - 0.5) * spacing * 0.8;
+                  gy = p.y + fr.ny * o * p.w + fr.ty * (rr - 0.5) * spacing * 0.8;
+                }
+                const wp = optW(gx, gy, 0);
+                let kind = 0, ext, emis, col, sx = wide * 0.5, sy = wide * 0.5 * (0.66 + 0.28 * rr2);
                 if (dust) {
                   kind = 1;
                   // Dust veins: elongated narrow branching dust filament (~2.7:1) aligned to arm tangent
@@ -17362,10 +17389,17 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
                   ext = (0.18 + 0.08 * rr) * innerBoost * fade;
                   emis = 0.0;   // E = 0 in dark dust vein core
                   col = [0.36, 0.25, 0.18];
-                } else if (t > 0.82) {
-                  kind = 2; ext = (0.03 + 0.035 * rr) * fade; emis = 1.3 + 0.8 * rr2;
                 } else {
-                  ext = (0.06 + 0.05 * rr) * fade; emis = optLerp(0.85, 1.35, tt) + 0.2 * rr2;
+                  const F = v084SampleDensity(gx, gy);
+                  kind = t > 0.82 ? 2 : 0;
+                  col = optDensityTint(F);
+                  const rhoV = F.young * v084Sech2(hy, 1.5) + F.old * v084Sech2(hy, 3.0);
+                  const clump = 0.80 + 0.40 * optFbm(t * 13 + phase, bank * 2.1 + 1.7, 3);
+                  const alpha = kind === 2 ? (0.025 + 0.012 * rr) : (0.035 + 0.018 * rr);
+                  ext = alpha * fade;
+                  emis = Math.min(0.10, 0.065 * rhoV * clump) / alpha;
+                  sx = p.w * K * (0.30 + 0.12 * rr) * tierK;
+                  sy = sx * (0.78 + 0.16 * rr2);
                 }
                 pushPuff(wp.x, hy, wp.z, sx, sy, col, emis, ext, rr2, kind, si, wTanX, wTanZ);
               }
@@ -17401,6 +17435,39 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
               const sy = (0.68 + 0.28 * rr2) * K * tierK;
               const ext = (0.30 + 0.11 * rr) * optSmooth(0.0, 0.12, frac) * optSmooth(1.0, 0.85, frac);
               pushPuff(wp.x, hy, wp.z, sx, sy, [0.36, 0.25, 0.18], 0.0, ext, rr2, 1, si, tx, -ty);
+            }
+          }
+        }
+
+        // 3. Extra crest puffs (kind 2, R7) & outer dust branches (kind 3) with separate RNG
+        {
+          const pr = optRng('arms-haze-extra');
+          for (const sp of optSpines()) {
+            const spW = sp.weight || 0.15;
+            if (spW < 0.13) continue;
+            const N = Math.round((tier === 'low' ? 10 : tier === 'high' ? 30 : 22) * (spW >= 0.2 ? 1 : 0.5));
+            for (let i = 0; i < N; i++) {
+              const t = 0.20 + 0.65 * (i + pr()) / N;
+              const fr = optSpineFrame(sp, t), p = fr.p;
+              const p2 = optSpinePoint(sp, Math.min(1, t + 0.01));
+              const branch = i % 2 === 0;
+              if (branch) {
+                for (let j = 0; j < 2; j++) {
+                  const o = (0.05 + j * 0.32) * p.w;
+                  const wp = optW(p.x + fr.nx * o + (p2.x - p.x) * j * 1.2, p.y + fr.ny * o + (p2.y - p.y) * j * 1.2, 0);
+                  const si = 1 + (i % 2);
+                  pushPuff(wp.x, STRATA[si] * 0.35, wp.z, p.w * K * (0.30 - j * 0.08), p.w * K * (0.20 - j * 0.05), [0.30, 0.22, 0.16], 0, 0.15 + 0.05 * pr(), pr(), 3, si, fr.tx, -fr.ty);
+                }
+              } else {
+                const o = (-0.25 + 0.15 * (pr() - 0.5)) * p.w;
+                const gx = p.x + fr.nx * o, gy = p.y + fr.ny * o;
+                const wp = optW(gx, gy, 0);
+                const F = v084SampleDensity(gx, gy);
+                const col = optDensityTint(F);
+                const hy = STRATA[i % 4] * 0.65;
+                const rhoV = F.young * v084Sech2(hy, 1.5) + F.old * v084Sech2(hy, 3.0);
+                pushPuff(wp.x, hy, wp.z, p.w * K * 0.43, p.w * K * 0.36, col, Math.min(1.5, 1.2 * rhoV), 0.035, pr(), 2, i % 4, fr.tx, -fr.ty);
+              }
             }
           }
         }
@@ -17759,9 +17826,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         );
         disk.rotation.x = -Math.PI / 2; disk.renderOrder = 10; disk.userData.optDisk = true;
         layers.optical.add(disk);
-        // Core golden-amber additive halo (64 x 38 wu, opacity 0.42)
+        // Core golden-amber additive halo (64 x 38 wu, opacity 0.12 per R9)
         const haloT = optGlowTex('rgba(255,196,112,0.40)', 'rgba(214,120,40,0.16)');
-        const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, opacity: 0.42, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+        const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, opacity: 0.12, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
         hs.scale.set(64, 38, 1); hs.position.y = 0.5; hs.renderOrder = 12; layers.optical.add(hs);
         // True-3D volumetric arm clouds (1 merged premultiplied emission + absorption batch)
         const cmTex = optPuffMaskAtlas(); OPT.cloudMaskTex = cmTex;
@@ -17976,7 +18043,23 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       // v0.8.4: Camera bookmarks (V1-V6), GM perf readout, and 3-channel density field
       // =========================================================================
       var V084_DENSITY = null;
-      var V084_SCALE_HEIGHTS = Object.freeze({ young: 0.55, gas: 1.10, old: 1.85 });
+      var V084_SCALE_HEIGHTS = Object.freeze({ young: 1.5, gas: 2.0, old: 3.0 });
+      var V084_DF_SCALE = Object.freeze([2.5, 2.5, 1.2]);
+
+      function optDensityTint(F) {
+        const q = F.young / (F.young + F.old + 1e-5);
+        const t = optSmooth(0.48, 0.82, q);
+        return [
+          optLerp(1.25, 0.43, t),
+          optLerp(0.98, 1.015, t),
+          optLerp(0.51, 1.70, t)
+        ];
+      }
+      function optDensityLight(F) {
+        const x = 290 * (F.old + F.young);
+        const cap = optLerp(142, 220, optSmooth(0.55, 1.10, F.old));
+        return x / Math.pow(1 + Math.pow(x / cap, 3), 1 / 3);
+      }
 
       function v084Sech2(yWu, h) {
         const u = Math.min(20, Math.abs(Number(yWu) || 0) / Math.max(1e-4, h));
@@ -17998,7 +18081,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         return [c.mode || 'canon', c.seed || 'sos', c.barAngle || 75, c.barA || 22, c.barB || 4, c.galR || 125, sp].join('|');
       }
 
-      // Deterministic 256x256 3-channel density field baked once per galaxy seed (not wired into rendering)
+      // Deterministic 256x256 3-channel density field (R1/R2) baked once per galaxy seed
       function optBuildDensityField(cfg) {
         const c = cfg || getGalaxyConfig();
         const seedKey = v084DensitySeedKey(c);
@@ -18006,112 +18089,93 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const galR = c.galR || 125;
         const galScale = galR / 125;
         const R = 140 * galScale;
-        const k = size / (2 * R), cx = size / 2;
-        const R_d = 0.30 * galR;
-        const R_d_young = 1.5 * R_d;
-        const R_Z = 0.45 * galR;
-        const deltaYoungW = -0.25;
+        const px = size / (2 * R);
+        const R_d = 37.5 * galScale;
+        const R_d_young = 56.25 * galScale;
+        const R_Z = 60.0 * galScale;
         const deltaGasW = -0.40;
+        const deltaYoungW = deltaGasW + 0.15; // -0.25w live
         const ba = (c.barAngle || 75) * OPT_D2R, bx = Math.sin(ba), by = Math.cos(ba);
         const barA = c.barA || 22, barB = c.barB || 4;
-        const seedNum = optFnv('density-field|' + seedKey);
-        const seedOffX = ((seedNum & 1023) / 1024) * 37.3;
-        const seedOffY = (((seedNum >>> 10) & 1023) / 1024) * 41.7;
+        const barU = 19.0 * (barA / 22), barV = 5.5 * (barB / 4);
 
-        // Pre-sample arm spines with outward normal (+n = convex/downstream, -n = concave/inner edge)
-        const spines = (c.spines || []).map(sp => {
-          const pts = [], N = Math.max(40, Math.round((sp.sweep || 180) * 0.75));
-          let rMin = 1e9, rMax = 0, wMax = 0;
-          for (let s = 0; s <= N; s++) {
-            const t = s / N, fr = optSpineFrame(sp, t);
-            if (fr.p.r < rMin) rMin = fr.p.r;
-            if (fr.p.r > rMax) rMax = fr.p.r;
-            if (fr.p.w > wMax) wMax = fr.p.w;
-            pts.push({ x: fr.p.x, y: fr.p.y, r: fr.p.r, w: fr.p.w, t, nx: fr.nx, ny: fr.ny });
+        const nPix = size * size;
+        const A = new Float32Array(nPix);
+        const Y = new Float32Array(nPix);
+        const G = new Float32Array(nPix);
+        const best = new Float32Array(nPix);
+        const aa = new Float32Array(nPix);
+        const ay = new Float32Array(nPix);
+        const ag = new Float32Array(nPix);
+
+        // Rasterize each spine into local nearest-point field using live optSpineFrame normal
+        for (const sp of (c.spines || [])) {
+          best.fill(1e9);
+          aa.fill(0); ay.fill(0); ag.fill(0);
+          const spW = sp.weight || 0.15;
+          const weight = spW >= 0.20 ? 1.0 : 0.45 * Math.min(1.0, spW / 0.20);
+          const count = Math.ceil(Math.abs(sp.sweep || 180) * 1.5) + 180;
+          for (let n = 0; n <= count; n++) {
+            const t = n / count;
+            const fr = optSpineFrame(sp, t), p = fr.p;
+            const ends = optSmooth(0.0, 0.06, t) * optSmooth(1.0, 0.78, t);
+            const reach = p.w * 2.6, reach2 = reach * reach;
+            const i0 = Math.max(0, Math.floor((p.x - reach + R) * px));
+            const i1 = Math.min(size - 1, Math.ceil((p.x + reach + R) * px));
+            const j0 = Math.max(0, Math.floor((R - p.y - reach) * px));
+            const j1 = Math.min(size - 1, Math.ceil((R - p.y + reach) * px));
+            const invY2 = 1 / (0.60 * 0.60 * p.w * p.w);
+            const invG2 = 1 / (0.55 * 0.55 * p.w * p.w);
+            for (let j = j0; j <= j1; j++) {
+              const y = R - (j + 0.5) / px;
+              const dy = y - p.y;
+              for (let i = i0; i <= i1; i++) {
+                const x = (i + 0.5) / px - R;
+                const dx = x - p.x;
+                const d2 = dx * dx + dy * dy;
+                const k = j * size + i;
+                if (d2 >= best[k] || d2 > reach2) continue;
+                best[k] = d2;
+                const side = dx * fr.nx + dy * fr.ny;
+                const along2 = Math.max(0, d2 - side * side);
+                const sy = side - deltaYoungW * p.w;
+                const sg = side - deltaGasW * p.w;
+                const vY = Math.exp(-(sy * sy + along2) * invY2) * ends * weight;
+                ay[k] = vY;
+                aa[k] = vY;
+                ag[k] = Math.exp(-(sg * sg + along2) * invG2) * ends * weight;
+              }
+            }
           }
-          return { sp, pts, rMin: Math.max(0, rMin - wMax * 3.5 - 6), rMax: rMax + wMax * 3.5 + 6 };
-        });
+          for (let k = 0; k < nPix; k++) {
+            if (ay[k] > Y[k]) Y[k] = ay[k];
+            if (aa[k] > A[k]) A[k] = aa[k];
+            if (ag[k] > G[k]) G[k] = ag[k];
+          }
+        }
 
-        const rawOld = new Float32Array(size * size);
-        const rawYoung = new Float32Array(size * size);
-        const rawGas = new Float32Array(size * size);
-        const rgba = new Uint8Array(size * size * 4);
+        const rawOld = new Float32Array(nPix);
+        const rawYoung = new Float32Array(nPix);
+        const rawGas = new Float32Array(nPix);
+        const rgba = new Uint8Array(nPix * 4);
 
         let sumOld = 0, sumYoung = 0, sumGas = 0;
         let maxOld = 0, maxYoung = 0, maxGas = 0;
 
         for (let j = 0; j < size; j++) {
-          const y = (cx - j - 0.5) / k;
+          const y = R - (j + 0.5) / px;
           for (let i = 0; i < size; i++) {
-            const x = (i + 0.5 - cx) / k;
+            const x = (i + 0.5) / px - R;
             const r = Math.hypot(x, y);
             const idx = j * size + i;
             const p4 = idx * 4;
-            if (r > R) {
-              rgba[p4] = 0; rgba[p4 + 1] = 0; rgba[p4 + 2] = 0; rgba[p4 + 3] = 255;
-              continue;
-            }
-            const edgeTaper = optSmooth(R, R * 0.78, r);
-            const micro = 0.90 + 0.20 * optFbm(x * 0.055 + seedOffX, y * 0.055 + seedOffY, 3);
-
-            // Evaluate arm contributions across all spines
-            let aOld = 0, aYoung = 0, aGas = 0;
-            for (let si = 0; si < spines.length; si++) {
-              const S = spines[si];
-              if (r < S.rMin || r > S.rMax) continue;
-              const pts = S.pts;
-              let best = 1e9, bi = 0;
-              for (let q = 0; q < pts.length; q++) {
-                const p = pts[q], dx = x - p.x, dy = y - p.y, dd = dx * dx + dy * dy;
-                if (dd < best) { best = dd; bi = q; }
-              }
-              let dist = Math.sqrt(best), bp = pts[bi];
-              for (let ia = Math.max(0, bi - 2); ia < Math.min(pts.length - 1, bi + 2); ia++) {
-                const A = pts[ia], B = pts[ia + 1];
-                const ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1;
-                const tt = optClamp(((x - A.x) * ex + (y - A.y) * ey) / L2, 0, 1);
-                const qx = A.x + ex * tt, qy = A.y + ey * tt, dd = Math.hypot(x - qx, y - qy);
-                if (dd < dist) {
-                  dist = dd;
-                  bp = { x: qx, y: qy, r: optLerp(A.r, B.r, tt), w: optLerp(A.w, B.w, tt), t: optLerp(A.t, B.t, tt), nx: optLerp(A.nx, B.nx, tt), ny: optLerp(A.ny, B.ny, tt) };
-                }
-              }
-              const w = Math.max(1.0, bp.w);
-              if (dist > w * 3.0) continue;
-              const ends = optSmooth(0.0, 0.06, bp.t) * optSmooth(1.0, 0.84, bp.t);
-              const spW = S.sp.weight || 0.15;
-              const gain = 0.45 + 0.75 * optClamp(spW / 0.27, 0, 1.3);
-              // Signed normal offset: - = concave/inner edge, + = convex/downstream edge
-              const side = (x - bp.x) * bp.nx + (y - bp.y) * bp.ny;
-              // Weak arm contrast for old stars
-              const gOld = Math.exp(-Math.pow(side / (1.05 * w), 2)) * ends * gain;
-              aOld += gOld;
-              // Young OB stars: Gaussian across arm peaking at -0.25w (+0.15w downstream of -0.40w dust lane)
-              const dY = side - deltaYoungW * w;
-              const gYoung = Math.exp(-Math.pow(dY / (0.50 * w), 2)) * ends * gain;
-              aYoung += gYoung;
-              // Gas/dust: Gaussian peaking at -0.40w (anchored to visible concave/inner dust lane)
-              const dG = side - deltaGasW * w;
-              const gGas = Math.exp(-Math.pow(dG / (0.36 * w), 2)) * ends * gain;
-              aGas += gGas;
-            }
-
-            // Channel 1 (R): rho_old = exp disk * (1 + 0.25 * A_arm) + Sersic n=2 bulge + bar
-            const diskExp = Math.exp(-r / R_d) * (1 + 0.25 * Math.min(1.5, aOld));
-            const bulge = 0.85 * Math.exp(-Math.sqrt(r / (4.5 * galScale)));
             const u = x * bx + y * by, v = -x * by + y * bx;
-            const bar = 0.55 * Math.exp(-Math.abs(u) / (barA * 0.72)) * Math.exp(-Math.pow(v / (barB * 1.45), 2)) * optSmooth(barA * 1.5, barA * 0.85, Math.abs(u));
-            const valOld = optClamp((diskExp * 0.62 + bulge * 0.55 + bar * 0.52) * edgeTaper, 0, 1);
-
-            // Channel 2 (G): rho_young = arm Gaussian at +0.15w * exp(-R/R_d_young) + weak inter-arm floor (~3-5x arm contrast)
-            const radYoung = Math.exp(-r / R_d_young);
-            const youngCore = optSmooth(4.5 * galScale, 14 * galScale, r);
-            const valYoung = optClamp((0.18 * radYoung + 0.78 * Math.min(1.3, aYoung) * radYoung * youngCore) * micro * edgeTaper, 0, 1);
-
-            // Channel 3 (B): rho_gas/dust = inner-edge arm Gaussian at -0.10w * exp(-R/R_Z) + weak inter-arm floor
-            const radGas = Math.exp(-r / R_Z);
-            const barDust = 0.28 * Math.exp(-Math.abs(u) / (barA * 0.85)) * Math.exp(-Math.pow((v - 1.3 * galScale * Math.sign(u || 1)) / (barB * 0.55), 2)) * optSmooth(barA * 1.15, barA * 0.75, Math.abs(u));
-            const valGas = optClamp((0.08 * Math.exp(-r / (1.3 * R_Z)) + 0.88 * Math.min(1.35, aGas) * radGas + barDust) * micro * edgeTaper, 0, 1);
+            const bulge = 1.05 * Math.exp(-1.65 * Math.sqrt(r / (5.0 * galScale)));
+            const bar = 0.40 * Math.exp(-Math.abs(u) / barU) * Math.exp(-Math.pow(v / barV, 2));
+            const cover = optSmooth(140 * galScale, 108 * galScale, r);
+            const valOld = (0.32 * Math.exp(-r / R_d) * (0.40 + 0.85 * A[idx]) + bulge + bar) * cover;
+            const valYoung = 2.35 * Y[idx] * Math.exp(-r / R_d_young) * (0.08 + 0.92 * optSmooth(18 * galScale, 62 * galScale, r)) * cover;
+            const valGas = (0.80 * G[idx] * Math.exp(-r / R_Z) + 0.04 * Math.exp(-r / R_Z)) * cover;
 
             rawOld[idx] = valOld;
             rawYoung[idx] = valYoung;
@@ -18121,9 +18185,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
             if (valYoung > maxYoung) maxYoung = valYoung;
             if (valGas > maxGas) maxGas = valGas;
 
-            rgba[p4]     = Math.round(valOld * 255);
-            rgba[p4 + 1] = Math.round(valYoung * 255);
-            rgba[p4 + 2] = Math.round(valGas * 255);
+            rgba[p4]     = Math.round(255 * optClamp(valOld / V084_DF_SCALE[0], 0, 1));
+            rgba[p4 + 1] = Math.round(255 * optClamp(valYoung / V084_DF_SCALE[1], 0, 1));
+            rgba[p4 + 2] = Math.round(255 * optClamp(valGas / V084_DF_SCALE[2], 0, 1));
             rgba[p4 + 3] = 255;
           }
         }
@@ -18168,22 +18232,25 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       function v084SampleDensity(xKly, yKly, yWu) {
         const F = optEnsureDensityField();
-        const k = F.size / (2 * F.R), cx = F.size / 2;
-        const fx = xKly * k + cx - 0.5;
-        const fy = cx - yKly * k - 0.5;
-        const x0 = optClamp(Math.floor(fx), 0, F.size - 1), x1 = Math.min(F.size - 1, x0 + 1);
-        const y0 = optClamp(Math.floor(fy), 0, F.size - 1), y1 = Math.min(F.size - 1, y0 + 1);
-        const tx = optClamp(fx - x0, 0, 1), ty = optClamp(fy - y0, 0, 1);
-        const bilerp = (arr) => {
-          const a = arr[y0 * F.size + x0], b = arr[y0 * F.size + x1];
-          const c = arr[y1 * F.size + x0], d = arr[y1 * F.size + x1];
-          return optLerp(optLerp(a, b, tx), optLerp(c, d, tx), ty);
+        const N = F.size, R = F.R;
+        const fx = optClamp((xKly + R) / (2 * R) * N - 0.5, 0, N - 1.001);
+        const fy = optClamp((R - yKly) / (2 * R) * N - 0.5, 0, N - 1.001);
+        const x0 = Math.floor(fx), x1 = Math.min(N - 1, x0 + 1);
+        const y0 = Math.floor(fy), y1 = Math.min(N - 1, y0 + 1);
+        const tx = fx - x0, ty = fy - y0;
+        const rgba = F.rgba;
+        const bilerpCh = (ch) => {
+          const a = rgba[(y0 * N + x0) * 4 + ch] / 255;
+          const b = rgba[(y0 * N + x1) * 4 + ch] / 255;
+          const c = rgba[(y1 * N + x0) * 4 + ch] / 255;
+          const d = rgba[(y1 * N + x1) * 4 + ch] / 255;
+          return optLerp(optLerp(a, b, tx), optLerp(c, d, tx), ty) * V084_DF_SCALE[ch];
         };
         const vp = yWu !== undefined ? v084VerticalProfile(yWu) : { old: 1, young: 1, gas: 1 };
         return {
-          old:   bilerp(F.rawOld) * vp.old,
-          young: bilerp(F.rawYoung) * vp.young,
-          gas:   bilerp(F.rawGas) * vp.gas
+          old:   bilerpCh(0) * vp.old,
+          young: bilerpCh(1) * vp.young,
+          gas:   bilerpCh(2) * vp.gas
         };
       }
 
@@ -18245,17 +18312,17 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         for (let i = 0; i < F.size * F.size; i++) {
           const p = i * 4;
           if (ch === 'old') {
-            const v = F.rawOld[i];
+            const v = optClamp(F.rawOld[i] / V084_DF_SCALE[0], 0, 1);
             out[p]     = Math.round(optClamp(v * 1.15, 0, 1) * 255);
             out[p + 1] = Math.round(optClamp(Math.pow(v, 1.15) * 0.88, 0, 1) * 255);
             out[p + 2] = Math.round(optClamp(Math.pow(v, 1.8) * 0.48, 0, 1) * 255);
           } else if (ch === 'young') {
-            const v = F.rawYoung[i];
+            const v = optClamp(F.rawYoung[i] / V084_DF_SCALE[1], 0, 1);
             out[p]     = Math.round(optClamp(Math.pow(v, 1.6) * 0.72, 0, 1) * 255);
             out[p + 1] = Math.round(optClamp(Math.pow(v, 0.95) * 0.92, 0, 1) * 255);
             out[p + 2] = Math.round(optClamp(Math.pow(v, 0.75) * 1.1, 0, 1) * 255);
           } else if (ch === 'gas') {
-            const v = F.rawGas[i];
+            const v = optClamp(F.rawGas[i] / V084_DF_SCALE[2], 0, 1);
             out[p]     = Math.round(optClamp(Math.pow(v, 1.1) * 0.95, 0, 1) * 255);
             out[p + 1] = Math.round(optClamp(Math.pow(v, 0.85) * 0.82, 0, 1) * 255);
             out[p + 2] = Math.round(optClamp(Math.pow(v, 0.9) * 0.42, 0, 1) * 255);
