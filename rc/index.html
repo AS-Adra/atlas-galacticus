@@ -16934,6 +16934,43 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
             };
           }
         } : null,
+        haze: () => ({
+          kLocal: OPT.kLocal, kTarget: OPT.kTarget, presetMult: OPT.kPresetMult,
+          rhoGas: OPT.kRhoGas, vertFalloff: OPT.kVertFalloff, distGate: OPT.kDistGate,
+          tauSec: 0.20, hGas: V084_SCALE_HEIGHTS.gas, tier: OPT.tier, fogLow: OPT.tier === 'low'
+        }),
+        starFogInfo: (id) => {
+          const e = entById(id);
+          if (!e) return null;
+          const wp = opticalVisualPos(e, new THREE.Vector3());
+          const d = camera.position.distanceTo(wp);
+          const proj = {};
+          const onScreen = !!ringProj(wp.x, wp.y, wp.z, proj);
+          const si = OPT.starIds.indexOf(id);
+          const starExemptAttr = (si >= 0 && OPT.stars && OPT.stars.geometry.attributes.aExempt) ? OPT.stars.geometry.attributes.aExempt.getX(si) : null;
+          const sti = OPT.stalkIds.indexOf(id);
+          const stalkExemptAttr = (sti >= 0 && OPT.stalks && OPT.stalks.geometry.attributes.aExempt) ? OPT.stalks.geometry.attributes.aExempt.getX(sti * 2) : null;
+          const exempt = (id === selectedEntityId) || !!(UXL && UXL.hover && UXL.hover.id === id);
+          const T = exempt ? 1.0 : Math.exp(-d * OPT.kLocal * 0.6);
+          return { id, name: e.name, d: +d.toFixed(3), T: +T.toFixed(5), exempt, starExemptAttr, stalkExemptAttr, onScreen, sx: onScreen ? +proj.x.toFixed(2) : null, sy: onScreen ? +proj.y.toFixed(2) : null };
+        },
+        setHover: (id) => {
+          if (!id) { uxHoverSet(null); optSyncStarExemptions(); return null; }
+          const e = entById(id); if (!e) return null;
+          const wp = opticalVisualPos(e, new THREE.Vector3());
+          const p = {}; if (!ringProj(wp.x, wp.y, wp.z, p)) return null;
+          uxHoverSet({ id: e.id, name: e.name || e.id, x: p.x, y: p.y, mpx: 12 });
+          optSyncStarExemptions();
+          return e.id;
+        },
+        pickAtScreen: (cx, cy) => {
+          const r = renderer.domElement.getBoundingClientRect();
+          pointerNDC.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+          raycaster.setFromCamera(pointerNDC, camera);
+          const visibleHits = pickableMeshes.filter(m => m.parent && m.parent.visible);
+          const hits = raycaster.intersectObjects(visibleHits, false);
+          return hits.map(h => ({ id: h.object.userData.entityId, dist: +h.distance.toFixed(3) }));
+        },
         overdraw: () => optMeasureOverdraw(),
         mem: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures })
       };
@@ -16947,7 +16984,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         group: null, tier: '', diskTex: null, diskSize: 0, stars: null, stalks: null, micro: null,
         clouds: null, cloudMaskTex: null, nebAtlas: null, nebKnots: null, obPts: null, arches: null,
         starIds: [], built: false, gridMerged: null, labelAtlas: null, key: '', nebKey: null,
-        simTime: 0, timeScale: 1, simTimeAuto: true
+        simTime: 0, timeScale: 1, simTimeAuto: true,
+        bg: null, stalkIds: [], kLocal: 0, kTarget: 0, kPresetMult: 1.0, kRhoGas: 0, kVertFalloff: 1.0, kDistGate: 0, kSnapNext: true, lastExemptKey: ''
       };
       layers.optical = new THREE.Group();
       scene.add(layers.optical);
@@ -17288,7 +17326,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
 
       const OPT_VOL_VS = [
         'attribute vec2 aCorner; attribute vec2 aSize; attribute vec3 aEmit; attribute vec2 aEA; attribute float aSeed; attribute float aKind; attribute float aStrat; attribute vec3 aTan;',
-        'uniform float uBankFade; uniform float uFogK; uniform float uFogLin; uniform float uHaze; uniform float uHazeV; uniform float uArmKeep;',
+        'uniform float uBankFade; uniform float uFogK; uniform float uFogLow; uniform float uFogLin; uniform float uHaze; uniform float uHazeV; uniform float uArmKeep;',
         'varying vec2 vUv; varying vec2 vC; varying vec3 vEmit; varying vec2 vEA; varying float vKind; varying float vStrat; varying float vPhase; varying vec2 vLc; varying float vNear; varying float vFog; varying float vWorldR;',
         'void main(){',
         '  vC = aCorner; vEmit = aEmit; vEA = aEA; vKind = aKind; vStrat = aStrat;',
@@ -17342,7 +17380,13 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '  vPhase = p / (1.0 + 0.35 * p);',
         '  vLc = (coreV - mv.xyz).xy;',
         '  vWorldR = length((modelMatrix * vec4(position, 1.0)).xz);',
-        '  vFog = uHaze > 0.001 ? min(0.92, (1.0 - exp(-dist * uFogK)) + dist * uFogLin) * uHaze : 0.0;',
+        '  if (uFogK > 0.00001) {',
+        '    float fMed = min(0.80, 1.0 - exp(-dist * uFogK));',
+        '    float fLow = clamp(dist * uFogK, 0.0, 0.65);',
+        '    vFog = mix(fMed, fLow, uFogLow);',
+        '  } else {',
+        '    vFog = 0.0;',
+        '  }',
         '  mv.xy += q;',
         '  gl_Position = projectionMatrix * mv;',
         '}'
@@ -17382,8 +17426,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '      bE = vEmit * vEA.x * vEA.y * bBody * (0.72 + 0.28 * noise);',
         '      bE *= 1.0 + bRim * 0.45;',
         '    }',
-        '    vec3 fogCol = mix(vec3(0.42, 0.24, 0.14), vec3(0.12, 0.16, 0.34), smoothstep(8.0, 34.0, vWorldR));',
-        '    vec3 lit = mix(bE, fogCol * bA * (isBD > 0.5 ? 0.0 : 0.25) + bE * (isBD > 0.5 ? 1.0 : 0.85), vFog);',
+        '    vec3 fogCol = mix(vec3(0.788, 0.471, 0.196), vec3(0.208, 0.278, 0.498), smoothstep(20.0, 80.0, vWorldR * 2.5));',
+        '    vec3 lit = isBD > 0.5 ? (bE * (1.0 - 0.65 * vFog) + fogCol * bA * vFog * 0.20) : (bE * (1.0 - 0.65 * vFog) + fogCol * bA * vFog * 0.65);',
         '    gl_FragColor = vec4(lit * vNear, bA * vNear);',
         '    return;',
         '  }',
@@ -17402,8 +17446,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '      nE = vEmit * vEA.x * vEA.y * body * (0.72 + 0.28 * noise);',
         '      nE *= (1.0 + nRim * 0.45) * uEdge;',
         '    }',
-        '    vec3 fogCol = mix(vec3(0.42, 0.24, 0.14), vec3(0.12, 0.16, 0.34), smoothstep(8.0, 34.0, vWorldR));',
-        '    vec3 lit = mix(nE, fogCol * nA * (isND > 0.5 ? 0.0 : 0.22) + nE * (isND > 0.5 ? 1.0 : 0.88), vFog * 0.65);',
+        '    vec3 fogCol = mix(vec3(0.788, 0.471, 0.196), vec3(0.208, 0.278, 0.498), smoothstep(20.0, 80.0, vWorldR * 2.5));',
+        '    float nf = vFog * 0.65;',
+        '    vec3 lit = isND > 0.5 ? (nE * (1.0 - nf) + fogCol * nA * nf * 0.15) : (nE * (1.0 - nf) + fogCol * nA * nf * 0.35);',
         '    gl_FragColor = vec4(lit * vNear, nA * vNear);',
         '    return;',
         '  }',
@@ -17432,6 +17477,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         '    E = vec3(1.0, 0.57, 0.25) * rimM * facing * (0.35 + 0.65 * fwd) * 0.12 * (1.0 - 0.92 * uHaze);',
         '  }',
         '  A = clamp(A, 0.0, 0.88);',
+        '  if (vFog > 0.0001) {',
+        '    vec3 fogCol = mix(vec3(0.788, 0.471, 0.196), vec3(0.208, 0.278, 0.498), smoothstep(20.0, 80.0, vWorldR * 2.5));',
+        '    E = E * (1.0 - 0.65 * vFog) + fogCol * A * vFog * 0.65;',
+        '  }',
         '  gl_FragColor = vec4(E * vNear, A * vNear);',
         '}'
       ].join('\n');
@@ -17694,7 +17743,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const m = new THREE.ShaderMaterial({
           uniforms: {
             uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.55 }, uBankRimK: { value: 0.40 },
-            uBankFade: { value: 0.0 }, uFogK: { value: 0.040 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
           },
           vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
           transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
@@ -18070,7 +18119,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         const m = new THREE.ShaderMaterial({
           uniforms: {
             uMap: { value: tex }, uEdge: { value: 1.0 }, uEdgeDust: { value: 1.0 }, uRimK: { value: 0.65 }, uBankRimK: { value: 0.40 },
-            uBankFade: { value: 0.0 }, uFogK: { value: 0.040 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
+            uBankFade: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 }, uFogLin: { value: 0.0 }, uHaze: { value: 0.0 }, uHazeV: { value: 1.0 }, uArmKeep: { value: 1.0 }
           },
           vertexShader: OPT_VOL_VS, fragmentShader: OPT_VOL_FS,
           transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
@@ -18289,16 +18338,19 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
 
       const OPT_STAR_VS = [
-        'attribute float aSize; attribute vec3 aColor;',
-        'uniform float uPx; uniform float uHaze;',
-        'varying vec3 vC; varying float vD;',
-        'void main(){ vC=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0);',
+        'attribute float aSize; attribute vec3 aColor; attribute float aExempt;',
+        'uniform float uPx; uniform float uFogK; uniform float uHaze;',
+        'varying vec3 vC; varying float vD; varying float vR; varying float vExempt;',
+        'void main(){ vC=aColor; vExempt=aExempt; vec4 mv=modelViewMatrix*vec4(position,1.0);',
         ' vD = length(mv.xyz);',
-        ' float szK = mix(1.0, clamp(1.2 - vD / 50.0, 0.55, 1.2), uHaze);',
+        ' vR = length((modelMatrix*vec4(position,1.0)).xz);',
+        ' float immerse = clamp(uFogK / 0.004, 0.0, 1.0);',
+        ' float shrink = mix(1.0, 0.55, smoothstep(10.0, 60.0, vD));',
+        ' float szK = mix(1.0, shrink, immerse * (1.0 - aExempt));',
         ' gl_PointSize = aSize * uPx * szK;',
         ' gl_Position=projectionMatrix*mv; }'].join('\n');
       const OPT_STAR_FS = [
-        'precision mediump float; varying vec3 vC; varying float vD; uniform float uCross; uniform highp float uHaze; uniform float uK;',
+        'precision mediump float; varying vec3 vC; varying float vD; varying float vR; varying float vExempt; uniform float uCross; uniform highp float uFogK; uniform float uMaxDist;',
         'void main(){ vec2 p = gl_PointCoord*2.0-1.0;',
         ' float r=length(p);',
         ' float core = smoothstep(0.30, 0.0, r);',
@@ -18308,25 +18360,51 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         ' float a = clamp(core + (sx+sy)*0.85*uCross + halo, 0.0, 1.0);',
         ' if(a<0.02) discard;',
         ' vec3 col = mix(vC, vec3(1.0), core);',
-        ' float tr = mix(1.0, exp(-vD * uK * 0.6), uHaze);',
-        ' col = mix(vec3(0.48, 0.55, 0.90), col, tr);',
+        ' float dEff = uMaxDist > 0.0 ? min(vD, uMaxDist) : vD;',
+        ' float tr = vExempt > 0.5 ? 1.0 : exp(-dEff * uFogK * 0.6);',
+        ' if (uFogK > 0.00001 && vExempt < 0.5) {',
+        '   vec3 fc = mix(vec3(0.788, 0.471, 0.196), vec3(0.208, 0.278, 0.498), smoothstep(20.0, 80.0, vR * 2.5));',
+        '   col = mix(col, fc, (1.0 - tr) * 0.35);',
+        ' }',
         ' gl_FragColor = vec4(col, a * tr); }'].join('\n');
-      function optStarMaterial(cross) {
-        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uK: { value: 0.040 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: !cross ? true : false, blending: THREE.AdditiveBlending });
+      function optStarMaterial(cross, maxDist) {
+        return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uFogK: { value: 0.0 }, uMaxDist: { value: maxDist || 0.0 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: !cross ? true : false, blending: THREE.AdditiveBlending });
       }
+      const OPT_STALK_VS = [
+        'attribute vec3 aAnchor; attribute float aExempt;',
+        'uniform float uFogK;',
+        'varying float vTr; varying float vExempt;',
+        'void main(){',
+        '  vExempt = aExempt;',
+        '  vec4 mvA = modelViewMatrix * vec4(aAnchor, 1.0);',
+        '  float d = length(mvA.xyz);',
+        '  vTr = aExempt > 0.5 ? 1.0 : exp(-d * uFogK * 0.6);',
+        '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+        '}'].join('\n');
+      const OPT_STALK_FS = [
+        'precision mediump float;',
+        'uniform float uBaseOpacity;',
+        'varying float vTr; varying float vExempt;',
+        'void main(){',
+        '  vec3 col = mix(vec3(0.851, 0.580, 0.298), vec3(1.0, 0.88, 0.62), vExempt * 0.45);',
+        '  float op = vExempt > 0.5 ? 0.92 : uBaseOpacity;',
+        '  gl_FragColor = vec4(col, op * vTr);',
+        '}'].join('\n');
       function optBackground(tier) {
-        const T = OPT_TIERS[tier], pr = optRng('bg'), pos = [], sz = [], col = [];
+        const T = OPT_TIERS[tier], pr = optRng('bg'), pos = [], sz = [], col = [], ex = [];
         for (let i = 0; i < T.bg; i++) {
           const u = pr() * 2 - 1, a = pr() * Math.PI * 2, s = Math.sqrt(1 - u * u), R = 600, b = pr();
           pos.push(Math.cos(a) * s * R, u * R, Math.sin(a) * s * R);
           sz.push((tier === 'high' ? 1.2 : 1.6) + b * b * (tier === 'high' ? 2.2 : 2.6));
           col.push(0.75 + 0.25 * b, 0.8 + 0.2 * b, 0.95);
+          ex.push(0);
         }
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
         g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-        const pts = new THREE.Points(g, optStarMaterial(false)); pts.renderOrder = -10; pts.userData.optBg = true; return pts;
+        g.setAttribute('aExempt', new THREE.Float32BufferAttribute(ex, 1));
+        const pts = new THREE.Points(g, optStarMaterial(false, 100.0)); pts.renderOrder = -10; pts.userData.optBg = true; return pts;
       }
 
       // compressed halo stalk height (approved): 1.5 .. 4.1 wu, sign follows z
@@ -18363,17 +18441,18 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (!force && OPT.built && OPT.key === key) { opticalRefreshMarkers(); return; }
         optDisposeGroup(layers.optical);
         OPT.key = key; OPT.tier = tier; OPT.built = true;
-        OPT.clouds = null; OPT.cloudMaskTex = null; OPT.nebAtlas = null; OPT.nebKnots = null; OPT.arches = null;
+        OPT.clouds = null; OPT.cloudMaskTex = null; OPT.nebAtlas = null; OPT.nebKnots = null; OPT.arches = null; OPT.bg = null;
         if (typeof optEnsureDensityField === 'function') optEnsureDensityField(cfg);
         const T = OPT_TIERS[tier];
-        layers.optical.add(optBackground(tier));
+        OPT.bg = optBackground(tier);
+        layers.optical.add(OPT.bg);
         const baked = optBakeDisk(T.disk, tier);
         OPT.diskTex = baked.tex;
         const span = 2 * baked.R * 1000 / UNIT_LY;
         const diskMat = new THREE.ShaderMaterial({
-          uniforms: { uMap: { value: baked.tex }, uHaze: { value: 0.0 }, uK: { value: 0.040 } },
+          uniforms: { uMap: { value: baked.tex }, uHaze: { value: 0.0 }, uFogK: { value: 0.0 }, uFogLow: { value: 0.0 } },
           vertexShader: 'varying vec2 vUv; varying float vD; varying float vR; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.0); vD=length(mv.xyz); vR=length((modelMatrix*vec4(position,1.0)).xz); gl_Position=projectionMatrix*mv; }',
-          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uHaze; uniform float uK; varying vec2 vUv; varying float vD; varying float vR; void main(){ vec3 col=texture2D(uMap,vUv).rgb; if(uHaze<0.001){ gl_FragColor=vec4(col,1.0); return; } float f=min(0.94,1.0-exp(-vD*uK*1.6))*uHaze; vec3 fc=mix(vec3(0.50,0.26,0.11),vec3(0.10,0.13,0.30),smoothstep(8.0,30.0,vR)); float da=mix(1.0,1.0-smoothstep(14.0,40.0,vD),uHaze); gl_FragColor=vec4(mix(col,fc,f),da); }',
+          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uHaze; uniform float uFogK; uniform float uFogLow; varying vec2 vUv; varying float vD; varying float vR; void main(){ vec3 col=texture2D(uMap,vUv).rgb; float da=uHaze<0.001?1.0:mix(1.0,1.0-smoothstep(14.0,40.0,vD),uHaze); if(uFogK<0.00001){ gl_FragColor=vec4(col,da); return; } float fMed=min(0.80,1.0-exp(-vD*uFogK)); float fLow=clamp(vD*uFogK,0.0,0.65); float f=mix(fMed,fLow,uFogLow); vec3 fc=mix(vec3(0.788,0.471,0.196),vec3(0.208,0.278,0.498),smoothstep(20.0,80.0,vR*2.5)); gl_FragColor=vec4(mix(col,fc,f),da); }',
           transparent: true, depthWrite: false, side: THREE.DoubleSide
         });
         const disk = new THREE.Mesh(new THREE.PlaneGeometry(span, span), diskMat);
@@ -18408,43 +18487,61 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (OPT.stars) { layers.optical.remove(OPT.stars); OPT.stars.geometry.dispose(); OPT.stars.material.dispose(); OPT.stars = null; }
         if (OPT.micro) { layers.optical.remove(OPT.micro); OPT.micro.geometry.dispose(); OPT.micro.material.dispose(); OPT.micro = null; }
         layers.stalks.children.slice().forEach(ch => { if (ch !== selectionRing) { layers.stalks.remove(ch); disposeObjectTree(ch); } });
-        const pos = [], sz = [], col = [], st = [];
+        const pos = [], sz = [], col = [], ex = [], st = [], stAnch = [], stEx = [];
+        OPT.starIds = []; OPT.stalkIds = []; OPT.lastExemptKey = '';
         const v = new THREE.Vector3();
         state.entities.forEach(ent => {
           if (!optEntityShownOnMap(ent)) return;
           opticalVisualPos(ent, v);
           const big = ent.type === 'smbh' || (ent.scale || 1) >= 1.4 || (ent.tags || []).indexOf('major') >= 0;
           if (ent.type !== 'nebula') {   // Nebulae are soft Macro Nebula cloud knots, not star pinpricks
-            pos.push(v.x, v.y, v.z); sz.push(big ? 9.5 : 7.5);
+            pos.push(v.x, v.y, v.z); sz.push(big ? 9.5 : 7.5); ex.push(0);
             if (ent.type === 'rift') col.push(0.8, 0.75, 0.7); else col.push(0.86, 0.9, 1.0);
+            OPT.starIds.push(ent.id);
           }
           st.push(v.x, 0, v.z, v.x, v.y, v.z);
+          stAnch.push(v.x, v.y, v.z, v.x, v.y, v.z);
+          stEx.push(0, 0);
+          OPT.stalkIds.push(ent.id);
         });
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
         g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-        const pts = new THREE.Points(g, optStarMaterial(true)); pts.renderOrder = 50; pts.frustumCulled = false; pts.userData = { noBatch: true, optStars: pos.length / 3 };
+        g.setAttribute('aExempt', new THREE.Float32BufferAttribute(ex, 1));
+        const pts = new THREE.Points(g, optStarMaterial(true, 0)); pts.renderOrder = 50; pts.frustumCulled = false; pts.userData = { noBatch: true, optStars: pos.length / 3 };
         layers.optical.add(pts); OPT.stars = pts;
         if (OPT_TIERS[OPT.tier].micro) {
-          const pr = optRng('micro'), mp = [], ms = [], mc = [];
+          const pr = optRng('micro'), mp = [], ms = [], mc = [], mex = [];
           for (const sp of optSpines()) for (let i = 0; i < 22; i++) {
             const t = pr(), fr = optSpineFrame(sp, t), p = fr.p, off = (pr() - 0.5) * p.w * 1.6;
             const b = optW(p.x + fr.nx * off, p.y + fr.ny * off, 0), hh = (1.2 + pr() * 2.2) * 1000 / UNIT_LY;
-            mp.push(b.x, hh, b.z); ms.push(3.6); mc.push(0.8, 0.85, 1.0);
+            mp.push(b.x, hh, b.z); ms.push(3.6); mc.push(0.8, 0.85, 1.0); mex.push(0);
             st.push(b.x, 0, b.z, b.x, hh, b.z);
+            stAnch.push(b.x, hh, b.z, b.x, hh, b.z);
+            stEx.push(0, 0);
+            OPT.stalkIds.push(null);
           }
           const mg = new THREE.BufferGeometry();
           mg.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3));
           mg.setAttribute('aSize', new THREE.Float32BufferAttribute(ms, 1));
           mg.setAttribute('aColor', new THREE.Float32BufferAttribute(mc, 3));
-          const mpts = new THREE.Points(mg, optStarMaterial(true)); mpts.renderOrder = 49; mpts.frustumCulled = false; mpts.userData.optMicro = true;
+          mg.setAttribute('aExempt', new THREE.Float32BufferAttribute(mex, 1));
+          const mpts = new THREE.Points(mg, optStarMaterial(true, 0)); mpts.renderOrder = 49; mpts.frustumCulled = false; mpts.userData.optMicro = true;
           layers.optical.add(mpts); OPT.micro = mpts;
         }
-        const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(st, 3));
-        const sm = new THREE.LineBasicMaterial({ color: new THREE.Color('#d9944c'), transparent: true, opacity: 0.62, depthWrite: false, depthTest: false });
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute('position', new THREE.Float32BufferAttribute(st, 3));
+        sg.setAttribute('aAnchor', new THREE.Float32BufferAttribute(stAnch, 3));
+        sg.setAttribute('aExempt', new THREE.Float32BufferAttribute(stEx, 1));
+        const sm = new THREE.ShaderMaterial({
+          uniforms: { uFogK: { value: 0.0 }, uBaseOpacity: { value: 0.62 } },
+          vertexShader: OPT_STALK_VS, fragmentShader: OPT_STALK_FS,
+          transparent: true, depthWrite: false, depthTest: false
+        });
         const sl = new THREE.LineSegments(sg, sm); sl.renderOrder = 48; sl.userData = { optStalks: true, noBatch: true };
         layers.stalks.add(sl); OPT.stalks = sl;
+        optSyncStarExemptions();
         opticalHideLegacyMarkers();
         optSyncNebulaKnots();
       }
@@ -18572,6 +18669,47 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         });
       }
 
+      function optSyncStarExemptions() {
+        const selId = selectedEntityId || '';
+        const hovId = (typeof UXL !== 'undefined' && UXL && UXL.hover && UXL.hover.id) ? UXL.hover.id : '';
+        const key = selId + '|' + hovId;
+        if (key === OPT.lastExemptKey) return;
+        OPT.lastExemptKey = key;
+        if (OPT.stars && OPT.stars.geometry && OPT.stars.geometry.attributes.aExempt) {
+          const attr = OPT.stars.geometry.attributes.aExempt;
+          const arr = attr.array;
+          for (let i = 0; i < OPT.starIds.length; i++) {
+            const id = OPT.starIds[i];
+            arr[i] = (id && (id === selId || id === hovId)) ? 1.0 : 0.0;
+          }
+          attr.needsUpdate = true;
+        }
+        if (OPT.stalks && OPT.stalks.geometry && OPT.stalks.geometry.attributes.aExempt) {
+          const attr = OPT.stalks.geometry.attributes.aExempt;
+          const arr = attr.array;
+          for (let i = 0; i < OPT.stalkIds.length; i++) {
+            const id = OPT.stalkIds[i];
+            const v = (id && (id === selId || id === hovId)) ? 1.0 : 0.0;
+            arr[i * 2] = v; arr[i * 2 + 1] = v;
+          }
+          attr.needsUpdate = true;
+        }
+      }
+
+      function optComputeHazeTarget() {
+        const camXKly = camera.position.x * (UNIT_LY / 1000);
+        const camYKly = -camera.position.z * (UNIT_LY / 1000);
+        const camYWu = camera.position.y;
+        const rhoGas2D = typeof v084SampleDensity === 'function' ? v084SampleDensity(camXKly, camYKly).gas : 0;
+        const vertFalloff = typeof v084Sech2 === 'function' ? v084Sech2(camYWu, V084_SCALE_HEIGHTS.gas) : 1.0; // h_gas = 2.0 wu locked
+        const distGate = (1.0 - optSmooth(8.0, 30.0, camRadius)) * optSmooth(0.30, 1.5, camRadius);
+        const rhoNorm = optClamp(rhoGas2D / 0.26, 0, 1);
+        const h = optSmooth(0.05, 0.22, rhoGas2D) * vertFalloff * distGate;
+        const presetMult = qcLayerMatch() === 'natural' ? 1.0 : 0.40;
+        const kTarget = h * optLerp(0.012, 0.056, rhoNorm) * presetMult;
+        return { rhoGas2D, vertFalloff, distGate, presetMult, kTarget };
+      }
+
       function opticalTick(dt) {
         const inSys = !!currentScopeId;
         layers.optical.visible = !inSys && !!state.overlays.contours;
@@ -18583,7 +18721,25 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         layers.grid.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         layers.routes.children.forEach(ch => { if (ch.userData && ch.userData.optHidden) ch.visible = false; });
         if (OPT.labelAtlas) OPT.labelAtlas.material.uniforms.uK.value = 1;
-        // Pass 3 + I-2 + I-2b: update cloud sector sort, overview bank fade, inside-arm haze, and 3D nebulae scale/sort
+        // I-3: Density-driven k_local from I-0b rho_gas with h_gas=2.0 wu sech^2 falloff & 200ms damping
+        const hz = optComputeHazeTarget();
+        OPT.kRhoGas = hz.rhoGas2D;
+        OPT.kVertFalloff = hz.vertFalloff;
+        OPT.kDistGate = hz.distGate;
+        OPT.kPresetMult = hz.presetMult;
+        OPT.kTarget = hz.kTarget;
+        if (OPT.kSnapNext) {
+          OPT.kLocal = hz.kTarget;
+          OPT.kSnapNext = false;
+        } else {
+          const dtC = Math.min(Math.max(dt || 0.016, 0), 0.1);
+          const alpha = 1.0 - Math.exp(-dtC / 0.20); // tau = 200 ms (150-250 ms spec)
+          OPT.kLocal += (hz.kTarget - OPT.kLocal) * alpha;
+          if (hz.kTarget === 0 && OPT.kLocal < 1e-6) OPT.kLocal = 0;
+        }
+        const fogK = OPT.kLocal;
+        const fogLow = OPT.tier === 'low' ? 1.0 : 0.0;
+        // Pass 3 + I-2 + I-2b + I-3: update cloud sector sort, overview bank fade, inside-arm fog, and 3D nebulae scale/sort
         const bankFade = 1.0 - optSmooth(6, 22, camRadius);    // 1 inside arm (V4), gentle at V6, 0 at overview (V1/V2)
         const armHaze = optSmooth(35, 10, camRadius);          // 0 at overview (V1/V2), 1 inside arm (V4)
         if (OPT.clouds) {
@@ -18591,7 +18747,8 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           const cu = OPT.clouds.material.uniforms;
           cu.uBankFade.value = bankFade;
           cu.uHaze.value = armHaze;
-          cu.uFogK.value = 0.040;
+          cu.uFogK.value = fogK;
+          cu.uFogLow.value = fogLow;
           cu.uArmKeep.value = OPT.tier === 'low' ? 0.45 : OPT.tier === 'high' ? 0.35 : 0.28;
         }
         if (OPT.nebKnots && OPT.nebKnots.userData && OPT.nebKnots.userData.nebulaBatch) {
@@ -18599,13 +18756,31 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           nu.uEdge.value = 1.0;
           nu.uEdgeDust.value = 1.0;
           nu.uHaze.value = armHaze;
-          nu.uFogK.value = 0.040;
+          nu.uFogK.value = fogK;
+          nu.uFogLow.value = fogLow;
           optUpdateNebulae3D(OPT.nebKnots, camera.position, false);
         }
-        if (OPT.disk && OPT.disk.material && OPT.disk.material.uniforms) OPT.disk.material.uniforms.uHaze.value = armHaze;
-        if (OPT.stars && OPT.stars.material && OPT.stars.material.uniforms) OPT.stars.material.uniforms.uHaze.value = armHaze;
-        if (OPT.micro && OPT.micro.material && OPT.micro.material.uniforms) OPT.micro.material.uniforms.uHaze.value = armHaze;
-        if (OPT.stalks && OPT.stalks.material) OPT.stalks.material.opacity = optLerp(0.62, 0.30, armHaze);
+        if (OPT.disk && OPT.disk.material && OPT.disk.material.uniforms) {
+          OPT.disk.material.uniforms.uHaze.value = armHaze;
+          OPT.disk.material.uniforms.uFogK.value = fogK;
+          OPT.disk.material.uniforms.uFogLow.value = fogLow;
+        }
+        if (OPT.stars && OPT.stars.material && OPT.stars.material.uniforms) {
+          OPT.stars.material.uniforms.uHaze.value = armHaze;
+          OPT.stars.material.uniforms.uFogK.value = fogK;
+        }
+        if (OPT.micro && OPT.micro.material && OPT.micro.material.uniforms) {
+          OPT.micro.material.uniforms.uHaze.value = armHaze;
+          OPT.micro.material.uniforms.uFogK.value = fogK;
+        }
+        if (OPT.bg && OPT.bg.material && OPT.bg.material.uniforms) {
+          OPT.bg.material.uniforms.uHaze.value = armHaze;
+          OPT.bg.material.uniforms.uFogK.value = fogK;
+        }
+        if (OPT.stalks && OPT.stalks.material && OPT.stalks.material.uniforms) {
+          OPT.stalks.material.uniforms.uFogK.value = fogK;
+        }
+        optSyncStarExemptions();
         // Pass 3: 9-ring armillary synced to signed uSimTime & uTimeScale; hidden in Natural view
         if (OPT.arches) {
           if (OPT.simTimeAuto && OPT.timeScale !== 0) OPT.simTime += (dt || 0);
@@ -19061,6 +19236,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           camRadius = goalRadius;
           camTarget.copy(camGoalTarget);
           updateCameraTransform(true);
+          OPT.kSnapNext = true;
         }
         v084LastBookmark = bm.id;
         if (v084BmBarEl) v084BmBarEl.querySelectorAll('button[data-bm]').forEach(b => b.classList.toggle('active', b.dataset.bm === bm.id));
