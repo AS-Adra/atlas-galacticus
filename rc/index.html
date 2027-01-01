@@ -1140,7 +1140,7 @@ header button,header .ag-popover{white-space:nowrap;flex-shrink:0}
 /* v0.8.3a.1 rc2: leader lines, hover ring, "Which one?" list */
 #ag-leaders{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
 #ag-leaders .ag-leader-path{fill:none;stroke:rgba(148,163,184,.55);stroke-width:1}
-#ag-leaders .ag-hover circle{fill:none;stroke:#fbbf24;stroke-width:1.5}
+#ag-leaders .ag-hover circle{fill:none;stroke:#E69F00;stroke-width:1.75}
 #ag-leaders .ag-hover text{fill:#f1f5f9;font:600 13px var(--ag-font-ui,system-ui);paint-order:stroke;stroke:rgba(4,7,15,.86);stroke-width:3px}
 .ag-which{position:fixed;z-index:60;min-width:200px;max-width:min(320px,calc(100vw - 16px));background:rgba(11,16,32,.96);border:1px solid rgba(148,163,184,.3);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .ag-which-h{font:600 12px var(--ag-font-ui,system-ui);color:#94a3b8;padding:4px 10px 6px}
@@ -5076,7 +5076,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         camera.lookAt(camTarget);
         agTuneDepthRange();   // v0.8.4 I-4: 5-band depth precision (far/near <= 10,000)
       }
-      // v0.8.4 I-4 depth bands (SPEC-ARMS-HAZE §3): enforces far/near <= 10,000 in every band, no logarithmicDepthBuffer.
+      // v0.8.4 I-4 depth bands: enforces far/near <= 10,000 in every band, no logarithmicDepthBuffer.
       function agDepthBandFor(d, inSystemScope) {
         const dist = Math.max(0.05, Number(d) || 0.05);
         if (inSystemScope) {
@@ -8252,6 +8252,362 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         }
       }
 
+      // Shared System-View Cartography & Orbit UI (colorblind-safe Okabe-Ito palette, used by both openScope and I-4)
+      const SYS_UI_COL = { orbit: 0x1bb589, grid: 0x56b4e9, select: 0xe69f00, label: '#E8EDF5' };
+      let SYS_UI_SCOPE = null;
+      function sysViewMode() {
+        if (state && state.overlays) {
+          if (state.overlays.grid) return 'strategic';
+          if (state.overlays.heatmap || state.overlays.streamlines || state.overlays.voids) return 'aether';
+        }
+        return 'natural';
+      }
+      function sysUiBuild(root, parent, metaInfo, kids, opts) {
+        opts = opts || {};
+        const ui = { gridMesh: null, labelMesh: null, orbitMesh: null, selOrbitMesh: null, moveMesh: null, projMesh: null, voidRing: null, voidLbl: null, orbitRanges: [], lastKey: '', ringCount: 0, bearingCount: 8 };
+        const rings = (metaInfo && metaInfo.rings && metaInfo.rings.length) ? metaInfo.rings.slice(0, 5) : [10, 20, 30, 40];
+        ui.ringCount = rings.length;
+        const minR = rings[0] || 10, maxR = rings[rings.length - 1] || 40, outerR = maxR + 4;
+
+        // 1. Dotted sky-blue (#56B4E9) cartographic grid: 4-5 round AU rings + 8 bearing lines every 45 deg, radial fade
+        const gPos = [], gRad = [];
+        rings.forEach(r => {
+          const rf = 1.0 - 0.62 * ((r - minR) / Math.max(1, outerR - minR));
+          const dots = Math.max(64, Math.round(r * 6));
+          const step = (Math.PI * 2) / dots, dLen = step * 0.26;
+          for (let i = 0; i < dots; i++) {
+            const a0 = i * step, a1 = a0 + dLen;
+            gPos.push(Math.cos(a0) * r, -0.02, Math.sin(a0) * r, Math.cos(a1) * r, -0.02, Math.sin(a1) * r);
+            gRad.push(rf, rf);
+          }
+        });
+        for (let deg = 0; deg < 360; deg += 45) {
+          const a = deg * Math.PI / 180, sx = Math.sin(a), cz = -Math.cos(a);
+          const step = 0.85, dLen = 0.22;
+          for (let r = 4.0; r < outerR; r += step) {
+            const r1 = Math.min(outerR, r + dLen);
+            const rf0 = 1.0 - 0.72 * Math.max(0, (r - 6) / Math.max(1, outerR - 6));
+            const rf1 = 1.0 - 0.72 * Math.max(0, (r1 - 6) / Math.max(1, outerR - 6));
+            gPos.push(sx * r, -0.02, cz * r, sx * r1, -0.02, cz * r1);
+            gRad.push(rf0, rf1);
+          }
+        }
+        const gGeo = new THREE.BufferGeometry();
+        gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
+        gGeo.setAttribute('aRadFade', new THREE.Float32BufferAttribute(gRad, 1));
+        const gMat = new THREE.ShaderMaterial({
+          uniforms: { uColor: { value: new THREE.Color(SYS_UI_COL.grid) }, uAlpha: { value: 0.13 } },
+          vertexShader: 'attribute float aRadFade; varying float vRad; void main(){ vRad = aRadFade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: 'precision mediump float; uniform vec3 uColor; uniform float uAlpha; varying float vRad; void main(){ gl_FragColor = vec4(uColor, uAlpha * vRad); }',
+          transparent: true, depthWrite: false
+        });
+        const gridMesh = new THREE.LineSegments(gGeo, gMat);
+        gridMesh.renderOrder = 1;
+        gridMesh.userData = { sysRole: 'grid', ringCount: rings.length, bearingCount: 8, uiColorHex: '#56b4e9', i4Managed: true };
+        root.add(gridMesh);
+        ui.gridMesh = gridMesh;
+
+        // 2. Single off-white (#E8EDF5) label atlas: AU ring labels + 8 bearing labels (000..315 matching compass)
+        const labels = [];
+        rings.forEach(r => {
+          const txt = metaInfo.unit === 'ly' ? (r * 0.2).toFixed(0) + 'k ly' : r + metaInfo.ringSuffix;
+          labels.push({ t: txt, p: degPos(10, r, 0.28), h: 1.05 });
+        });
+        for (let deg = 0; deg < 360; deg += 45) {
+          labels.push({ t: String(deg).padStart(3, '0'), p: degPos(deg, outerR + 1.8, 0.28), h: deg % 90 === 0 ? 1.25 : 1.05 });
+        }
+        const cw = 128, chh = 44, cols = 4, rows = Math.ceil(labels.length / cols);
+        const cv = document.createElement('canvas'); cv.width = cw * cols; cv.height = chh * rows;
+        const cx = cv.getContext('2d'); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        labels.forEach((L, i) => {
+          const x = (i % cols) * cw, y = Math.floor(i / cols) * chh;
+          cx.font = '600 28px "JetBrains Mono", monospace';
+          cx.fillStyle = SYS_UI_COL.label;
+          cx.fillText(L.t, x + cw / 2, y + chh / 2);
+        });
+        const at = new THREE.CanvasTexture(cv);
+        at.minFilter = THREE.LinearFilter; at.generateMipmaps = false; at.userData = { ownedByMaterial: true };
+        const lPos = [], lUv = [], lOff = [];
+        labels.forEach((L, i) => {
+          const u0 = (i % cols) / cols, u1 = u0 + 1 / cols, v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
+          const hh = L.h, ww = hh * cw / chh;
+          [[-0.5, -0.5, u0, v0], [0.5, -0.5, u1, v0], [0.5, 0.5, u1, v1], [-0.5, -0.5, u0, v0], [0.5, 0.5, u1, v1], [-0.5, 0.5, u0, v1]].forEach(q => {
+            lPos.push(L.p.x, L.p.y, L.p.z); lUv.push(q[2], q[3]); lOff.push(q[0] * ww, q[1] * hh);
+          });
+        });
+        const lGeo = new THREE.BufferGeometry();
+        lGeo.setAttribute('position', new THREE.Float32BufferAttribute(lPos, 3));
+        lGeo.setAttribute('uv', new THREE.Float32BufferAttribute(lUv, 2));
+        lGeo.setAttribute('aOff', new THREE.Float32BufferAttribute(lOff, 2));
+        const lMat = new THREE.ShaderMaterial({
+          uniforms: { uMap: { value: at }, uAlpha: { value: 0.85 } },
+          vertexShader: 'attribute vec2 aOff; varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xy += aOff; gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'precision mediump float; uniform sampler2D uMap; uniform float uAlpha; varying vec2 vUv; void main(){ vec4 t = texture2D(uMap, vUv); gl_FragColor = vec4(t.rgb, t.a * uAlpha); }',
+          transparent: true, depthWrite: false, depthTest: false
+        });
+        const labelMesh = new THREE.Mesh(lGeo, lMat);
+        labelMesh.renderOrder = 3; labelMesh.frustumCulled = false;
+        labelMesh.userData = { sysRole: 'gridLabels', uiColorHex: '#e8edf5', i4Managed: true, dispose: () => { lGeo.dispose(); lMat.dispose(); at.dispose(); } };
+        root.add(labelMesh);
+        ui.labelMesh = labelMesh;
+
+        // 3. Solid 1px Okabe-Ito bluish-green (#1BB589) orbits with per-orbit alpha control + heavy selected-orbit overlay
+        const allowOrbits = parent && parent.type !== 'sector' && parent.type !== 'cluster' && parent.type !== 'satellite';
+        const oPos = [], oAlp = [];
+        const kidPos = new Map();
+        if (allowOrbits) {
+          kids.forEach(ent => {
+            const wp = childToSystemWorld(ent, metaInfo);
+            kidPos.set(ent.id, wp);
+            const rOrb = Math.hypot(wp.x, wp.z);
+            if (rOrb > 1.5) {
+              const N = 96, start = oAlp.length;
+              const isMinor = (ent.type === 'station' || ent.type === 'ship' || ent.type === 'megastructure');
+              const initA = isMinor ? 0.0 : 0.25;
+              for (let i = 0; i < N; i++) {
+                const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+                oPos.push(Math.cos(a0) * rOrb, 0.01, Math.sin(a0) * rOrb, Math.cos(a1) * rOrb, 0.01, Math.sin(a1) * rOrb);
+                oAlp.push(initA, initA);
+              }
+              ui.orbitRanges.push({ id: ent.id, type: ent.type, isMinor, start, count: N * 2, rOrb, alpha: initA });
+            }
+          });
+        }
+        if (oPos.length) {
+          const oGeo = new THREE.BufferGeometry();
+          oGeo.setAttribute('position', new THREE.Float32BufferAttribute(oPos, 3));
+          oGeo.setAttribute('aAlpha', new THREE.Float32BufferAttribute(oAlp, 1));
+          const oMat = new THREE.ShaderMaterial({
+            uniforms: { uColor: { value: new THREE.Color(SYS_UI_COL.orbit) }, uAlpha: { value: 1.0 } },
+            vertexShader: 'attribute float aAlpha; varying float vA; void main(){ vA = aAlpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: 'precision mediump float; uniform vec3 uColor; uniform float uAlpha; varying float vA; void main(){ gl_FragColor = vec4(uColor, vA * uAlpha); }',
+            transparent: true, depthWrite: false
+          });
+          const orbitMesh = new THREE.LineSegments(oGeo, oMat);
+          orbitMesh.renderOrder = 2;
+          orbitMesh.userData = { sysRole: 'orbits', uiColorHex: '#1bb589', i4Managed: true };
+          root.add(orbitMesh);
+          ui.orbitMesh = orbitMesh;
+
+          // Selected orbit heavier weight (triple concentric ring at r*0.996, r, r*1.004)
+          const sPos = [];
+          [0.996, 1.0, 1.004].forEach(k => {
+            const N = 96;
+            for (let i = 0; i < N; i++) {
+              const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+              sPos.push(Math.cos(a0) * k, 0.015, Math.sin(a0) * k, Math.cos(a1) * k, 0.015, Math.sin(a1) * k);
+            }
+          });
+          const sGeo = new THREE.BufferGeometry();
+          sGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+          const sMat = new THREE.LineBasicMaterial({ color: SYS_UI_COL.orbit, transparent: true, opacity: 1.0, depthWrite: false });
+          const selOrbitMesh = new THREE.LineSegments(sGeo, sMat);
+          selOrbitMesh.visible = false; selOrbitMesh.renderOrder = 3;
+          selOrbitMesh.userData = { sysRole: 'selectedOrbit', uiColorHex: '#1bb589', i4Managed: true };
+          root.add(selOrbitMesh);
+          ui.selOrbitMesh = selOrbitMesh;
+        }
+
+        // 4. Strategic dashed movement & route lines with chevrons in #1BB589 (1 draw call, hidden outside Strategic)
+        const mPos = [];
+        const addChevron = (tipX, tipZ, dirX, dirZ, sz) => {
+          const px = -dirZ, pz = dirX;
+          mPos.push(tipX, 0.03, tipZ, tipX - dirX * sz + px * sz * 0.55, 0.03, tipZ - dirZ * sz + pz * sz * 0.55);
+          mPos.push(tipX, 0.03, tipZ, tipX - dirX * sz - px * sz * 0.55, 0.03, tipZ - dirZ * sz - pz * sz * 0.55);
+        };
+        kids.forEach(ent => {
+          const wp = kidPos.get(ent.id) || childToSystemWorld(ent, metaInfo);
+          kidPos.set(ent.id, wp);
+          if (ent.type === 'ship') {
+            const rOrb = Math.hypot(wp.x, wp.z);
+            if (rOrb > 1.5) {
+              const aStart = Math.atan2(wp.z, wp.x), arcSpan = 0.58, segs = 14;
+              for (let i = 0; i < segs; i += 2) {
+                const a0 = aStart + (i / segs) * arcSpan, a1 = aStart + ((i + 1) / segs) * arcSpan;
+                mPos.push(Math.cos(a0) * rOrb, 0.03, Math.sin(a0) * rOrb, Math.cos(a1) * rOrb, 0.03, Math.sin(a1) * rOrb);
+              }
+              const aTip = aStart + arcSpan;
+              addChevron(Math.cos(aTip) * rOrb, Math.sin(aTip) * rOrb, -Math.sin(aTip), Math.cos(aTip), 0.95);
+            }
+          }
+        });
+        const seenLink = new Set();
+        kids.forEach(ent => {
+          const p0 = kidPos.get(ent.id);
+          if (!p0 || !Array.isArray(ent.links)) return;
+          ent.links.forEach(lid => {
+            const p1 = kidPos.get(lid);
+            if (!p1) return;
+            const key = ent.id < lid ? ent.id + '|' + lid : lid + '|' + ent.id;
+            if (seenLink.has(key)) return;
+            seenLink.add(key);
+            const dx = p1.x - p0.x, dz = p1.z - p0.z, dist = Math.hypot(dx, dz);
+            if (dist < 0.5) return;
+            const ux = dx / dist, uz = dz / dist, steps = Math.max(6, Math.floor(dist / 0.8));
+            for (let i = 0; i < steps; i += 2) {
+              const t0 = i / steps, t1 = Math.min(1, (i + 1) / steps);
+              mPos.push(p0.x + dx * t0, 0.03, p0.z + dz * t0, p0.x + dx * t1, 0.03, p0.z + dz * t1);
+            }
+            addChevron(p0.x + dx * 0.55, p0.z + dz * 0.55, ux, uz, 0.85);
+          });
+        });
+        if (mPos.length) {
+          const mGeo = new THREE.BufferGeometry();
+          mGeo.setAttribute('position', new THREE.Float32BufferAttribute(mPos, 3));
+          const mMat = new THREE.LineBasicMaterial({ color: SYS_UI_COL.orbit, transparent: true, opacity: 0.78, depthWrite: false });
+          const moveMesh = new THREE.LineSegments(mGeo, mMat);
+          moveMesh.renderOrder = 3;
+          moveMesh.userData = { sysRole: 'movement', uiColorHex: '#1bb589', i4Managed: true };
+          root.add(moveMesh);
+          ui.moveMesh = moveMesh;
+        }
+
+        // 5. Plane projection stalks (#E69F00) for elevated bodies (visible in Strategic only)
+        const pPos = [];
+        kids.forEach(ent => {
+          const wp = kidPos.get(ent.id) || childToSystemWorld(ent, metaInfo);
+          if (Math.abs(wp.y) > 0.15) {
+            pPos.push(wp.x, wp.y, wp.z, wp.x, 0, wp.z);
+            pPos.push(wp.x - 0.35, 0.01, wp.z, wp.x + 0.35, 0.01, wp.z);
+            pPos.push(wp.x, 0.01, wp.z - 0.35, wp.x, 0.01, wp.z + 0.35);
+          }
+        });
+        if (pPos.length) {
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3));
+          const pMat = new THREE.LineBasicMaterial({ color: SYS_UI_COL.select, transparent: true, opacity: 0.75, depthWrite: false });
+          const projMesh = new THREE.LineSegments(pGeo, pMat);
+          projMesh.renderOrder = 2;
+          projMesh.userData = { sysRole: 'projection', uiColorHex: '#e69f00', i4Managed: true };
+          root.add(projMesh);
+          ui.projMesh = projMesh;
+        }
+
+        // 6. Stellar Void alert boundary (#E69F00 dashed ring)
+        const vrLy = parent && parent.type === 'star' ? voidRadiusOf(parent) : 0;
+        if (vrLy > 0) {
+          const voidAu = Math.max(8, Math.min(34, vrLy / 85));
+          const vPts = [];
+          for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; vPts.push(new THREE.Vector3(Math.cos(a) * voidAu, 0.08, Math.sin(a) * voidAu)); }
+          const vRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vPts), new THREE.LineDashedMaterial({ color: SYS_UI_COL.select, dashSize: 0.9, gapSize: 0.55, transparent: true, opacity: 0.85, depthWrite: false }));
+          vRing.computeLineDistances();
+          vRing.renderOrder = 2;
+          vRing.userData = { sysRole: 'voidAlert', systemVoid: true, uiColorHex: '#e69f00', i4Managed: true };
+          root.add(vRing);
+          ui.voidRing = vRing;
+          if (opts.withVoidLabel) {
+            const vLbl = makeTextSprite('Stellar Void Edge (Aether drives stall inside)', { color: SYS_UI_COL.label, height: 0.9, opacity: 0.85 });
+            vLbl.position.set(0, 0.4, voidAu + 1.4);
+            vLbl.userData = { sysRole: 'voidLabel', systemVoid: true, uiColorHex: '#e8edf5', i4Managed: true };
+            root.add(vLbl);
+            ui.voidLbl = vLbl;
+          }
+        }
+        return ui;
+      }
+
+      function sysUiUpdate(ui, fade, camSinElev, nowSec) {
+        if (!ui) return;
+        const f = Math.max(0, Math.min(1, fade == null ? 1 : fade));
+        const mode = sysViewMode();
+        const showGrid = (mode === 'strategic') && f > 0.001;
+        const pitchFade = optSmooth(0.06, 0.34, Math.abs(camSinElev == null ? Math.cos(camPhi) : camSinElev));
+        if (ui.gridMesh) {
+          ui.gridMesh.visible = showGrid;
+          ui.gridMesh.material.uniforms.uAlpha.value = 0.24 * pitchFade * f;
+        }
+        if (ui.labelMesh) {
+          ui.labelMesh.visible = showGrid;
+          ui.labelMesh.material.uniforms.uAlpha.value = 0.85 * pitchFade * f;
+        }
+        if (ui.moveMesh) {
+          ui.moveMesh.visible = showGrid;
+          ui.moveMesh.material.opacity = 0.78 * f;
+        }
+        if (ui.projMesh) {
+          ui.projMesh.visible = showGrid;
+          ui.projMesh.material.opacity = 0.75 * f;
+        }
+        const showVoid = !!(state && state.overlays && state.overlays.voids) && f > 0.001;
+        if (ui.voidRing) { ui.voidRing.visible = showVoid; ui.voidRing.material.opacity = 0.85 * f; }
+        if (ui.voidLbl) { ui.voidLbl.visible = showVoid; ui.voidLbl.material.opacity = 0.85 * f; }
+
+        // Orbits: Natural/Strategic/Aether show faint ~0.25 major-body orbits; station/ship hidden unless hovered/selected; other orbits dim to 0.12 on selection
+        const showOrbits = !!(state && state.overlays && state.overlays.orbits) && f > 0.001;
+        const selId = selectedEntityId || '';
+        const hovId = (typeof UXL !== 'undefined' && UXL && UXL.hover && UXL.hover.id) ? UXL.hover.id : '';
+        const selOrb = ui.orbitRanges.find(o => o.id === selId) || null;
+        const hasSel = !!selOrb;
+        if (ui.orbitMesh) {
+          ui.orbitMesh.visible = showOrbits;
+          ui.orbitMesh.material.uniforms.uAlpha.value = f;
+          const key = selId + '|' + hovId;
+          if (ui.lastKey !== key) {
+            ui.lastKey = key;
+            const attr = ui.orbitMesh.geometry.attributes.aAlpha, arr = attr.array;
+            for (let i = 0; i < ui.orbitRanges.length; i++) {
+              const o = ui.orbitRanges[i];
+              let a = 0;
+              if (o.isMinor) {
+                if (o.id === selId) a = 1.0;
+                else if (o.id === hovId) a = 0.65;
+                else a = 0.0;
+              } else {
+                if (o.id === selId) a = 1.0;
+                else if (o.id === hovId) a = 0.65;
+                else a = hasSel ? 0.12 : 0.25;
+              }
+              o.alpha = a;
+              for (let k = o.start; k < o.start + o.count; k++) arr[k] = a;
+            }
+            attr.needsUpdate = true;
+          }
+        }
+        if (ui.selOrbitMesh) {
+          ui.selOrbitMesh.visible = showOrbits && hasSel;
+          if (hasSel) {
+            ui.selOrbitMesh.scale.set(selOrb.rOrb, 1, selOrb.rOrb);
+            ui.selOrbitMesh.material.opacity = 0.95 * f;
+          }
+        }
+        // Pulse orange selection ring in openScope()
+        if (currentScopeId && selectionRing && selectionRing.visible && selectionRing.userData && selectionRing.userData.sysSelHalo) {
+          const t = nowSec || (performance.now() * 0.001);
+          const p = 0.72 + 0.28 * Math.sin(t * 3.4);
+          selectionRing.userData.sysSelHalo.material.opacity = 0.34 * p;
+          selectionRing.userData.sysSelHalo.scale.setScalar(1.0 + 0.05 * Math.sin(t * 3.4));
+        }
+      }
+
+      function sysUiInspect() {
+        const ui = currentScopeId ? SYS_UI_SCOPE : (typeof I4 !== 'undefined' ? I4.sysUi : null);
+        const root = currentScopeId ? layers.systemView : (typeof I4 !== 'undefined' ? I4.sysRoot : null);
+        const lineMats = [];
+        if (root) {
+          root.traverse(o => {
+            if (!o.isLine && !o.isLineSegments) return;
+            const m = o.material;
+            if (!m) return;
+            let hex = null;
+            if (m.color && m.color.getHexString) hex = '#' + m.color.getHexString();
+            else if (m.uniforms && m.uniforms.uColor && m.uniforms.uColor.value && m.uniforms.uColor.value.getHexString) hex = '#' + m.uniforms.uColor.value.getHexString();
+            lineMats.push({ role: (o.userData && o.userData.sysRole) || 'other', hex, visible: !!o.visible });
+          });
+        }
+        return {
+          mode: sysViewMode(),
+          scope: currentScopeId ? 'openScope' : 'i4',
+          gridVisible: !!(ui && ui.gridMesh && ui.gridMesh.visible),
+          gridLabelsVisible: !!(ui && ui.labelMesh && ui.labelMesh.visible),
+          moveVisible: !!(ui && ui.moveMesh && ui.moveMesh.visible),
+          ringCount: ui ? ui.ringCount : 0,
+          bearingCount: ui ? ui.bearingCount : 0,
+          selectedOrbitVisible: !!(ui && ui.selOrbitMesh && ui.selOrbitMesh.visible),
+          orbits: ui ? ui.orbitRanges.map(o => ({ id: o.id, type: o.type, isMinor: o.isMinor, alpha: +o.alpha.toFixed(3) })) : [],
+          lineMats
+        };
+      }
+
       function rebuildSystemView3D() {
         clearGroup(layers.systemView);
         s3b().sys = []; s3b().sysMesh = null;   // v0.8.3b
@@ -8283,34 +8639,17 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           layers.systemView.add(key);
         }
 
-        // Selection reticle for System View
-        const selPts = [];
-        for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2; selPts.push(new THREE.Vector3(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8)); }
-        selectionRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(selPts), new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 }));
+        // Selection reticle for System View: thicker Okabe-Ito orange (#E69F00) ring + pulsing halo
+        const selGeo = new THREE.RingGeometry(1.66, 1.94, 48);
+        selGeo.rotateX(-Math.PI / 2);
+        selectionRing = new THREE.Mesh(selGeo, new THREE.MeshBasicMaterial({ color: SYS_UI_COL.select, side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthWrite: false }));
+        const haloGeo = new THREE.RingGeometry(1.94, 2.38, 48);
+        haloGeo.rotateX(-Math.PI / 2);
+        const haloMesh = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: SYS_UI_COL.select, side: THREE.DoubleSide, transparent: true, opacity: 0.34, depthWrite: false }));
+        selectionRing.add(haloMesh);
+        selectionRing.userData = { sysRole: 'selection', sysSelHalo: haloMesh, uiColorHex: '#e69f00' };
         selectionRing.visible = false;
         layers.systemView.add(selectionRing);
-
-        // Tactical astrolabe rings in local units (AU / k km / ly)
-        const gMat = new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.28 });
-        const gSub = new THREE.LineBasicMaterial({ color: 0x16a34a, transparent: true, opacity: 0.14 });
-        metaInfo.rings.forEach((r, idx) => {
-          const pts = [];
-          for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, -0.02, Math.sin(a) * r)); }
-          const gLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), idx % 2 === 0 ? gSub : gMat);
-          gLine.userData.systemOrbit = true;
-          layers.systemView.add(gLine);
-          const txt = (metaInfo.unit === 'ly' ? (r * 0.2).toFixed(0) + 'k ly' : r + metaInfo.ringSuffix);
-          const sp = makeTextSprite(txt, { color: '#86efac', height: 0.95, opacity: 0.8 });
-          sp.position.copy(degPos(6, r, 0.25));
-          layers.systemView.add(sp);
-        });
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          layers.systemView.add(new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * 3, -0.02, Math.sin(a) * 3), new THREE.Vector3(Math.cos(a) * 44, -0.02, Math.sin(a) * 44)]),
-            i % 3 === 0 ? gMat : gSub
-          ));
-        }
 
         // Central Parent Object at (0, 0, 0)
         const pCol = new THREE.Color(parent.color || '#fbbf24');
@@ -8319,21 +8658,6 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           AtlasObjectLooks.build(Object.assign({}, parent, { scale: 3 }), new THREE.Vector3(0, 0, 0), layers.systemView);
         } else if (parent.type === 'star') {
           layers.systemView.add(Placeholders.createStar({ radius: 2.2, color: parent.color || '#fff3d6', seed: seedOf(parent), lightIntensity: 1.5 }));
-          // Stellar Void boundary (from aether_primer.md: hot stars blow aether away -> drives stall inside!)
-          const vrLy = voidRadiusOf(parent);
-          if (vrLy > 0) {
-            const voidAu = Math.max(8, Math.min(34, vrLy / 85));
-            const vPts = [];
-            for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; vPts.push(new THREE.Vector3(Math.cos(a) * voidAu, 0.08, Math.sin(a) * voidAu)); }
-            const vRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vPts), new THREE.LineDashedMaterial({ color: 0xfb923c, dashSize: 0.9, gapSize: 0.55, transparent: true, opacity: 0.85 }));
-            vRing.computeLineDistances();
-            vRing.userData.systemVoid = true;
-            layers.systemView.add(vRing);
-            const vLbl = makeTextSprite('Stellar Void Edge (Aether drives stall inside)', { color: '#fdba74', height: 0.9, opacity: 0.85 });
-            vLbl.position.set(0, 0.4, voidAu + 1.4);
-            vLbl.userData.systemVoid = true;
-            layers.systemView.add(vLbl);
-          }
         } else if (parent.type === 'nebula') {
           buildNebulaVisual(parent, new THREE.Vector3(0, 0, 0), layers.systemView);
         } else if (s3bIsLm(parent) && s3bSysAdd(parent, new THREE.Vector3(0, 0, 0), 0.6, 1.6)) {   // v0.8.3b: the landmark itself
@@ -8362,15 +8686,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           const col = new THREE.Color(ent.color || '#e0e7ff');
           const sc = ent.scale || 1.1;
 
-          // Orbital track ring on the local plane
-          const rOrb = Math.hypot(wp.x, wp.z);
-          if (rOrb > 1.5 && parent.type !== 'sector' && parent.type !== 'cluster' && parent.type !== 'satellite') {
-            const oPts = [];
-            for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI * 2; oPts.push(new THREE.Vector3(Math.cos(a) * rOrb, 0.01, Math.sin(a) * rOrb)); }
-            const oLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(oPts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.25 }));
-            oLine.userData.systemOrbit = true;
-            layers.systemView.add(oLine);
-          }
+          // Orbital track rings & plane projection are batched via sysUiBuild below
 
           const hitMesh = new THREE.Mesh(new THREE.SphereGeometry(1.5 * Math.max(0.9, sc * 0.7), 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
           hitMesh.position.copy(wp);
@@ -8420,12 +8736,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
             layers.systemView.add(wire);
           }
 
-          if (Math.abs(wp.y) > 0.15) {
-            layers.systemView.add(new THREE.Line(
-              new THREE.BufferGeometry().setFromPoints([wp, new THREE.Vector3(wp.x, 0, wp.z)]),
-              new THREE.LineBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.65 })
-            ));
-          }
+          // Elevation stalks are batched in sysUiBuild (Strategic plane projection)
 
           const kCount = countChildren(ent.id);
           const lbl = document.createElement('div');
@@ -8443,6 +8754,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         });
 
         s3bSysFlush();   // v0.8.3b: every landmark in this view in one mesh
+        SYS_UI_SCOPE = sysUiBuild(layers.systemView, parent, metaInfo, kids, { withVoidLabel: true });
+        sysUiUpdate(SYS_UI_SCOPE, 1.0, Math.cos(camPhi));
         s2MountAetherToggle();
         labelsLayer.style.display = 'block';
         entityLabelEls.forEach(rec => { rec.w = rec.el.offsetWidth; rec.h = rec.el.offsetHeight; });
@@ -8458,7 +8771,7 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
 
       function rebuildEntities3D() {
         if (currentScopeId) { rebuildSystemView3D(); return; }
-        clearGroup(layers.systemView); // v0.6: free the last system's 3D models when returning to the galaxy
+        SYS_UI_SCOPE = null; clearGroup(layers.systemView); // v0.6: free the last system's 3D models when returning to the galaxy
         s2ClearBodies(); s2MountAetherToggle();
         clearGroup(layers.stars);
         clearGroup(layers.rogue);
@@ -8629,6 +8942,8 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
           rec.el.classList.toggle('selected', id === selectedEntityId);
           rec.el.classList.toggle('linked', linked.has(id));
         });
+        if (SYS_UI_SCOPE && currentScopeId) sysUiUpdate(SYS_UI_SCOPE, 1.0, Math.cos(camPhi));
+        if (typeof I4 !== 'undefined' && I4 && I4.sysUi && !currentScopeId && I4.sysAlpha > 0.001) sysUiUpdate(I4.sysUi, I4.sysAlpha, Math.cos(camPhi));
         labelsDirty = true;
       }
 
@@ -9340,8 +9655,14 @@ DEFAULT_STATE.entities.forEach(e => { const m = AtlasObjectLooks.migrateKinds(e)
         if (layers.systemView) {
           layers.systemView.traverse(obj => {
             if (obj.userData && obj.userData.systemOrbit) obj.visible = !!state.overlays.orbits;
-            if (obj.userData && obj.userData.systemVoid) obj.visible = !!state.overlays.voids;
+            if (obj.userData && obj.userData.systemVoid && !obj.userData.i4Managed) obj.visible = !!state.overlays.voids;
           });
+        }
+        if (SYS_UI_SCOPE && inSys) sysUiUpdate(SYS_UI_SCOPE, 1.0, Math.cos(camPhi));
+        if (typeof I4 !== 'undefined' && I4 && !inSys && I4.hiddenForCrossfade) {
+          Object.keys(layers).forEach(k => { if (k !== 'optical' && k !== 'systemView' && k !== 'stalks' && layers[k]) layers[k].visible = false; });
+          if (layers.stalks) layers.stalks.visible = true;
+          if (I4.sysUi && I4.sysAlpha > 0.001) sysUiUpdate(I4.sysUi, I4.sysAlpha, Math.cos(camPhi));
         }
         if (typeof syncLayerPresetButtons === 'function') syncLayerPresetButtons();
         layers.stalks.children.forEach(ch => {
@@ -14589,6 +14910,36 @@ const HELP_DATA = {
         obstacleCache = null; labelsDirty = true;
         if (qcOpen) requestAnimationFrame(qcLayout);
       }
+      var ctxGridGalaxyHTML = null;
+      function ctxLegendScaleSync() {
+        const pane = document.getElementById('ag-ctx-grid');
+        if (!pane) return;
+        const inSystem = !currentScopeId && typeof I4 !== 'undefined' && I4.enabled && I4.sysAlpha > 0.001;
+        const sub = document.getElementById('ag-ctx-sub');
+        if (inSystem && !ctxGridGalaxyHTML) {
+          ctxGridGalaxyHTML = pane.innerHTML;
+          Array.from(pane.children).forEach(c => {
+            if (c.textContent.includes('Distance rings')) {
+              c.querySelector('span').innerHTML = '<b>Distance rings</b> from the star (AU)';
+              c.querySelectorAll('ellipse').forEach(e => {
+                e.setAttribute('stroke', '#56B4E9');
+                e.setAttribute('stroke-dasharray', '1 2');
+                e.setAttribute('stroke-linecap', 'round');
+              });
+            } else if (/Arm outlines and core|Spiral spines/.test(c.textContent) || (c.classList.contains('ag-ctx-kh') && c.textContent.trim() === 'Spiral arms')) {
+              c.style.display = 'none';
+            }
+          });
+        } else if (!inSystem && ctxGridGalaxyHTML) {
+          pane.innerHTML = ctxGridGalaxyHTML;
+          ctxGridGalaxyHTML = null;
+        }
+        if (sub) {
+          if (inSystem && sub.textContent === 'Preset: Strategic · Grid and arms') sub.textContent = 'Preset: Strategic · System grid';
+          else if (!inSystem && sub.textContent === 'Preset: Strategic · System grid') sub.textContent = 'Preset: Strategic · Grid and arms';
+        }
+      }
+
       function ctxSync() {
         const el = $('ag-ctx'), titleEl = $('ag-ctx-title'), subEl = $('ag-ctx-sub');
         if (!el || !titleEl || !subEl) return;
@@ -14665,6 +15016,7 @@ const HELP_DATA = {
             list.innerHTML = rows.join('');
           }
         }
+        ctxLegendScaleSync();
         obstacleCache = null;
         if (qcOpen) requestAnimationFrame(qcLayout);
       }
@@ -16147,13 +16499,13 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       function s3bMat() {
         if (s3b().mat) return s3b().mat;
         s3b().mat = new THREE.ShaderMaterial({
-          uniforms: { uMap: { value: s3bTrim() }, uKey: { value: new THREE.Vector3(-0.45, 0.75, 0.48).normalize() } },
+          uniforms: { uMap: { value: s3bTrim() }, uKey: { value: new THREE.Vector3(-0.45, 0.75, 0.48).normalize() }, uSmoothFade: { value: 0.0 } },
           vertexShader: 'attribute vec3 aCol; attribute float aEmi; attribute float aFade; varying vec2 vUv; varying vec3 vCol; varying float vEmi; varying float vFade; varying vec3 vN; varying vec3 vW;' +
             'void main(){ vUv = uv; vCol = aCol; vEmi = aEmi; vFade = aFade; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-          fragmentShader: 'uniform sampler2D uMap; uniform vec3 uKey; varying vec2 vUv; varying vec3 vCol; varying float vEmi; varying float vFade; varying vec3 vN; varying vec3 vW;' + s3bK().DITHER +
-            'void main(){ if (vFade < 0.999 && s3bB4(gl_FragCoord.xy) + 0.03125 > vFade) discard; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 tx = texture2D(uMap, vUv).rgb;' +
+          fragmentShader: 'uniform sampler2D uMap; uniform vec3 uKey; uniform float uSmoothFade; varying vec2 vUv; varying vec3 vCol; varying float vEmi; varying float vFade; varying vec3 vN; varying vec3 vW;' + s3bK().DITHER +
+            'void main(){ if (uSmoothFade < 0.5 && vFade < 0.999 && s3bB4(gl_FragCoord.xy) + 0.03125 > vFade) discard; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 tx = texture2D(uMap, vUv).rgb;' +
             ' vec3 v = normalize(cameraPosition - vW); float l = 0.34 + 0.78 * max(dot(n, uKey), 0.0) + 0.18 * max(dot(n, -uKey), 0.0); float rim = pow(1.0 - abs(dot(n, v)), 2.0) * 0.35;' +
-            ' vec3 c = tx * vCol * l + vCol * rim + vCol * tx * vEmi * 1.1; gl_FragColor = vec4(c, 1.0); }',
+            ' vec3 c = tx * vCol * l + vCol * rim + vCol * tx * vEmi * 1.1; gl_FragColor = vec4(c, uSmoothFade > 0.5 ? vFade : 1.0); }',
           side: THREE.DoubleSide
         });
         s3b().mat.userData = { shared: true };
@@ -16417,14 +16769,15 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         s3b().sys.push({ id: ent.id, g, s: (size || 0.78 * (ent.scale || 1.1)) * 2.3 / Math.max(1.6, g.ext), rotY: rotY || 0, at: wp.clone(), p });
         return true;
       }
-      function s3bSysFlush() {
-        s3b().sysMesh = null;
-        if (!s3b().sys.length) return;
-        const m = s3bMerge(s3b().sys), mesh = new THREE.Mesh(m.geo, s3bMat());
+      function s3bSysFlush(target) {
+        if (!target) s3b().sysMesh = null;
+        if (!s3b().sys.length) return null;
+        const m = s3bMerge(s3b().sys), mat = target ? s3bMat().clone() : s3bMat(); if (target && mat.uniforms && mat.uniforms.uSmoothFade) mat.uniforms.uSmoothFade.value = 1.0; const mesh = new THREE.Mesh(m.geo, mat);
         mesh.userData = { noBatch: true, s3bLandmarks: s3b().sys.map(x => x.id), dispose: () => m.geo.dispose() };
-        layers.systemView.add(mesh); s3b().sysMesh = mesh; s3b().stats.sysBuilds++;
-        s3b().sysInfo = s3b().sys.map(x => ({ id: x.id, style: x.p.style, tris: x.g.tris, owned: !!x.p.owner, tint: x.p.tint, emblem: x.p.emblem, at: x.at.toArray(), s: x.s, h: x.g.h * x.s }));
+        (target || layers.systemView).add(mesh); if (!target) s3b().sysMesh = mesh; s3b().stats.sysBuilds++;
+        if (!target) s3b().sysInfo = s3b().sys.map(x => ({ id: x.id, style: x.p.style, tris: x.g.tris, owned: !!x.p.owner, tint: x.p.tint, emblem: x.p.emblem, at: x.at.toArray(), s: x.s, h: x.g.h * x.s }));
         s3b().sys = [];
+        return mesh;
       }
       // ---- galaxy view: emblem far, model near (per target layer: one emblem mesh + one model mesh) ----
       function s3bGalReset() { s3b().gal = []; s3b().galBatches = []; s3b().sys = []; }
@@ -18419,11 +18772,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         return new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 }, uCross: { value: cross ? 1 : 0 }, uHaze: { value: 0 }, uFogK: { value: 0.0 }, uMaxDist: { value: maxDist || 0.0 }, uSkyFar: { value: isSky ? 1.0 : 0.0 }, uStarFade: { value: 1.0 } }, vertexShader: OPT_STAR_VS, fragmentShader: OPT_STAR_FS, transparent: true, depthWrite: false, depthTest: (isSky || cross) ? false : true, blending: THREE.AdditiveBlending });
       }
       const OPT_STALK_VS = [
-        'attribute vec3 aAnchor; attribute float aExempt;',
+        'attribute vec3 aAnchor; attribute float aExempt; attribute float aI4Fade;',
         'uniform float uFogK;',
-        'varying float vTr; varying float vExempt;',
+        'varying float vTr; varying float vExempt; varying float vI4Fade;',
         'void main(){',
-        '  vExempt = aExempt;',
+        '  vExempt = aExempt; vI4Fade = aI4Fade;',
         '  vec4 mvA = modelViewMatrix * vec4(aAnchor, 1.0);',
         '  float d = length(mvA.xyz);',
         '  vTr = aExempt > 0.5 ? 1.0 : exp(-d * uFogK * 0.6);',
@@ -18432,11 +18785,11 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       const OPT_STALK_FS = [
         'precision mediump float;',
         'uniform float uBaseOpacity;',
-        'varying float vTr; varying float vExempt;',
+        'varying float vTr; varying float vExempt; varying float vI4Fade;',
         'void main(){',
         '  vec3 col = mix(vec3(0.851, 0.580, 0.298), vec3(1.0, 0.88, 0.62), vExempt * 0.45);',
         '  float op = vExempt > 0.5 ? 0.92 : uBaseOpacity;',
-        '  gl_FragColor = vec4(col, op * vTr);',
+        '  gl_FragColor = vec4(col, op * vTr * vI4Fade);',
         '}'].join('\n');
       function optBackground(tier) {
         const T = OPT_TIERS[tier], pr = optRng('bg'), pos = [], sz = [], col = [], ex = [];
@@ -18582,6 +18935,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         sg.setAttribute('position', new THREE.Float32BufferAttribute(st, 3));
         sg.setAttribute('aAnchor', new THREE.Float32BufferAttribute(stAnch, 3));
         sg.setAttribute('aExempt', new THREE.Float32BufferAttribute(stEx, 1));
+        sg.setAttribute('aI4Fade', new THREE.Float32BufferAttribute(new Float32Array(stEx.length).fill(1), 1));
         const sm = new THREE.ShaderMaterial({
           uniforms: { uFogK: { value: 0.0 }, uBaseOpacity: { value: 0.62 } },
           vertexShader: OPT_STALK_VS, fragmentShader: OPT_STALK_FS,
@@ -19399,7 +19753,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         lastDualTris: 0,
         lastPass1Calls: 0,
         lastPass2Calls: 0,
-        hiddenForCrossfade: false,
+        hiddenForCrossfade: false, reticleFade: 1, selRingBase: null,
         _tmpV: new THREE.Vector3(),
         _tmpP: {}
       };
@@ -19409,7 +19763,20 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
       }
 
       function i4DisposeSystemScene() {
-        if (I4.sysRoot) { disposeObjectTree(I4.sysRoot); }
+        if (I4.sysRoot) {
+          while (I4.sysRoot.children.length > 0) {
+            const obj = I4.sysRoot.children[0];
+            if (obj.userData && typeof obj.userData.dispose === 'function') {
+              obj.userData.dispose();
+              if (obj.parent === I4.sysRoot) I4.sysRoot.remove(obj);
+              continue;
+            }
+            I4.sysRoot.remove(obj);
+            disposeObjectTree(obj);
+          }
+          disposeObjectTree(I4.sysRoot);
+        }
+        I4.sysMerged = null; I4.sysUi = null; I4.sysMergedFade = -1;
         I4.sysScene = null; I4.sysRoot = null; I4.sysFillLight = null;
         I4.sysEntityId = null; I4.sysTier = null; I4.sysMats = [];
       }
@@ -19532,55 +19899,15 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         sc.add(fill);
         I4.sysFillLight = fill;
 
-        // 1 merged LineSegments for tactical astrolabe rings + 12 radial spokes (1 draw call!)
-        const gridPts = [];
-        metaInfo.rings.forEach((r) => {
-          const N = 64;
-          for (let i = 0; i < N; i++) {
-            const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
-            gridPts.push(Math.cos(a0) * r, -0.02, Math.sin(a0) * r, Math.cos(a1) * r, -0.02, Math.sin(a1) * r);
-          }
-        });
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
-          gridPts.push(Math.cos(a) * 3, -0.02, Math.sin(a) * 3, Math.cos(a) * 44, -0.02, Math.sin(a) * 44);
-        }
-        const gridGeo = new THREE.BufferGeometry();
-        gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
-        const gridLines = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.22, depthWrite: false }));
-        gridLines.renderOrder = 1;
-        root.add(gridLines);
-
         // Central star at (0,0,0) in star-local space
         const starObj = Placeholders.createStar({ radius: 2.2, color: parent.color || '#fff3d6', seed: seedOf(parent), lightIntensity: 1.5 });
         root.add(starObj);
 
-        // Stellar Void boundary ring (1 draw call if present)
-        const vrLy = voidRadiusOf(parent);
-        if (vrLy > 0) {
-          const voidAu = Math.max(8, Math.min(34, vrLy / 85));
-          const vPts = [];
-          for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2; vPts.push(new THREE.Vector3(Math.cos(a) * voidAu, 0.08, Math.sin(a) * voidAu)); }
-          const vRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(vPts), new THREE.LineDashedMaterial({ color: 0xfb923c, dashSize: 0.9, gapSize: 0.55, transparent: true, opacity: 0.85, depthWrite: false }));
-          vRing.computeLineDistances();
-          vRing.renderOrder = 2;
-          root.add(vRing);
-        }
-
-        // Direct children (planets, stations, moons, ships) + 1 merged orbit line batch
+        // Direct children (planets, stations, moons, ships) + shared colorblind-safe sysUiBuild
         const kids = getDirectChildren(parent.id);
-        const orbPts = [];
         kids.forEach(ent => {
           const wp = childToSystemWorld(ent, metaInfo);
           const scK = ent.scale || 1.1;
-          const rOrb = Math.hypot(wp.x, wp.z);
-          if (rOrb > 1.5) {
-            const N = 48;
-            for (let i = 0; i < N; i++) {
-              const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
-              orbPts.push(Math.cos(a0) * rOrb, 0.01, Math.sin(a0) * rOrb, Math.cos(a1) * rOrb, 0.01, Math.sin(a1) * rOrb);
-            }
-          }
           if (ent.type === 'planet' || ent.type === 'rogue' || ent.type === 'moon') {
             const kind = Placeholders.planetKind(ent);
             const big = (kind === 'gas' || kind === 'icegiant') ? 1.35 : 1;
@@ -19592,6 +19919,10 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
             const st = Placeholders.createStar({ radius: 0.9 * scK, color: ent.color || '#fff3d6', seed: seedOf(ent), light: false });
             st.position.copy(wp);
             root.add(st);
+          } else if (s3bIsLm(ent) && s3bSysAdd(ent, wp, Math.atan2(-wp.x, -wp.z))) {
+            // same merged landmark batch as Enter System / openScope()
+          } else if (ent.type === 'station' && s2SysAddStation(ent, wp, Math.atan2(-wp.x, -wp.z), 0.42 * scK)) {
+            // same merged station batch as Enter System / openScope()
           } else if (ent.type === 'station' || ent.type === 'megastructure') {
             const fort = Placeholders.createFortress({ scale: 0.32 * scK, accent: ent.color || '#3ef0d8' });
             fort.position.copy(wp);
@@ -19602,18 +19933,13 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
             root.add(ship);
           }
         });
-        if (orbPts.length) {
-          const og = new THREE.BufferGeometry();
-          og.setAttribute('position', new THREE.Float32BufferAttribute(orbPts, 3));
-          const ol = new THREE.LineSegments(og, new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.25, depthWrite: false }));
-          ol.renderOrder = 1;
-          root.add(ol);
-        }
+        I4.sysMerged = s3bSysFlush(root) || null;
+        I4.sysUi = sysUiBuild(root, parent, metaInfo, kids, { withVoidLabel: false });
 
-        // Collect unique materials for smooth reversible crossfade opacity
+        // Collect unique body materials (excluding sysUi-managed overlays) for smooth reversible crossfade opacity
         const matSet = new Set();
         root.traverse(o => {
-          if (!o.material) return;
+          if (!o.material || (o.userData && o.userData.i4Managed)) return;
           const arr = Array.isArray(o.material) ? o.material : [o.material];
           arr.forEach(m => {
             if (matSet.has(m)) return;
@@ -19633,10 +19959,42 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         return sc;
       }
 
+      // Round 2: galaxy reticle (selection + hover) and the dive target's stalk fade 1 -> 0 over 1.5 -> 0.6 wu.
+      function i4ReticleFade() {
+        if (!I4.enabled || currentScopeId || !I4.diveTargetId) return 1;
+        return optSmooth(0.6, 1.5, camRadius);
+      }
+      function i4ApplyReticleFade() {
+        const f = i4ReticleFade();
+        I4.reticleFade = f;
+        if (selectionRing && selectionRing.material && selectionRing.parent === layers.stalks) {
+          if (I4.selRingBase == null) I4.selRingBase = selectionRing.material.opacity;
+          selectionRing.material.opacity = I4.selRingBase * f;
+        }
+        if (typeof UXL !== 'undefined' && UXL && UXL.svg) UXL.svg.style.opacity = f >= 0.999 ? '' : String(f); if (labelsLayer && !currentScopeId) labelsLayer.style.opacity = f >= 0.999 ? '' : String(f);
+        const sl = OPT.stalks;
+        if (sl && sl.geometry && sl.geometry.attributes.aI4Fade) {
+          const attr = sl.geometry.attributes.aI4Fade, arr = attr.array;
+          const diving = f < 0.999;
+          for (let i = 0; i < OPT.stalkIds.length; i++) {
+            const id = OPT.stalkIds[i];
+            let v = 1;
+            if (diving) {
+              if (id && id === I4.diveTargetId) v = f;
+              else if (I4.sysAlpha > 0.001) v = 0;
+            }
+            arr[i * 2] = v; arr[i * 2 + 1] = v;
+          }
+          attr.needsUpdate = true;
+          if (diving && I4.sysAlpha > 0.001 && !currentScopeId) sl.visible = true;
+        }
+      }
+
       function i4Tick(dt) {
         if (!I4.enabled || currentScopeId) {
           I4.sysAlpha = 0;
           I4.puffFade = 1;
+          i4ApplyReticleFade();
           I4.band = currentScopeId ? 'system' : agDepthBandFor(camRadius, false).band;
           return;
         }
@@ -19702,8 +20060,9 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           if (!I4.hiddenForCrossfade) {
             I4.hiddenForCrossfade = true;
             Object.keys(layers).forEach(k => {
-              if (k !== 'optical' && k !== 'systemView' && layers[k]) layers[k].visible = false;
+              if (k !== 'optical' && k !== 'systemView' && k !== 'stalks' && layers[k]) layers[k].visible = false;
             });
+            if (layers.stalks) layers.stalks.visible = true;   // Round 2: target stalk fades per-vertex instead
           }
           if (OPT.arches) OPT.arches.visible = false;
           // Update star-local system camera with JS-double camera-relative origin
@@ -19737,11 +20096,21 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
               m.depthWrite = m.userData.i4BaseDepthWrite;
             }
           }
+          if (I4.sysMerged && I4.sysMerged.geometry && I4.sysMerged.geometry.attributes.aFade) {
+            const fa = I4.sysMerged.geometry.attributes.aFade;
+            if (I4.sysMergedFade !== sysAlpha) {
+              for (let k = 0; k < fa.array.length; k++) fa.array[k] = sysAlpha;
+              fa.needsUpdate = true;
+              I4.sysMergedFade = sysAlpha;
+            }
+          }
+          if (I4.sysUi) sysUiUpdate(I4.sysUi, sysAlpha, Math.cos(camPhi));
           if (I4.sysRoot) Placeholders.tick(dt);
         } else if (I4.hiddenForCrossfade) {
           I4.hiddenForCrossfade = false;
           syncOverlayVisibility();
         }
+        i4ApplyReticleFade();
       }
 
       
@@ -19772,6 +20141,13 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           diveTargetId: I4.diveTargetId,
           sysEntityId: I4.sysEntityId,
           sysAlpha: +I4.sysAlpha.toFixed(4),
+          reticleFade: +i4ReticleFade().toFixed(4),
+          selRingOpacity: selectionRing && selectionRing.material ? +selectionRing.material.opacity.toFixed(4) : null,
+          selRingVisible: !!(selectionRing && selectionRing.visible && selectionRing.parent && selectionRing.parent.visible),
+          hoverRingOpacity: (typeof UXL !== 'undefined' && UXL && UXL.svg && UXL.svg.style.opacity !== '') ? +UXL.svg.style.opacity : 1,
+          hoverId: (typeof UXL !== 'undefined' && UXL && UXL.hover) ? UXL.hover.id : null,
+          stalksVisible: !!(OPT.stalks && OPT.stalks.visible && layers.stalks.visible),
+          targetStalkFade: (() => { const sl = OPT.stalks; if (!sl || !sl.geometry.attributes.aI4Fade || !I4.diveTargetId) return null; const i = OPT.stalkIds.indexOf(I4.diveTargetId); return i < 0 ? null : +sl.geometry.attributes.aI4Fade.array[i * 2].toFixed(4); })(),
           puffFade: +I4.puffFade.toFixed(4),
           dSys: +I4.dSys.toFixed(2),
           sysNear: +I4.sysNear.toFixed(4),
@@ -19790,6 +20166,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
           if (e && i4IsDiveStar(e)) { I4.diveTargetId = e.id; return e.id; }
           I4.diveTargetId = null; return null;
         },
+        sysUi: sysUiInspect, hoverEntity: (id) => { if (!id) { uxHoverSet(null); return; } const e = entById(id); uxHoverSet(e ? { id: e.id, name: e.name, x: 0, y: 0, mpx: 12 } : null); if (SYS_UI_SCOPE && currentScopeId) sysUiUpdate(SYS_UI_SCOPE, 1.0, Math.cos(camPhi)); if (I4.sysUi && !currentScopeId && I4.sysAlpha > 0.001) sysUiUpdate(I4.sysUi, I4.sysAlpha, Math.cos(camPhi)); },
         diveTo: (id, radius) => {
           const e = id ? entById(id) : null;
           if (!e || !i4IsDiveStar(e)) return null;
@@ -20067,6 +20444,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         if (layers.systemView.visible) {
           Placeholders.tick(dt); // v0.6: slow planet / star / cloud spin
           if (systemFillLight && systemFillLight.parent) systemFillLight.position.copy(camera.position);
+          if (SYS_UI_SCOPE) sysUiUpdate(SYS_UI_SCOPE, 1.0, Math.cos(camPhi), t);
         }
         tickStreaklines(dt);
         AtlasObjectLooks.tick(dt, camera, window.innerHeight);   // v0.6.6: kind animations + minimum on-screen size
@@ -20080,6 +20458,7 @@ return { SATELLITES, SEA_OF_SOULS, TIERS, KEYS, build, bakeIcon, hostBaker, cach
         s3bTick();   // v0.8.3b landmark distance look
         opticalTick(dt);   // v0.8.4 Pass 3 optical galaxy layering
         if (typeof i4Tick === 'function') i4Tick(dt);   // v0.8.4 I-4 continuous zoom & system crossfade
+        ctxLegendScaleSync();
         s2ReactiveTick();   // v0.8.4 Stage 2 reactive audio
         if (typeof I4 !== 'undefined' && I4.enabled && !currentScopeId && I4.sysAlpha > 0.001 && I4.sysScene && I4.sysCamera) {
           renderer.autoClear = true;
